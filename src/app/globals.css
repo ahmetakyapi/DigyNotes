@@ -615,6 +615,17 @@
     object-fit: cover;
     animation-duration: 420ms;
   }
+  /* Theme switch (ThemeProvider): a slow cross-fade of the whole screen. The page's own
+     colour transitions are paused so the new snapshot is already settled. */
+  html.dn-theme-switching,
+  html.dn-theme-switching body {
+    transition: none !important;
+  }
+  html.dn-theme-switching::view-transition-old(root),
+  html.dn-theme-switching::view-transition-new(root) {
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),
     ::view-transition-old(*),

@@ -42,21 +42,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
+    const next: Theme = document.documentElement.classList.contains("light") ? "dark" : "light";
+    const swap = () => {
       try {
         localStorage.setItem("dn_theme", next);
       } catch {
         // Theme switch should still work even if storage is blocked.
       }
       applyTheme(next);
-      return next;
-    });
+      setTheme(next);
+    };
+
+    /* "The projector light changes": the whole screen cross-fades into the other theme
+       (View Transitions, root snapshot, opacity only — no clip-path wipe, owner rule).
+       Instant without the API or under reduced motion. */
+    const root = document.documentElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || typeof document.startViewTransition !== "function") {
+      swap();
+      return;
+    }
+    root.classList.add("dn-theme-switching");
+    const transition = document.startViewTransition(swap);
+    void transition.finished.finally(() => root.classList.remove("dn-theme-switching"));
   };
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
