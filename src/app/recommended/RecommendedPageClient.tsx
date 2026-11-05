@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { ViewTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { ArrowRightIcon, CompassIcon, SparkleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { getCategoryLabel, normalizeCategory } from "@/lib/categories";
 import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import { Post } from "@/types";
 import { ResilientImage } from "@/components/ResilientImage";
@@ -15,8 +15,6 @@ import TagBadge from "@/components/TagBadge";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
 /** A suggestion carries the one-line reason it was picked (`src/lib/recommendations.ts`). */
 type RecommendedPost = Post & { recommendationReason?: string };
 
@@ -25,7 +23,6 @@ export default function RecommendedPageClient() {
   const [loading, setLoading] = useState(true);
   const [requiresLogin, setRequiresLogin] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     fetch("/api/recommendations")
@@ -69,7 +66,7 @@ export default function RecommendedPageClient() {
       : undefined;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10">
+    <main className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-10">
       {/* LAYOUT: Editorial masthead (index 08) → state block (skeleton / empty / 3-col grid). */}
       <PageHeader
         index="08"
@@ -132,15 +129,12 @@ export default function RecommendedPageClient() {
           {/* LAYOUT: Responsive 1/2/3-column grid of recommendation cards, staggered entrance. */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {posts.map((post, i) => (
-              <motion.div
+              <div
                 key={post.id}
-                className="h-full"
-                initial={reduce ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
+                className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
               >
                 <RecommendedCard post={post} />
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
@@ -156,24 +150,30 @@ function RecommendedCard({ post }: { post: RecommendedPost }) {
 
   return (
     /* LAYOUT: Cover (category + status pills) over title, mono creator, excerpt, meta footer. */
-    <article className="group h-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]">
+    <article className="group relative h-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)]">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+      />
       <Link href={`/posts/${post.id}`} className="flex h-full flex-col">
-        <div className="relative h-48 overflow-hidden bg-[var(--bg-raised)]">
-          <ResilientImage
-            src={getPostImageSrc(post.image, post.category)}
-            alt={displayTitle}
-            fill
-            className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-            style={{ objectPosition: post.imagePosition ?? "center" }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.88)] via-[rgb(var(--ink-rgb)/0.1)] to-transparent" />
-          <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
-              {getCategoryLabel(post.category)}
-            </span>
-            {post.status && <StatusBadge status={post.status} />}
+        <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+          <div className="relative h-48 overflow-hidden bg-[var(--bg-raised)]">
+            <ResilientImage
+              src={getPostImageSrc(post.image, post.category)}
+              alt={displayTitle}
+              fill
+              className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
+              style={{ objectPosition: post.imagePosition ?? "center" }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.88)] via-[rgb(var(--ink-rgb)/0.1)] to-transparent" />
+            <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
+                {getCategoryLabel(post.category)}
+              </span>
+              {post.status && <StatusBadge status={post.status} />}
+            </div>
           </div>
-        </div>
+        </ViewTransition>
 
         <div className="flex flex-1 flex-col gap-3 p-5">
           {post.recommendationReason && (

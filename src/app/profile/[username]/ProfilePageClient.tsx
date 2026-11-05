@@ -662,17 +662,14 @@ export default function ProfilePageClient({
                   className={`group dn-reveal block rounded-xl focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
                 >
                   <article
-                    className={`relative flex h-full flex-col overflow-hidden rounded-xl border bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)] sm:flex-row ${post.isPinned ? "border-accent/20" : "border-[var(--border)]"}`}
+                    className={`relative flex h-full flex-row overflow-hidden rounded-xl border bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)] ${post.isPinned ? "border-accent/20" : "border-[var(--border)]"}`}
                   >
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
                     />
                     {/* Cover */}
-                    <div
-                      className="relative h-48 shrink-0 sm:h-auto sm:w-[36%]"
-                      style={{ minHeight: "160px" }}
-                    >
+                    <div className="relative w-[36%] shrink-0" style={{ minHeight: "160px" }}>
                       <ResilientImage
                         src={getPostImageSrc(post.image, post.category)}
                         alt={formatDisplayTitle(post.title)}
@@ -843,25 +840,25 @@ export default function ProfilePageClient({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {filteredLikedPosts.map((post) => (
+            {filteredLikedPosts.map((post, index) => (
               /* Stretched link: the whole card opens the note, the author chip stays its own
                  link (a link inside a link was invalid HTML and broke hydration). */
-              <div key={post.id} className="group relative block">
-                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] transition duration-300 hover:border-accent/30 sm:flex-row">
+              <div
+                key={post.id}
+                className={`group dn-reveal relative block ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
+              >
+                <article className="flex h-full flex-row overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)]">
                   {/* Cover */}
-                  <div
-                    className="relative h-48 shrink-0 sm:h-auto sm:w-[36%]"
-                    style={{ minHeight: "160px" }}
-                  >
+                  <div className="relative w-[36%] shrink-0" style={{ minHeight: "160px" }}>
                     <ResilientImage
                       src={getPostImageSrc(post.image, post.category)}
                       alt={formatDisplayTitle(post.title)}
                       fill
                       variant="wide"
                       sizes="200px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:right-0 sm:left-auto sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
+                    <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--image-edge-fade)] to-transparent" />
                   </div>
 
                   {/* Content */}

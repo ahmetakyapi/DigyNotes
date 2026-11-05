@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { ViewTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeftIcon, HashIcon } from "@phosphor-icons/react";
 import { Post } from "@/types";
 import StarRating from "@/components/StarRating";
@@ -9,14 +8,12 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import { ResilientImage } from "@/components/ResilientImage";
 import { AvatarImage } from "@/components/AvatarImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { useIsHydrating } from "@/hooks/useIsHydrating";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 type SortOption = "newest" | "oldest" | "rating";
 
@@ -38,9 +35,7 @@ export default function TagPageClient({
   const [posts, setPosts] = useState<Post[]>(initialPosts ?? []);
   const [loading, setLoading] = useState(!initialPosts);
   const [sort, setSort] = useState<SortOption>("newest");
-  const reduceMotion = useReducedMotion();
   // Server-rendered cards show at once; cards mounted later (sort change) stagger in.
-  const hydrating = useIsHydrating();
   // The server copy covers the default sort; fetch only when the sort changes.
   const skipSeededFetch = useRef(Boolean(initialPosts));
 
@@ -144,14 +139,12 @@ export default function TagPageClient({
         /* LAYOUT: 1 / 2 / 3 column grid with staggered entrance. */
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, i) => (
-            <motion.div
+            <div
               key={post.id}
-              initial={reduceMotion || hydrating ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
+              className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
             >
               <PostCard post={post} />
-            </motion.div>
+            </div>
           ))}
         </div>
       )}
@@ -166,30 +159,36 @@ function PostCard({ post }: { post: Post }) {
   const shouldHideExcerpt = Boolean(post.hasSpoiler && categorySupportsSpoiler(post.category));
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-500 ease-out-expo hover:border-[var(--text-faint)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)]">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+      />
       {/* Image */}
-      <Link href={`/posts/${post.id}`} className="relative block h-48 w-full overflow-hidden">
-        <ResilientImage
-          src={getPostImageSrc(post.image, post.category)}
-          alt={displayTitle}
-          fill
-          variant="wide"
-          className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.06]"
-          style={{ objectPosition: post.imagePosition ?? "center" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-transparent to-transparent" />
-        <div className="absolute left-3 top-3 flex items-center gap-1.5">
-          <span className="rounded-full border border-[var(--border)] bg-[var(--bg-overlay)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)]">
-            {getCategoryLabel(post.category)}
-          </span>
-          {post.status && <StatusBadge status={post.status} />}
-        </div>
-      </Link>
+      <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+        <Link href={`/posts/${post.id}`} className="relative block h-48 w-full overflow-hidden">
+          <ResilientImage
+            src={getPostImageSrc(post.image, post.category)}
+            alt={displayTitle}
+            fill
+            variant="wide"
+            className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.06]"
+            style={{ objectPosition: post.imagePosition ?? "center" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-transparent to-transparent" />
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--bg-overlay)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)]">
+              {getCategoryLabel(post.category)}
+            </span>
+            {post.status && <StatusBadge status={post.status} />}
+          </div>
+        </Link>
+      </ViewTransition>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-2">
+      <div className="flex flex-1 flex-col px-5 pt-2 pb-5">
         <Link href={`/posts/${post.id}`} className="block">
-          <h3 className="mb-1 line-clamp-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)]">
+          <h3 className="mb-1 line-clamp-2 text-lg leading-snug font-extrabold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)]">
             {displayTitle}
           </h3>
         </Link>

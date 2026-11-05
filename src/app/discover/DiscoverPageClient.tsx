@@ -272,7 +272,7 @@ export default function DiscoverPageClient({
                   /* Scroll-linked rise (CSS view timeline): columns land one after another. */
                   <div
                     key={post.id}
-                    className={`dn-reveal h-full ${i % 3 === 1 ? "dn-reveal-late" : ""} ${i % 3 === 2 ? "[animation-range:entry_20%_entry_80%]" : ""}`}
+                    className={`dn-reveal h-full ${i % 3 === 1 ? "dn-reveal-late" : ""} ${i % 3 === 2 ? "dn-reveal-later" : ""}`}
                   >
                     <Link
                       href={`/posts/${post.id}`}
