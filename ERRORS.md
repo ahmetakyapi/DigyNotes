@@ -829,4 +829,37 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 
 ---
 
-*Last updated: 2026-10-26*
+## ERR-TW4-002: The whole stylesheet fails to parse (`Unexpected token Delim('*')`, `var()`)
+
+**First seen**: 2026-11-05
+**Symptom**: Every page answers 500 in dev; the overlay shows `Parsing CSS source code failed` at a generated rule such as `.shadow-\[var\(--shadow-\*\)\]`.
+**Root cause**: Tailwind v4 detects sources automatically: every file git doesn't ignore, Markdown included. Notes that quote class names as prose (this file, `.claude/rules/components.md`) produced candidates like `shadow-[var(--shadow-*)]` and `shadow-[var()]`, which compile to invalid CSS.
+**Fix**: `@import "tailwindcss" source("..");` in `src/app/globals.css`: only `src/` is scanned.
+**Prevention**: Keep the `source()` base. If a class lives outside `src/`, add an explicit `@source` for that folder rather than widening the base.
+**Files**: `src/app/globals.css`
+
+---
+
+## ERR-UI-010: A scroll-linked CSS effect never moves inside a clipped card
+
+**First seen**: 2026-11-05
+**Symptom**: `animation-timeline: view()` on a layer inside a card with `overflow: hidden` (cover parallax, profile reel) stays at one frame while the page scrolls.
+**Root cause**: `overflow: hidden` makes the card a scroll container; an anonymous `view()` timeline tracks the nearest scroll container, i.e. the card, not the page.
+**Fix**: The clipped element names the timeline (`.dn-hero-scope` → `view-timeline-name: --dn-hero`) and its layers use `animation-timeline: --dn-hero`. Checked with `getComputedStyle(el).transform` at several scroll positions.
+**Prevention**: Use plain `view()` only on elements whose ancestors don't clip; inside a clipped box always go through a named timeline.
+**Files**: `src/app/globals.css`, `src/app/posts/[id]/PostDetailClient.tsx`, `src/components/posts-list/PostCards.tsx`, `src/app/profile/[username]/ProfilePageClient.tsx`
+
+---
+
+## ERR-UI-011: The card → note cover morph doesn't play
+
+**First seen**: 2026-11-05
+**Symptom**: React `<ViewTransition name=…>` on a card cover and the note hero; clicking the card navigates without any morph (no `document.startViewTransition` call).
+**Root cause**: `src/app/posts/[id]/loading.tsx` made the first commit the skeleton, which has no element with that name, so React had no pair to animate.
+**Fix**: Removed the note page's `loading.tsx`; navigation waits for the server render (the route progress bar shows it) and the cover grows into the hero. Side effect: a missing note now answers a real 404.
+**Prevention**: A route that should receive a shared-element transition has no `loading.tsx`. Names come from `noteCoverTransitionName` (`src/lib/view-transitions.ts`) and must be unique on a page: don't render the same note's named cover twice.
+**Files**: `src/lib/view-transitions.ts`, `src/components/posts-list/PostCards.tsx`, `src/app/posts/[id]/PostDetailClient.tsx`
+
+---
+
+*Last updated: 2026-11-05*

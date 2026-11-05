@@ -383,7 +383,7 @@ export default function NotesPageClient({
             </Link>
             <Link
               href="/new-post"
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition-all hover:bg-accent-dark"
+              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition hover:bg-accent-dark"
             >
               Yeni Not Ekle
             </Link>
@@ -451,7 +451,7 @@ export default function NotesPageClient({
             <Link
               key={cat.name}
               href={cat.href}
-              className="group relative flex cursor-pointer flex-col rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-3 transition-all duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)]"
+              className="group relative flex cursor-pointer flex-col rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-3 transition duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)]"
             >
               <div
                 className={`relative aspect-[2/3] overflow-hidden rounded-[14px] transition-transform duration-700 ease-out-expo group-hover:rotate-0 ${
@@ -463,7 +463,7 @@ export default function NotesPageClient({
                   alt=""
                   fill
                   sizes="(min-width:1024px) 150px, 30vw"
-                  className="object-cover opacity-70 grayscale-[35%] transition-all duration-700 ease-out-expo group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
+                  className="object-cover opacity-70 grayscale-[35%] transition duration-700 ease-out-expo group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                 />
                 <span className="dn-mono absolute left-2 top-2 rounded-full bg-[rgb(var(--ink-rgb)/0.7)] px-2 py-0.5 text-[11px] text-[#f2efe8]">
                   {String(i + 1).padStart(2, "0")}
@@ -473,7 +473,7 @@ export default function NotesPageClient({
                 <span className="text-base font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                   {cat.name}
                 </span>
-                <span className="text-[var(--text-muted)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[var(--gold)]">
+                <span className="text-[var(--text-muted)] transition duration-300 group-hover:translate-x-0.5 group-hover:text-[var(--gold)]">
                   +
                 </span>
               </span>
@@ -485,7 +485,7 @@ export default function NotesPageClient({
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
             href="/new-post"
-            className="inline-flex h-12 cursor-pointer items-center rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+            className="inline-flex h-12 cursor-pointer items-center rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
           >
             İlk Notu Ekle
           </Link>

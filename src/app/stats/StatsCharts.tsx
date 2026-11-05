@@ -34,6 +34,8 @@ export interface StatsData {
     uniqueTags: number;
   };
   monthlySeries: { month: string; monthLong?: string; count: number }[];
+  /** Notes per Istanbul day, last 53 weeks; missing days are 0. Absent on old responses. */
+  dailySeries?: { today: string; days: { date: string; value: number }[] };
   categories: { name: string; count: number }[];
   statuses: { name: string; count: number }[];
   topTags: { name: string; count: number }[];
@@ -160,7 +162,7 @@ export default function StatsCharts({ data }: { data: StatsData }) {
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="dn-display text-4xl italic leading-none text-[var(--text-primary)]">
+                <span className="dn-display text-4xl leading-none text-[var(--text-primary)] italic">
                   {data.kpis.totalPosts}
                 </span>
                 <span className="mt-1 text-[12px] font-medium text-[var(--text-muted)]">Not</span>
@@ -181,10 +183,10 @@ export default function StatsCharts({ data }: { data: StatsData }) {
                     <span className="flex-1 truncate text-sm text-[var(--text-secondary)]">
                       {getCategoryLabel(item.name)}
                     </span>
-                    <span className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                    <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                       {item.count}
                     </span>
-                    <span className="dn-mono w-9 text-right text-[12.5px] tabular-nums text-[var(--text-muted)]">
+                    <span className="dn-mono w-9 text-right text-[12.5px] text-[var(--text-muted)] tabular-nums">
                       %{pct}
                     </span>
                   </div>
@@ -235,13 +237,13 @@ export default function StatsCharts({ data }: { data: StatsData }) {
                     <div key={item.name}>
                       <div className="mb-1.5 flex items-baseline justify-between text-sm">
                         <span className="text-[var(--text-secondary)]">{item.name}</span>
-                        <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                        <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                           {item.count}
                         </span>
                       </div>
                       <div className="h-1 overflow-hidden rounded-full bg-[var(--bg-raised)]">
                         <div
-                          className="h-full rounded-full bg-accent-2 transition-all duration-700 ease-out-expo"
+                          className="h-full rounded-full bg-accent-2 transition duration-700 ease-out-expo"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -268,7 +270,7 @@ export default function StatsCharts({ data }: { data: StatsData }) {
                     >
                       <HashIcon size={10} weight="bold" />
                       {tag.name}
-                      <span className="dn-mono ml-0.5 text-[12px] tabular-nums text-[var(--text-muted)]">
+                      <span className="dn-mono ml-0.5 text-[12px] text-[var(--text-muted)] tabular-nums">
                         {tag.count}
                       </span>
                     </Link>

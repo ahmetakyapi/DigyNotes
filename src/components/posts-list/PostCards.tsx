@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { ViewTransition } from "react";
 import Link from "next/link";
 import type { Post } from "@/types";
 import StarRating from "@/components/StarRating";
@@ -14,13 +14,14 @@ import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
 import { estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import { shouldHideExcerpt } from "./posts-list-utils";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 
 /* ── Shared date + reading-time display ── */
 
 function PostMeta({ post }: { readonly post: Post }) {
   const rt = formatReadingTime(estimateReadingTime(post.content));
   return (
-    <span className="whitespace-nowrap text-[12px] font-medium tabular-nums text-[var(--text-muted)]">
+    <span className="text-[12px] font-medium whitespace-nowrap text-[var(--text-muted)] tabular-nums">
       {rt ? `${rt} · ${post.date}` : post.date}
     </span>
   );
@@ -37,15 +38,20 @@ export const FeaturedCard = React.memo(function FeaturedCard({
 }) {
   return (
     <Link href={`/posts/${post.id}`} className="group mb-4 block">
-      <article className="relative h-[300px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-500 hover:border-[var(--text-faint)] sm:h-[380px] lg:h-[460px]">
-        <ResilientImage
-          src={getPostImageSrc(post.image, post.category)}
-          alt={post.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 1024px"
-          className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.05]"
-          priority
-        />
+      <article className="dn-hero-scope relative h-[300px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-500 hover:border-[var(--text-faint)] sm:h-[380px] lg:h-[460px]">
+        {/* The picture sinks and dims as the card scrolls out (CSS view timeline). */}
+        <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+          <div className="dn-hero-sink absolute inset-0 origin-top">
+            <ResilientImage
+              src={getPostImageSrc(post.image, post.category)}
+              alt={post.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 1024px"
+              className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.05]"
+              priority
+            />
+          </div>
+        </ViewTransition>
         <div
           className="absolute inset-0"
           style={{
@@ -61,22 +67,26 @@ export const FeaturedCard = React.memo(function FeaturedCard({
           }}
         />
 
-        <div className="absolute left-5 top-5 flex items-center gap-2">
+        <div className="absolute top-5 left-5 flex items-center gap-2">
           <span className="rounded-full bg-[#b9a8ff] px-3 py-1 text-[11px] font-medium text-[#0b0b0a]">
             {activeTab === "kaydedilenler" ? "Kaydedilen" : "Öne Çıkan"}
           </span>
           {post.status && <StatusBadge status={post.status} />}
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-7 lg:p-9">
-          <div className="mb-3 flex items-center gap-2.5">
+        <div className="dn-hero-lift absolute right-0 bottom-0 left-0 p-4 sm:p-7 lg:p-9">
+          <div className="dn-fade-in mb-3 flex items-center gap-2.5 [--dn-rise-delay:80ms]">
             <span className="rounded-full border border-white/25 bg-ink/35 px-2.5 py-1 text-[12px] font-medium text-white/85">
               {getCategoryLabel(post.category)}
               {post.years ? ` · ${post.years}` : ""}
             </span>
           </div>
-          <h2 className="dn-display mb-2 max-w-[80%] text-[40px] italic leading-[0.92] tracking-[-0.02em] text-[var(--media-text-primary)] sm:text-6xl sm:leading-none lg:text-7xl lg:leading-none">
-            {formatDisplayTitle(post.title)}
+          <h2 className="dn-display mb-2 max-w-[80%] text-[40px] leading-[0.92] tracking-[-0.02em] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none lg:text-7xl lg:leading-none">
+            <span className="dn-rise-mask">
+              <span className="dn-rise block [--dn-rise-delay:140ms]">
+                {formatDisplayTitle(post.title)}
+              </span>
+            </span>
           </h2>
           {post.creator && (
             <p className="mb-4 text-sm text-[var(--media-text-secondary)]">
@@ -132,30 +142,44 @@ export const PostGridCard = React.memo(function PostGridCard({
   const displayExcerpt = formatDisplaySentence(post.excerpt);
 
   return (
-    <Link href={`/posts/${post.id}`} className="group block">
-      <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] transition-all duration-500 ease-out-expo hover:-translate-y-0.5 hover:border-[var(--text-faint)] sm:flex-row">
+    <Link
+      href={`/posts/${post.id}`}
+      className={`group dn-reveal block rounded-[22px] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
+    >
+      <article className="relative flex h-full flex-row overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)]">
+        {/* Hover detail: a hairline of accent light draws along the bottom edge. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+        />
         {showIndex && (
-          <div className="flex h-9 shrink-0 items-center justify-center border-b border-[var(--border)] sm:h-auto sm:w-9 sm:border-b-0 sm:border-r">
-            <span className="dn-mono text-[12px] tabular-nums text-[var(--text-faint)] transition-colors duration-300 group-hover:text-[var(--gold)]">
+          <div className="hidden w-9 shrink-0 items-center justify-center border-r border-[var(--border)] sm:flex">
+            <span className="dn-mono text-[12px] text-[var(--text-faint)] tabular-nums transition-colors duration-300 group-hover:text-[var(--gold)]">
               {String(index + 2).padStart(2, "0")}
             </span>
           </div>
         )}
 
-        <div className="relative h-48 min-h-[148px] shrink-0 sm:h-auto sm:min-h-[160px] sm:w-[34%]">
-          <ResilientImage
-            src={getPostImageSrc(post.image, post.category)}
-            alt={displayTitle}
-            fill
-            variant="wide"
-            responsive
-            sizes="(max-width: 639px) 100vw, (max-width: 768px) 36vw, 200px"
-            className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
-        </div>
+        <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+          <div className="relative min-h-[172px] w-[36%] shrink-0 overflow-hidden sm:min-h-[160px] sm:w-[34%]">
+            <ResilientImage
+              src={getPostImageSrc(post.image, post.category)}
+              alt={displayTitle}
+              fill
+              variant="wide"
+              responsive
+              sizes="(max-width: 768px) 36vw, 200px"
+              className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/15"
+            />
+            <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--image-edge-fade)] to-transparent" />
+          </div>
+        </ViewTransition>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col justify-between p-3.5 sm:p-5">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
               <span className="shrink-0 text-[11px] font-medium text-[var(--gold)]">
@@ -182,7 +206,7 @@ export const PostGridCard = React.memo(function PostGridCard({
               {post.status && <StatusBadge status={post.status} />}
             </div>
 
-            <h2 className="mb-1 line-clamp-2 text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--text-primary)] sm:text-lg sm:leading-7">
+            <h2 className="mb-1 line-clamp-2 text-[17px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:text-lg sm:leading-7">
               {displayTitle}
             </h2>
 
@@ -213,7 +237,7 @@ export const PostGridCard = React.memo(function PostGridCard({
             )}
 
             {!shouldHideExcerpt(post) && (
-              <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+              <p className="hidden text-xs leading-relaxed text-[var(--text-muted)] sm:line-clamp-2">
                 {displayExcerpt}
               </p>
             )}
@@ -245,8 +269,11 @@ export const PostListCard = React.memo(function PostListCard({
   const displayExcerpt = formatDisplaySentence(post.excerpt);
 
   return (
-    <Link href={`/posts/${post.id}`} className="group block">
-      <article className="flex items-center gap-4 overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 transition-all duration-500 ease-out-expo hover:border-[var(--text-faint)] sm:px-4">
+    <Link
+      href={`/posts/${post.id}`}
+      className="group dn-reveal block rounded-[20px] [--dn-reveal-y:16px] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none"
+    >
+      <article className="flex items-center gap-4 overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 transition-[border-color,background-color] duration-500 ease-out-expo hover:border-[var(--text-faint)] hover:bg-[var(--bg-raised)] sm:px-4">
         <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--border)]">
           <ResilientImage
             src={getPostImageSrc(post.image, post.category)}

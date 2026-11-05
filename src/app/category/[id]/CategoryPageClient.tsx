@@ -207,7 +207,7 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`${categoryLabel} içinde ara...`}
-            className="h-9 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pl-9 pr-8 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition-all focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-xs"
+            className="h-9 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pl-9 pr-8 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-xs"
           />
           {searchQuery && (
             <button

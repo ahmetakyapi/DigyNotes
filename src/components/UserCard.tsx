@@ -69,7 +69,7 @@ export default function UserCard({ user }: UserCardProps) {
             size={15}
             weight="bold"
             aria-hidden
-            className="shrink-0 text-[var(--text-muted)] transition-all duration-300 ease-out-expo group-hover:translate-x-1 group-hover:text-[var(--gold)]"
+            className="shrink-0 text-[var(--text-muted)] transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:text-[var(--gold)]"
           />
         )}
       </div>
@@ -80,7 +80,7 @@ export default function UserCard({ user }: UserCardProps) {
     return (
       <Link
         href={href}
-        className="group block rounded-[26px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-accent/24 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+        className="group block rounded-[26px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5 transition duration-200 hover:-translate-y-1 hover:border-accent/24 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
       >
         {content}
       </Link>

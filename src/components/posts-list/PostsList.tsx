@@ -289,7 +289,7 @@ export function PostsList({
   /* ── Render ── */
 
   return (
-    <div className="mx-auto max-w-5xl px-3 pb-4 pt-1 sm:px-6 sm:pb-5 sm:pt-3">
+    <div className="mx-auto max-w-5xl px-3 pt-1 pb-4 sm:px-6 sm:pt-3 sm:pb-5">
       {/* Header — mobile: stacked compact, desktop: side by side */}
       <div className="mb-2 space-y-2 sm:mb-4 sm:flex sm:items-end sm:justify-between sm:space-y-0">
         <PostsTabSwitcher
@@ -367,14 +367,9 @@ export function PostsList({
             }
           >
             {displayedPosts.map((post, index) => (
-              <motion.div
-                key={post.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: (index % 2) * 0.06 }}
-                className={viewMode === "grid" ? "h-full" : undefined}
-              >
+              /* Entry motion is the card's own scroll-linked `dn-reveal` (CSS): it never
+                 hides server-rendered cards and staggers the second column. */
+              <div key={post.id} className={viewMode === "grid" ? "h-full" : undefined}>
                 {viewMode === "grid" ? (
                   <PostGridCard
                     post={post}
@@ -386,7 +381,7 @@ export function PostsList({
                 ) : (
                   <PostListCard post={post} activeTags={activeTags} onToggleTag={toggleTag} />
                 )}
-              </motion.div>
+              </div>
             ))}
           </div>
 

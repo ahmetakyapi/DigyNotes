@@ -59,7 +59,7 @@ export function Steps() {
               <p className="relative max-w-[460px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {s.d}
               </p>
-              <span className="relative hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition-all duration-500 ease-out-expo group-hover:rotate-45 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[var(--text-on-accent)] md:flex">
+              <span className="relative hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition duration-500 ease-out-expo group-hover:rotate-45 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[var(--text-on-accent)] md:flex">
                 <ArrowUpRightIcon size={18} />
               </span>
             </li>
@@ -181,7 +181,7 @@ export function LandingFooter() {
           type="button"
           onClick={() => globalThis.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Yukarı Dön"
-          className="flex h-12 w-12 cursor-pointer items-center justify-center self-start rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center self-start rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition duration-300 hover:-translate-y-1 hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
         >
           <ArrowUpIcon size={16} />
         </button>

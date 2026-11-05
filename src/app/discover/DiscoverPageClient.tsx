@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { ViewTransition, useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -16,6 +16,7 @@ import { getCategoryLabel } from "@/lib/categories";
 import { formatRating } from "@/lib/number-format";
 import { formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 import type { Post } from "@/types";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -112,7 +113,7 @@ export default function DiscoverPageClient({
     !query.trim() && initialTotal != null ? [{ value: initialTotal, label: "Profil" }] : undefined;
 
   return (
-    <main className="min-h-screen pb-12 pt-8 sm:pt-10">
+    <main className="min-h-screen pt-8 pb-12 sm:pt-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* LAYOUT: Editorial masthead (index 09) → pill search → user grid + pagination → popular notes grid. */}
         <PageHeader
@@ -131,14 +132,14 @@ export default function DiscoverPageClient({
           <MagnifyingGlassIcon
             size={14}
             weight="bold"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="İsim ya da kullanıcı adıyla ara..."
-            className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pl-10 pr-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition-colors duration-200 hover:border-[var(--text-faint)] focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-sm"
+            className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-4 pl-10 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition-colors duration-200 hover:border-[var(--text-faint)] focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-sm"
           />
         </label>
 
@@ -255,7 +256,7 @@ export default function DiscoverPageClient({
 
         {/* LAYOUT: Section break — mono index label between hairlines. */}
         {showTrending && (
-          <div className="mb-6 mt-14 flex items-center gap-4">
+          <div className="mt-14 mb-6 flex items-center gap-4">
             <span className="dn-eyebrow flex items-center gap-2">Popüler Notlar</span>
             <div className="h-px flex-1 bg-[var(--border)]" />
           </div>
@@ -268,33 +269,37 @@ export default function DiscoverPageClient({
               {trendingPosts.map((post, i) => {
                 const displayTitle = formatDisplayTitle(post.title);
                 return (
-                  <motion.div
+                  /* Scroll-linked rise (CSS view timeline): columns land one after another. */
+                  <div
                     key={post.id}
-                    className="h-full"
-                    initial={reduce || hydrating ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
+                    className={`dn-reveal h-full ${i % 3 === 1 ? "dn-reveal-late" : ""} ${i % 3 === 2 ? "[animation-range:entry_20%_entry_80%]" : ""}`}
                   >
                     <Link
                       href={`/posts/${post.id}`}
-                      className="group block h-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]"
+                      className="group relative block h-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none"
                     >
-                      <div className="relative h-40 overflow-hidden bg-[var(--bg-raised)]">
-                        <ResilientImage
-                          src={getPostImageSrc(post.image, post.category)}
-                          alt={displayTitle}
-                          fill
-                          className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-                          style={{ objectPosition: post.imagePosition ?? "center" }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.85)] via-transparent to-transparent" />
-                        <div className="absolute left-3 top-3 flex items-center gap-2">
-                          <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
-                            {getCategoryLabel(post.category)}
-                          </span>
-                          {post.status && <StatusBadge status={post.status} />}
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+                      />
+                      <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+                        <div className="relative h-40 overflow-hidden bg-[var(--bg-raised)] sm:h-48">
+                          <ResilientImage
+                            src={getPostImageSrc(post.image, post.category)}
+                            alt={displayTitle}
+                            fill
+                            className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
+                            style={{ objectPosition: post.imagePosition ?? "center" }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.85)] via-transparent to-transparent" />
+                          <div className="absolute top-3 left-3 flex items-center gap-2">
+                            <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
+                              {getCategoryLabel(post.category)}
+                            </span>
+                            {post.status && <StatusBadge status={post.status} />}
+                          </div>
                         </div>
-                      </div>
+                      </ViewTransition>
                       <div className="p-4">
                         <h3 className="mb-2 line-clamp-1 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)]">
                           {displayTitle}
@@ -316,7 +321,7 @@ export default function DiscoverPageClient({
                         </div>
                       </div>
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>

@@ -51,7 +51,7 @@ export default function ShareButton({
           title="Paylaş"
           aria-label={label}
           aria-haspopup="dialog"
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs backdrop-blur-md transition-all duration-200 active:scale-95 ${className}`}
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs backdrop-blur-md transition duration-200 active:scale-95 ${className}`}
           style={style}
         >
           <ShareNetworkIcon size={iconSize} weight="regular" />
@@ -64,7 +64,7 @@ export default function ShareButton({
           title="Paylaş"
           aria-label="Paylaş"
           aria-haspopup="dialog"
-          className={`flex items-center justify-center border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-all duration-200 hover:border-accent/30 hover:text-[var(--gold)] active:scale-95 ${btnClass} ${className}`}
+          className={`flex items-center justify-center border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition duration-200 hover:border-accent/30 hover:text-[var(--gold)] active:scale-95 ${btnClass} ${className}`}
           style={style}
         >
           <ShareNetworkIcon size={iconSize} weight="regular" />

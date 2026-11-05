@@ -33,7 +33,7 @@ export function confirmToast(message: string, options: ConfirmToastOptions = {})
         <div
           role="alertdialog"
           aria-live="assertive"
-          className={`pointer-events-auto w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.55)] transition-all duration-200 ${
+          className={`pointer-events-auto w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.55)] transition duration-200 ${
             t.visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
           }`}
         >

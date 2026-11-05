@@ -395,7 +395,7 @@ export default function CollectionDetailPage({
               type="button"
               onClick={saveCollection}
               disabled={isSaving || !hasUnsavedChanges || title.trim() === ""}
-              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {isSaving
                 ? "Kaydediliyor..."
@@ -514,7 +514,7 @@ export default function CollectionDetailPage({
                       onClick={() => mutatePost(post.id, "POST")}
                       disabled={pendingPostId === post.id}
                       aria-label="Koleksiyona ekle"
-                      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] transition-all duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] transition duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <PlusIcon size={12} weight="bold" />
                       {pendingPostId === post.id ? "Ekleniyor..." : "Ekle"}

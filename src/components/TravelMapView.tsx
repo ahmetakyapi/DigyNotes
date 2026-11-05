@@ -170,7 +170,7 @@ export function TravelMapView({ posts }: { posts: Post[] }) {
             </div>
             <Link
               href={`/posts/${selectedPost.id}`}
-              className="mt-4 inline-flex rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-[var(--text-on-accent)] transition-all hover:bg-accent-dark"
+              className="mt-4 inline-flex rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-[var(--text-on-accent)] transition hover:bg-accent-dark"
             >
               Notu Aç
             </Link>
@@ -188,7 +188,7 @@ export function TravelMapView({ posts }: { posts: Post[] }) {
               type="button"
               onClick={() => setSelectedPostId(post.id)}
               aria-pressed={isSelected}
-              className={`w-full rounded-2xl border p-3 text-left transition-all ${
+              className={`w-full rounded-2xl border p-3 text-left transition ${
                 isSelected
                   ? "border-accent/35 bg-accent/10"
                   : "border-[var(--border)] bg-[var(--bg-raised)] hover:border-accent/25"

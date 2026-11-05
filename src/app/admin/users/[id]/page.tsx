@@ -583,7 +583,7 @@ export default function UserDetailPage({
                         </div>
                         <div className="relative h-1 overflow-hidden rounded-full bg-[var(--bg-raised)]">
                           <div
-                            className="h-full rounded-full transition-all duration-700 ease-out-expo"
+                            className="h-full rounded-full transition duration-700 ease-out-expo"
                             style={{ width: `${pct}%`, background: meta.color }}
                           />
                         </div>
@@ -618,7 +618,7 @@ export default function UserDetailPage({
                   className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 ease-out-expo ${user.isPublic ? "border-transparent bg-accent-2" : "border-[var(--border)] bg-[var(--bg-raised)]"}`}
                 >
                   <span
-                    className={`absolute h-3.5 w-3.5 rounded-full transition-all duration-300 ease-out-expo ${user.isPublic ? "left-[17px] bg-[var(--text-on-accent)]" : "left-[3px] bg-[var(--text-muted)]"}`}
+                    className={`absolute h-3.5 w-3.5 rounded-full transition duration-300 ease-out-expo ${user.isPublic ? "left-[17px] bg-[var(--text-on-accent)]" : "left-[3px] bg-[var(--text-muted)]"}`}
                   />
                 </button>
               </div>

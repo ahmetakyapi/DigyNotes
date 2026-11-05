@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { ViewTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -34,10 +34,21 @@ import { estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import { addRecentView } from "@/components/RecentlyViewed";
 import { ResilientImage } from "@/components/ResilientImage";
 import { ReadingProgress } from "@/components/ReadingProgress";
+import { NoteToc } from "@/components/NoteToc";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import toast from "react-hot-toast";
 
 const SPOILER_OVERLAY_STORAGE_KEY = "dn_spoiler_overlay_seen";
+
+/* Credits roll: what the "creator" field means per category. */
+const CREATOR_ROLE: Record<string, string> = {
+  movies: "Yönetmen",
+  series: "Yaratıcı",
+  game: "Stüdyo",
+  book: "Yazar",
+  travel: "Yer",
+};
 
 /* Keeps the blurred spoiler body's links out of the tab order. React 18 doesn't know
    `inert` yet and drops a boolean value (with a warning), so it gets the HTML form, an
@@ -58,6 +69,13 @@ function formatDate(iso: string) {
     year: "numeric",
     timeZone: "Europe/Istanbul",
   });
+}
+
+/* `Post.date` is a free string (usually YYYY-MM-DD): spell it out when it parses. */
+function formatNoteDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+    ? formatDate(value)
+    : value;
 }
 
 export default function PostDetailClient({
@@ -94,6 +112,7 @@ export default function PostDetailClient({
     text: string;
   } | null>(null);
   const interactionTimerRef = useRef<number | null>(null);
+  const articleRef = useRef<HTMLElement | null>(null);
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
@@ -406,11 +425,43 @@ export default function PostDetailClient({
   const shouldBlurSpoiler = Boolean(supportsSpoiler && post.hasSpoiler && !isSpoilerRevealed);
   const shouldShowSpoilerOverlay = shouldBlurSpoiler && !hasDismissedSpoilerOverlay;
   const readingMinutes = post.content ? estimateReadingTime(post.content) : 0;
+  const creditRows: { label: string; value: string }[] = [
+    post.creator ? { label: CREATOR_ROLE[categorySlug] ?? "Yapan", value: displayCreator } : null,
+    post.years ? { label: categorySlug === "travel" ? "Gidiş" : "Yıl", value: post.years } : null,
+    { label: "Tür", value: categoryLabel },
+    post.rating > 0 ? { label: "Puanım", value: `${formatRating(post.rating)} / 5` } : null,
+    post.externalRating && post.externalRating > 0
+      ? {
+          label: getExternalRatingMeta(categorySlug).source,
+          value: `${post.externalRating.toFixed(1).replace(".", ",")} / ${getExternalRatingMeta(categorySlug).scale}`,
+        }
+      : null,
+    post.date ? { label: "Not Tarihi", value: formatNoteDate(post.date) } : null,
+    post.user?.name ? { label: "Notu Yazan", value: post.user.name } : null,
+  ].filter((row): row is { label: string; value: string } => row !== null);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-base)]">
+    <main className="relative min-h-screen overflow-x-clip bg-[var(--bg-base)]">
+      {/* ─── Ambient light ───
+          The cover, blurred once and faded out downwards, spills past the hero card into
+          the page like a projector's glow. One static layer (painted once, never
+          animated), so the blur costs nothing while scrolling. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[85vh] overflow-hidden [mask-image:linear-gradient(180deg,black_0%,black_35%,transparent_100%)]"
+      >
+        <ResilientImage
+          src={getPostImageSrc(post.image, post.category)}
+          alt=""
+          fill
+          sizes="64px"
+          className="scale-110 object-cover opacity-[0.28] blur-[90px] saturate-[1.4] [html.light_&]:opacity-[0.22]"
+          priority
+        />
+      </div>
+
       {/* ─── Hero Image ─── */}
-      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-8 lg:px-16">
+      <div className="relative mx-auto max-w-6xl px-4 pt-4 sm:px-8 lg:px-16">
         {/* Breadcrumb */}
         <nav className="mb-4 flex items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
           {/* /notes and /category/* are the viewer's own private lists: only the owner's
@@ -453,46 +504,51 @@ export default function PostDetailClient({
         </nav>
 
         <div
-          className="relative w-full overflow-hidden rounded-[32px] border border-[var(--border-subtle)] bg-[#0b0b0a]"
+          className="dn-hero-scope relative w-full overflow-hidden rounded-[32px] border border-[var(--border-subtle)] bg-ink shadow-[var(--shadow-deep)]"
           /* One height for every cover: the orientation is only known after the image
              loads, and resizing the hero then would shift the page below it. */
           style={{ height: "60vh", minHeight: 420 }}
         >
-          {/* Blur backdrop */}
-          {imgOrientation !== "landscape" && (
-            <ResilientImage
-              src={getPostImageSrc(post.image, post.category)}
-              alt=""
-              fill
-              aria-hidden
-              className="scale-125 object-cover opacity-50 blur-3xl saturate-150"
-              priority
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--media-panel-sheen) 0%, transparent 58%, var(--media-panel-sheen) 100%)",
-            }}
-          />
-          <ResilientImage
-            src={getPostImageSrc(post.image, post.category)}
-            alt={displayTitle}
-            fill
-            className={
-              imgOrientation === "portrait"
-                ? "object-contain p-6 pt-20 sm:p-10 sm:pt-20 md:object-right md:py-12 md:pr-14"
-                : "object-cover"
-            }
-            style={
-              imgOrientation === "portrait"
-                ? { filter: "drop-shadow(0 40px 60px rgba(0,0,0,0.55))" }
-                : undefined
-            }
-            onLoad={handleImageLoad}
-            priority
-          />
+          {/* Picture layers sink and dim as the hero scrolls out (CSS view timeline). */}
+          <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+            <div className="dn-hero-sink absolute inset-0 origin-top">
+              {/* Blur backdrop */}
+              {imgOrientation !== "landscape" && (
+                <ResilientImage
+                  src={getPostImageSrc(post.image, post.category)}
+                  alt=""
+                  fill
+                  aria-hidden
+                  className="scale-125 object-cover opacity-50 blur-3xl saturate-150"
+                  priority
+                />
+              )}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(135deg, var(--media-panel-sheen) 0%, transparent 58%, var(--media-panel-sheen) 100%)",
+                }}
+              />
+              <ResilientImage
+                src={getPostImageSrc(post.image, post.category)}
+                alt={displayTitle}
+                fill
+                className={
+                  imgOrientation === "portrait"
+                    ? "object-contain p-6 pt-20 sm:p-10 sm:pt-20 md:object-right md:py-12 md:pr-14"
+                    : "object-cover"
+                }
+                style={
+                  imgOrientation === "portrait"
+                    ? { filter: "drop-shadow(0 40px 60px rgba(0,0,0,0.55))" }
+                    : undefined
+                }
+                onLoad={handleImageLoad}
+                priority
+              />
+            </div>
+          </ViewTransition>
           <div
             className="absolute inset-0"
             style={{
@@ -502,7 +558,7 @@ export default function PostDetailClient({
           />
 
           {/* Top controls */}
-          <div className="absolute left-0 right-0 top-0 flex items-center justify-between px-4 pt-4 sm:px-5">
+          <div className="absolute top-0 right-0 left-0 flex items-center justify-between px-4 pt-4 sm:px-5">
             {isOwnPost && (
               <>
                 {/* Sol grup: Sabitle + Arşivle */}
@@ -521,7 +577,7 @@ export default function PostDetailClient({
                       );
                     }}
                     disabled={isUpdatingFlags}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold backdrop-blur-md transition-all duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
                       pinned
                         ? "border-accent-dark bg-accent-dark text-[var(--text-on-accent)] shadow-[0_2px_10px_rgb(var(--gold-rgb)/0.3)]"
                         : "shadow-xs hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)]"
@@ -555,7 +611,7 @@ export default function PostDetailClient({
                       );
                     }}
                     disabled={isUpdatingFlags}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition-all duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
                       archived
                         ? "border-accent-2 bg-accent-2 text-[var(--text-on-accent)] shadow-[0_2px_10px_rgb(var(--accent-2-rgb)/0.3)]"
                         : "hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)]"
@@ -592,7 +648,7 @@ export default function PostDetailClient({
                   <Link
                     aria-label="Notu düzenle"
                     href={`/posts/${post.id}/edit`}
-                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)] active:scale-95 sm:px-3.5 sm:py-2"
+                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)] active:scale-95 sm:px-3.5 sm:py-2"
                     style={{
                       borderColor: "var(--media-control-border)",
                       background: "var(--media-control-bg)",
@@ -606,7 +662,7 @@ export default function PostDetailClient({
                     aria-label="Notu sil"
                     onClick={() => setIsModalOpen(true)}
                     disabled={isDeleting}
-                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition-all duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] active:scale-95 disabled:opacity-40 sm:px-3.5 sm:py-2"
+                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] active:scale-95 disabled:opacity-40 sm:px-3.5 sm:py-2"
                     style={{
                       borderColor: "var(--media-control-border)",
                       background: "var(--media-control-bg)",
@@ -622,9 +678,9 @@ export default function PostDetailClient({
           </div>
 
           {/* Overlaid title + meta */}
-          <div className="absolute bottom-0 left-0 right-0 px-5 pb-7 sm:px-10 sm:pb-10">
-            <div className="max-w-3xl md:max-w-[58%]">
-              <div className="mb-3 flex items-center gap-2">
+          <div className="absolute right-0 bottom-0 left-0 px-5 pb-7 sm:px-10 sm:pb-10">
+            <div className="dn-hero-lift max-w-3xl md:max-w-[58%]">
+              <div className="dn-fade-in mb-3 flex items-center gap-2 [--dn-rise-delay:60ms]">
                 <span className="inline-block rounded-full bg-[#b9a8ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0b0b0a]">
                   {categoryLabel}
                 </span>
@@ -635,12 +691,14 @@ export default function PostDetailClient({
                   </span>
                 )}
               </div>
-              <h1 className="dn-display mb-4 text-[44px] italic leading-[0.9] tracking-[-0.02em] text-[var(--media-text-primary)] sm:text-6xl sm:leading-none lg:text-[88px]">
-                {displayTitle}
+              <h1 className="dn-display mb-4 text-[44px] leading-[0.9] tracking-[-0.02em] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none lg:text-[88px]">
+                <span className="dn-rise-mask">
+                  <span className="dn-rise block [--dn-rise-delay:120ms]">{displayTitle}</span>
+                </span>
               </h1>
               {/* Meta: every item carries its own leading dot; the row is shifted left by one
                   dot and clipped, so a line never starts or ends on a stray separator. */}
-              <div className="overflow-hidden text-sm text-[var(--media-text-secondary)]">
+              <div className="dn-fade-in overflow-hidden text-sm text-[var(--media-text-secondary)] [--dn-rise-delay:380ms]">
                 <div className="-ml-5 flex flex-wrap items-center gap-y-2 [&>*]:inline-flex [&>*]:items-center [&>*]:before:w-5 [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:text-[var(--media-text-secondary)] [&>*]:before:opacity-50 [&>*]:before:content-['•']">
                   {post.creator && <span>{displayCreator}</span>}
                   {post.years && <span>{post.years}</span>}
@@ -702,7 +760,7 @@ export default function PostDetailClient({
                   disabled={isLiking || !likesLoaded}
                   aria-label={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
                   title={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-200 active:scale-95 disabled:opacity-50 ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
                     likeData.liked
                       ? "border-danger/40 bg-danger/10 text-danger"
                       : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-danger/30 hover:text-danger"
@@ -758,7 +816,7 @@ export default function PostDetailClient({
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <div className="border-t border-[var(--border)] bg-[var(--bg-raised)] p-4 text-sm lg:border-l lg:border-t-0">
+              <div className="border-t border-[var(--border)] bg-[var(--bg-raised)] p-4 text-sm lg:border-t-0 lg:border-l">
                 <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Koordinatlar</p>
                 <p className="mt-3 text-[var(--text-secondary)]">
                   {formatCoordinate(post.lat)}, {formatCoordinate(post.lng)}
@@ -775,10 +833,10 @@ export default function PostDetailClient({
 
         {supportsSpoiler && post.hasSpoiler && (
           <div
-            className={`mb-5 overflow-hidden rounded-2xl border transition-all duration-300 ${
+            className={`mb-5 overflow-hidden rounded-2xl border transition duration-300 ${
               shouldBlurSpoiler
                 ? "border-danger/20 bg-gradient-to-r from-danger/[0.06] via-danger/[0.03] to-transparent"
-                : "from-[var(--gold)]/[0.06] via-[var(--gold)]/[0.03] border-accent/20 bg-gradient-to-r to-transparent"
+                : "border-accent/20 bg-gradient-to-r from-[var(--gold)]/[0.06] via-[var(--gold)]/[0.03] to-transparent"
             }`}
           >
             <div className="flex items-center gap-3 px-4 py-3">
@@ -845,7 +903,7 @@ export default function PostDetailClient({
                   markSpoilerOverlayDismissed();
                   setIsSpoilerRevealed((prev) => !prev);
                 }}
-                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 active:scale-95 ${
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition duration-200 active:scale-95 ${
                   shouldBlurSpoiler
                     ? "bg-[var(--gold)] text-[var(--text-on-accent)] hover:bg-[var(--gold-light)]"
                     : "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--gold)]"
@@ -859,11 +917,18 @@ export default function PostDetailClient({
 
         <ReadingProgress enabled={readingMinutes >= 2 && !shouldBlurSpoiler}>
           <div className="relative">
+            {/* Sticky note rail in the left margin (xl+ only; needs 3+ headings). */}
+            {!shouldBlurSpoiler && (
+              <div className="pointer-events-none absolute inset-y-0 right-full mr-14 hidden xl:block">
+                <NoteToc articleRef={articleRef} contentKey={post.content} />
+              </div>
+            )}
             <article
+              ref={articleRef}
               {...(shouldBlurSpoiler ? INERT_PROPS : {})}
               aria-hidden={shouldBlurSpoiler}
-              className={`prose prose-base max-w-none transition-[filter,opacity] duration-300 sm:prose-lg prose-headings:font-extrabold prose-headings:tracking-[-0.035em] prose-headings:text-[var(--text-primary)] prose-h2:mt-14 prose-p:leading-[1.85] prose-p:text-[var(--text-secondary)] prose-a:text-[var(--gold)] prose-a:no-underline prose-a:hover:underline prose-blockquote:border-l-[var(--gold)] prose-blockquote:font-[family-name:var(--font-display)] prose-blockquote:text-3xl prose-blockquote:font-normal prose-blockquote:italic prose-blockquote:leading-tight prose-blockquote:text-[var(--text-secondary)] prose-strong:text-[var(--text-primary)] prose-code:rounded-sm prose-code:bg-[var(--bg-raised)] prose-code:px-1 prose-code:text-[var(--gold)] prose-pre:border prose-pre:border-[var(--border)] prose-pre:bg-[var(--bg-raised)] prose-ol:text-[var(--text-secondary)] prose-ul:text-[var(--text-secondary)] prose-li:marker:text-[var(--gold)] ${
-                shouldBlurSpoiler ? "pointer-events-none select-none opacity-70 blur-[14px]" : ""
+              className={`dn-article prose prose-base max-w-none transition-[filter,opacity] duration-300 sm:prose-lg prose-headings:font-extrabold prose-headings:tracking-[-0.035em] prose-headings:text-[var(--text-primary)] prose-h2:mt-14 prose-p:leading-[1.85] prose-p:text-[var(--text-secondary)] prose-a:text-[var(--gold)] prose-a:no-underline prose-a:hover:underline prose-blockquote:border-l-[var(--gold)] prose-blockquote:font-[family-name:var(--font-display)] prose-blockquote:text-3xl prose-blockquote:leading-tight prose-blockquote:font-normal prose-blockquote:text-[var(--text-secondary)] prose-blockquote:italic prose-strong:text-[var(--text-primary)] prose-code:rounded-sm prose-code:bg-[var(--bg-raised)] prose-code:px-1 prose-code:text-[var(--gold)] prose-pre:border prose-pre:border-[var(--border)] prose-pre:bg-[var(--bg-raised)] prose-ol:text-[var(--text-secondary)] prose-ul:text-[var(--text-secondary)] prose-li:marker:text-[var(--gold)] ${
+                shouldBlurSpoiler ? "pointer-events-none opacity-70 blur-[14px] select-none" : ""
               }`}
             >
               <div dangerouslySetInnerHTML={{ __html: post.content }} />
@@ -871,16 +936,39 @@ export default function PostDetailClient({
           </div>
         </ReadingProgress>
 
-        {/* ─── Ayırıcı ─── */}
-        <div className="mt-14 flex items-center gap-4">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--surface-strong-border)] to-transparent" />
-          <div className="flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-accent/40" />
-            <span className="h-1.5 w-1.5 rounded-full bg-accent/60" />
-            <span className="h-1 w-1 rounded-full bg-accent/40" />
+        {/* ─── Künye ───
+            LAYOUT: the note ends like a film's closing credits: an accent end mark, then
+            a centred two-column roll (role right-aligned in sans, name left-aligned in
+            the serif), split by a hairline gutter. Each row rises in as it scrolls in. */}
+        <section aria-labelledby="note-credits" className="mt-16 sm:mt-20">
+          <div className="dn-reveal flex items-center gap-4" aria-hidden>
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--border)]" />
+            <span className="text-[15px] leading-none text-[var(--gold)]">∎</span>
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--border)]" />
           </div>
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--surface-strong-border)] to-transparent" />
-        </div>
+          <h2
+            id="note-credits"
+            className="dn-display dn-reveal mt-8 text-center text-[30px] leading-none text-[var(--text-primary)] italic sm:text-[34px]"
+          >
+            Künye
+          </h2>
+          <dl className="mx-auto mt-8 max-w-md space-y-3.5">
+            {creditRows.map((row) => (
+              <div
+                key={row.label}
+                className="dn-reveal grid grid-cols-[1fr_auto_1fr] items-baseline gap-4 [--dn-reveal-y:14px]"
+              >
+                <dt className="text-right text-[13px] font-medium text-[var(--text-muted)]">
+                  {row.label}
+                </dt>
+                <span aria-hidden className="h-3 w-px self-center bg-[var(--border)]" />
+                <dd className="dn-display min-w-0 text-[19px] leading-snug [overflow-wrap:anywhere] text-[var(--text-primary)]">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {/* ─── Yorumlar ─── */}
         <PostComments

@@ -122,7 +122,7 @@ export function BookmarkButton({
         aria-label={tooltipLabel}
         aria-pressed={bookmarked}
         title={tooltipLabel}
-        className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-200 active:scale-95 disabled:opacity-50 ${
+        className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
           bookmarked
             ? "border-accent/40 bg-accent/10 text-accent-light"
             : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-accent/30 hover:text-accent-light"

@@ -926,7 +926,7 @@ export default function AdminPage() {
                           </span>
                           <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-[var(--bg-raised)]">
                             <span
-                              className={`absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out-expo ${
+                              className={`absolute inset-y-0 left-0 rounded-full transition duration-700 ease-out-expo ${
                                 i === 0 ? "bg-accent" : "bg-accent/45"
                               }`}
                               style={{ width: `${pct}%` }}
@@ -2050,7 +2050,7 @@ function Switch({
       } ${active ? SWITCH_TRACK[tone] : "border-[var(--border)] bg-[var(--bg-raised)]"}`}
     >
       <span
-        className={`absolute rounded-full transition-all duration-300 ease-out-expo ${
+        className={`absolute rounded-full transition duration-300 ease-out-expo ${
           lg ? "h-4 w-4" : "h-3.5 w-3.5"
         } ${
           active

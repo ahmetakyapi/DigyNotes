@@ -17,7 +17,7 @@ type Action = { label: string; href?: string; onClick?: () => void };
 
 function ActionButton({ action, primary }: { action: Action; primary: boolean }) {
   const cls = primary
-    ? "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+    ? "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
     : "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95";
   if (action.href)
     return (

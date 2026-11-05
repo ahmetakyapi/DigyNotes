@@ -35,7 +35,7 @@ export function showUndoToast(message: string, onUndo: () => void, id = "compose
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] py-3 pl-4 pr-2 transition-all duration-200 ${
+        className={`pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] py-3 pl-4 pr-2 transition duration-200 ${
           t.visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
         }`}
       >

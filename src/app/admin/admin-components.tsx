@@ -342,7 +342,7 @@ export function ConfirmModal({
             type="button"
             onClick={handleConfirm}
             disabled={busy}
-            className="cursor-pointer rounded-full bg-danger px-4 py-2 text-sm font-semibold text-[var(--bg-base)] transition-all duration-200 hover:bg-danger/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-full bg-danger px-4 py-2 text-sm font-semibold text-[var(--bg-base)] transition duration-200 hover:bg-danger/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {confirmLabel}
           </button>

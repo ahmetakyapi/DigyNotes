@@ -106,7 +106,7 @@ export default function CollectionCard({
             <ArrowUpRightIcon
               size={16}
               weight="bold"
-              className="text-[var(--text-muted)] transition-all duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--gold)]"
+              className="text-[var(--text-muted)] transition duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--gold)]"
             />
           </div>
         </div>

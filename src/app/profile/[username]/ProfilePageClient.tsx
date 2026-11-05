@@ -219,8 +219,12 @@ export default function ProfilePageClient({
     () =>
       posts
         .map((p) => p.image)
-        .filter((src): src is string => typeof src === "string" && /^https?:\/\//.test(src))
-        .slice(0, 8),
+        // Remote covers and the site's own paths (never protocol-relative URLs).
+        .filter(
+          (src): src is string =>
+            typeof src === "string" && (/^https?:\/\//.test(src) || /^\/(?!\/)/.test(src))
+        )
+        .slice(0, 12),
     [posts]
   );
   const normalizedProfileQuery = foldSearchText(searchQuery.trim());
@@ -395,17 +399,40 @@ export default function ProfilePageClient({
           BODY (overlaps cover): avatar ring · giant name + @handle · follow action (right)
                  → bio → big serif stats (Not / Takipçi / Takip / Ort. Puan) → mono chips + dates. */}
       <section className="relative">
-        <div aria-hidden className="relative h-[220px] overflow-hidden sm:h-[320px]">
+        <div aria-hidden className="dn-hero-scope relative h-[220px] overflow-hidden sm:h-[320px]">
           {coverImages.length > 0 ? (
-            <div className="absolute inset-[-30%] grid -rotate-[8deg] grid-cols-4 gap-3 sm:grid-cols-6">
-              {[...coverImages, ...coverImages, ...coverImages].slice(0, 18).map((src, i) => (
-                <div
-                  key={`${src}-${i}`}
-                  className={`relative aspect-[2/3] overflow-hidden rounded-xl ${i % 2 ? "translate-y-[16%]" : ""}`}
-                >
-                  <Image src={src} alt="" fill unoptimized sizes="20vw" className="object-cover" />
-                </div>
-              ))}
+            /* Film reel: two tilted rows of the user's covers. While the masthead passes
+               the viewport the rows slide in opposite directions (CSS view timeline,
+               transform only); without scroll timelines they simply stand still. */
+            <div className="absolute inset-x-[-12%] top-1/2 flex -translate-y-1/2 -rotate-[7deg] flex-col gap-3 sm:gap-4">
+              {[0, 1].map((row) => {
+                const rowImages = Array.from(
+                  { length: 10 },
+                  (_, i) => coverImages[(i * 2 + row * 3) % coverImages.length]
+                );
+                return (
+                  <div
+                    key={row}
+                    className={`dn-reel-row flex gap-3 sm:gap-4 ${row === 1 ? "dn-reel-row-reverse" : ""}`}
+                  >
+                    {rowImages.map((src, i) => (
+                      <div
+                        key={`${row}-${i}`}
+                        className="relative aspect-[2/3] w-[96px] shrink-0 overflow-hidden rounded-xl border border-white/10 sm:w-[150px]"
+                      >
+                        <Image
+                          src={src}
+                          alt=""
+                          fill
+                          unoptimized
+                          sizes="150px"
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgb(var(--gold-rgb)/0.22),transparent_60%),radial-gradient(ellipse_at_80%_80%,rgb(var(--accent-2-rgb)/0.14),transparent_60%)]" />
@@ -439,15 +466,17 @@ export default function ProfilePageClient({
             {!currentUser?.id && (
               <Link
                 href="/login"
-                className="inline-flex h-11 items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+                className="inline-flex h-11 items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
               >
                 Takip Etmek İçin Giriş Yap
               </Link>
             )}
           </div>
 
-          <h1 className="mt-6 text-[clamp(2.6rem,7vw,4.8rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[var(--text-primary)] [text-wrap:balance]">
-            {user.name}
+          <h1 className="mt-6 text-[clamp(2.6rem,7vw,4.8rem)] leading-[0.9] font-extrabold tracking-[-0.04em] [text-wrap:balance] text-[var(--text-primary)]">
+            <span className="dn-rise-mask">
+              <span className="dn-rise block">{user.name}</span>
+            </span>
           </h1>
           {/* Handle and focus sit under the name: no kicker line above a heading. */}
           <p className="mt-3 text-[13.5px] font-medium text-[var(--text-secondary)]">
@@ -460,7 +489,7 @@ export default function ProfilePageClient({
             )}
           </p>
           {user.bio && (
-            <p className="dn-display mt-4 max-w-xl text-xl italic leading-snug text-[var(--text-secondary)] sm:text-2xl sm:leading-8">
+            <p className="dn-display mt-4 max-w-xl text-xl leading-snug text-[var(--text-secondary)] italic sm:text-2xl sm:leading-8">
               “{user.bio}”
             </p>
           )}
@@ -626,11 +655,19 @@ export default function ProfilePageClient({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {filteredPosts.map((post) => (
-                <Link key={post.id} href={`/posts/${post.id}`} className="group block">
+              {filteredPosts.map((post, index) => (
+                <Link
+                  key={post.id}
+                  href={`/posts/${post.id}`}
+                  className={`group dn-reveal block rounded-xl focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
+                >
                   <article
-                    className={`flex h-full flex-col overflow-hidden rounded-xl border bg-[var(--bg-card)] transition-all duration-300 hover:border-accent/30 sm:flex-row ${post.isPinned ? "border-accent/20" : "border-[var(--border)]"}`}
+                    className={`relative flex h-full flex-col overflow-hidden rounded-xl border bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)] sm:flex-row ${post.isPinned ? "border-accent/20" : "border-[var(--border)]"}`}
                   >
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+                    />
                     {/* Cover */}
                     <div
                       className="relative h-48 shrink-0 sm:h-auto sm:w-[36%]"
@@ -642,9 +679,9 @@ export default function ProfilePageClient({
                         fill
                         variant="wide"
                         sizes="200px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
+                      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:right-0 sm:left-auto sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
                     </div>
 
                     {/* Content */}
@@ -661,7 +698,7 @@ export default function ProfilePageClient({
                           )}
                           {post.status && <StatusBadge status={post.status} />}
                         </div>
-                        <h2 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
+                        <h2 className="mb-1 line-clamp-2 text-sm leading-snug font-bold text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
                           {formatDisplayTitle(post.title)}
                         </h2>
                         {post.creator && (
@@ -702,7 +739,7 @@ export default function ProfilePageClient({
                 onClick={() => void loadMorePosts()}
                 disabled={loadingMorePosts}
                 aria-busy={loadingMorePosts}
-                className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] disabled:cursor-wait disabled:opacity-60"
+                className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
               >
                 {loadingMorePosts
                   ? "Yükleniyor…"
@@ -772,7 +809,7 @@ export default function ProfilePageClient({
             <button
               type="button"
               onClick={retryLiked}
-              className="mt-4 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+              className="mt-4 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
             >
               Tekrar Dene
             </button>
@@ -810,7 +847,7 @@ export default function ProfilePageClient({
               /* Stretched link: the whole card opens the note, the author chip stays its own
                  link (a link inside a link was invalid HTML and broke hydration). */
               <div key={post.id} className="group relative block">
-                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] transition-all duration-300 hover:border-accent/30 sm:flex-row">
+                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] transition duration-300 hover:border-accent/30 sm:flex-row">
                   {/* Cover */}
                   <div
                     className="relative h-48 shrink-0 sm:h-auto sm:w-[36%]"
@@ -824,7 +861,7 @@ export default function ProfilePageClient({
                       sizes="200px"
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
+                    <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:right-0 sm:left-auto sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
                   </div>
 
                   {/* Content */}
@@ -853,7 +890,7 @@ export default function ProfilePageClient({
                           </Link>
                         )}
                       </div>
-                      <h2 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
+                      <h2 className="mb-1 line-clamp-2 text-sm leading-snug font-bold text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
                         <Link
                           href={`/posts/${post.id}`}
                           className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-[var(--gold)]"
@@ -897,7 +934,7 @@ export default function ProfilePageClient({
               onClick={() => void loadMoreLiked()}
               disabled={loadingMoreLiked}
               aria-busy={loadingMoreLiked}
-              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] disabled:cursor-wait disabled:opacity-60"
+              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
             >
               {loadingMoreLiked
                 ? "Yükleniyor…"
@@ -929,7 +966,7 @@ function ProfileStat({
   return (
     <span className="flex flex-col">
       <span
-        className={`dn-display text-[40px] italic leading-none tracking-[-0.02em] sm:text-5xl sm:leading-none ${
+        className={`dn-display text-[40px] leading-none tracking-[-0.02em] italic sm:text-5xl sm:leading-none ${
           accent ? "text-[var(--gold)]" : "text-[var(--text-primary)]"
         }`}
       >

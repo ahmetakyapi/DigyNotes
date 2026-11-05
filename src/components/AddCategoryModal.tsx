@@ -86,7 +86,7 @@ const AddCategoryModal: React.FC<Props> = ({ isOpen, onClose, onSuccess }) => {
             <button
               type="submit"
               disabled={isLoading || !name.trim()}
-              className="rounded-md bg-accent hover:bg-accent-dark px-5 py-3 text-sm font-semibold text-[var(--text-on-accent)] transition-all disabled:opacity-50"
+              className="rounded-md bg-accent hover:bg-accent-dark px-5 py-3 text-sm font-semibold text-[var(--text-on-accent)] transition disabled:opacity-50"
             >
               {isLoading ? "Ekleniyor..." : "Ekle"}
             </button>

@@ -59,7 +59,7 @@ export function MobileTabBar({
           // protected fallback, it would only render the /login redirect.
           prefetch={userUsername ? undefined : false}
           aria-current={isProfile ? "page" : undefined}
-          className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 transition-all duration-300 ease-out-expo ${
+          className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 transition duration-300 ease-out-expo ${
             isProfile
               ? "bg-[var(--gold)] text-[var(--text-on-accent)]"
               : "text-[var(--text-muted)] active:text-[var(--text-primary)]"
@@ -96,7 +96,7 @@ function MobileTab({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 transition-all duration-300 ease-out-expo ${
+      className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 transition duration-300 ease-out-expo ${
         active
           ? "bg-[var(--gold)] text-[var(--text-on-accent)]"
           : "text-[var(--text-muted)] active:text-[var(--text-primary)]"

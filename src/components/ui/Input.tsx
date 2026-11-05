@@ -33,7 +33,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       bg-[var(--bg-raised)] text-[var(--text-primary)] placeholder-[var(--text-muted)]
       focus:outline-hidden focus:border-accent/60 focus:ring-1 focus:ring-accent/15
       disabled:bg-[var(--bg-card)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed
-      transition-all duration-150
+      transition duration-150
       ${error ? "border-danger/50 focus:border-danger/70 focus:ring-danger/10" : ""}
       ${leftAddon ? "pl-10" : ""}
       ${rightAddon ? "pr-10" : ""}

@@ -348,7 +348,7 @@ export default function WatchlistPage() {
               type="button"
               onClick={() => addToWatchlist(selectedResult)}
               disabled={pendingExternalId !== null || isSelectedResultSaved}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-xs font-semibold text-[var(--text-on-accent)] transition-all duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-xs font-semibold text-[var(--text-on-accent)] transition duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSelectedResultSaved
                 ? "Listede"

@@ -233,7 +233,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                   aria-label="Yeni Not Ekle"
                   aria-describedby={showNewNoteHint ? "new-note-mobile-hint" : undefined}
                   title="Yeni Not Ekle"
-                  className="dn-new-note-soft-glow group flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-[var(--text-on-accent)] transition-all duration-300 ease-out-expo hover:-translate-y-px hover:bg-[var(--gold-light)] active:scale-[0.96] sm:h-9 sm:px-4 sm:text-[13px] sm:font-semibold"
+                  className="dn-new-note-soft-glow group flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-px hover:bg-[var(--gold-light)] active:scale-[0.96] sm:h-9 sm:px-4 sm:text-[13px] sm:font-semibold"
                 >
                   {/* Plus icon */}
                   <span className="flex items-center justify-center">
@@ -258,7 +258,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                     aria-label={`Kullanıcı menüsü — ${session.user?.name ?? ""}`}
                     aria-expanded={showUserMenu}
                     aria-haspopup="true"
-                    className={`flex h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-full transition-all duration-150 sm:h-10 sm:w-10 sm:shadow-none ${
+                    className={`flex h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-full transition duration-150 sm:h-10 sm:w-10 sm:shadow-none ${
                       showUserMenu
                         ? "bg-[var(--bg-raised)] shadow-[0_0_0_2px_var(--gold),0_8px_20px_rgb(var(--ink-rgb)/0.28)]"
                         : "bg-[var(--bg-raised)] shadow-[0_0_0_1px_var(--border),0_6px_18px_rgb(var(--ink-rgb)/0.24)] hover:shadow-[0_0_0_1px_var(--gold),0_8px_20px_rgb(var(--ink-rgb)/0.28)]"
@@ -302,7 +302,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                 <Link
                   href="/notes"
                   aria-current={activeCategory === "all" ? "page" : undefined}
-                  className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-4 text-[13px] font-medium transition-all duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
+                  className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-4 text-[13px] font-medium transition duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
                     activeCategory === "all"
                       ? "bg-accent text-[var(--text-on-accent)]"
                       : "bg-[var(--bg-card)] text-[var(--text-secondary)] ring-1 ring-[var(--border)]"
@@ -317,7 +317,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                       key={cat}
                       href={`/category/${encodeURIComponent(cat)}`}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition-all duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
+                      className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
                         isActive
                           ? "bg-accent text-[var(--text-on-accent)]"
                           : "bg-[var(--bg-card)] text-[var(--text-secondary)] ring-1 ring-[var(--border)]"

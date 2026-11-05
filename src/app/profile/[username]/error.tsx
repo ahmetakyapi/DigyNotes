@@ -24,7 +24,7 @@ export default function ProfileError({ reset }: { reset: () => void }) {
         </button>
         <Link
           href="/discover"
-          className="rounded-lg bg-accent hover:bg-accent-dark px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition-all"
+          className="rounded-lg bg-accent hover:bg-accent-dark px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition"
         >
           Keşfete Git
         </Link>

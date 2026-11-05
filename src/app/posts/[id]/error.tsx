@@ -24,7 +24,7 @@ export default function PostError({ reset }: { reset: () => void }) {
         </button>
         <Link
           href="/notes"
-          className="rounded-lg bg-accent hover:bg-accent-dark px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition-all"
+          className="rounded-lg bg-accent hover:bg-accent-dark px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition"
         >
           Notlarıma Dön
         </Link>

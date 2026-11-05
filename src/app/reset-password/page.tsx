@@ -74,7 +74,7 @@ function InvalidLink() {
         </p>
         <Link
           href="/forgot-password"
-          className="dn-btn-primary-auth flex h-[52px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
+          className="dn-btn-primary-auth flex h-[52px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
         >
           Yeni Bağlantı İste
         </Link>
@@ -207,7 +207,7 @@ function ResetPasswordForm() {
               maxLength={128}
               autoComplete="new-password"
               placeholder="En az 8 karakter"
-              className="dn-input-auth h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] px-4 pr-12 text-[16px] text-[var(--text-primary)] outline-hidden transition-all duration-200 placeholder:text-[var(--text-muted)] sm:text-sm"
+              className="dn-input-auth h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] px-4 pr-12 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm"
             />
             <button
               type="button"
@@ -238,7 +238,7 @@ function ResetPasswordForm() {
             required
             autoComplete="new-password"
             placeholder="Şifreyi tekrar gir"
-            className={`dn-input-auth h-12 w-full rounded-2xl border bg-[var(--bg-card)] px-4 text-[16px] text-[var(--text-primary)] outline-hidden transition-all duration-200 placeholder:text-[var(--text-muted)] sm:text-sm ${
+            className={`dn-input-auth h-12 w-full rounded-2xl border bg-[var(--bg-card)] px-4 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm ${
               confirmPw && confirmPw !== password
                 ? "dn-input-auth-error border-danger/50"
                 : "border-[var(--border)]"
@@ -254,7 +254,7 @@ function ResetPasswordForm() {
         <button
           type="submit"
           disabled={loading || done}
-          className="dn-btn-primary-auth h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          className="dn-btn-primary-auth h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">

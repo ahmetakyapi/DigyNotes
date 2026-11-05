@@ -25,6 +25,7 @@ import {
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { formatRating } from "@/lib/number-format";
 import { Reveal } from "./Reveal";
+import { NoteCalendar } from "@/components/stats/NoteCalendar";
 import type { StatsData } from "./StatsCharts";
 
 /* recharts is ~100 KB gzip: the chart grid loads on its own, so the page hydrates and
@@ -170,7 +171,7 @@ export default function PersonalStatsPage() {
           </p>
           <Link
             href="/new-post"
-            className="mt-6 inline-flex cursor-pointer rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition-all duration-200 ease-out-expo hover:bg-accent-dark active:scale-95"
+            className="mt-6 inline-flex cursor-pointer rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-95"
           >
             İlk Notunu Yaz
           </Link>
@@ -187,7 +188,7 @@ export default function PersonalStatsPage() {
       {/* LAYOUT: editorial pull-quote — accent left rule, statement + supporting line, 3 hairline insights */}
       <Reveal order={0} className="mb-12">
         <blockquote className="border-l-2 border-accent pl-5 sm:pl-8">
-          <p className="max-w-4xl text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)] [text-wrap:balance]">
+          <p className="max-w-4xl text-[clamp(1.6rem,3.6vw,2.75rem)] leading-[1.08] font-bold tracking-[-0.035em] [text-wrap:balance] text-[var(--text-primary)]">
             {topCategory ? (
               <>
                 En çok <Em>{getCategoryLabel(topCategory.name).toLocaleLowerCase("tr-TR")}</Em>{" "}
@@ -261,6 +262,38 @@ export default function PersonalStatsPage() {
         </div>
       </Reveal>
 
+      {/* LAYOUT: Note calendar — a year of days as a GitHub-style grid (weeks across,
+          Monday first), lavender steps by notes per day; active-day count on the right. */}
+      {data.dailySeries && (
+        <Reveal order={2} className="mb-10">
+          <section className="rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-7">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[19px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                  Not <Em>Takvimi</Em>
+                </h2>
+                <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+                  Son bir yılda not aldığın günler; koyulaştıkça o gün daha çok yazmışsın.
+                </p>
+              </div>
+              <p className="text-[13px] font-medium text-[var(--text-secondary)]">
+                <span className="dn-display mr-1.5 text-[26px] text-[var(--text-primary)] italic">
+                  {data.dailySeries.days.length}
+                </span>
+                gün not aldın
+              </p>
+            </div>
+            <NoteCalendar
+              title="Son Bir Yılın Not Takvimi"
+              data={data.dailySeries.days}
+              end={data.dailySeries.today}
+              weeks={53}
+              levels={[0, 1, 2]}
+            />
+          </section>
+        </Reveal>
+      )}
+
       {/* ═══ Charts Grid ═══ (recharts loads lazily, see StatsCharts) */}
       <StatsCharts data={data} />
     </main>
@@ -275,7 +308,7 @@ function InsightCell({ label, value, detail }: { label: string; value: string; d
   return (
     <div className="border-b border-[var(--border)] py-5 last:border-b-0 sm:border-b-0 sm:px-6 sm:first:pl-0 sm:last:pr-0">
       <p className={monoLabel}>{label}</p>
-      <p className="dn-display mt-2 text-3xl italic leading-none tracking-[-0.01em] text-[var(--text-primary)]">
+      <p className="dn-display mt-2 text-3xl leading-none tracking-[-0.01em] text-[var(--text-primary)] italic">
         {value}
       </p>
       <p className="mt-2.5 text-xs leading-5 text-[var(--text-muted)]">{detail}</p>
@@ -296,7 +329,7 @@ function KpiCell({
     <div className="border-[var(--border)] p-5 sm:p-6 md:[&:not(:last-child)]:border-r [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0 [&:nth-child(odd)]:border-r">
       <p className={monoLabel}>{label}</p>
       <p
-        className={`dn-display mt-3 text-5xl italic tabular-nums leading-[0.9] tracking-[-0.02em] sm:text-6xl sm:leading-none ${
+        className={`dn-display mt-3 text-5xl leading-[0.9] tracking-[-0.02em] italic tabular-nums sm:text-6xl sm:leading-none ${
           accent ? "text-[var(--gold)]" : "text-[var(--text-primary)]"
         }`}
       >

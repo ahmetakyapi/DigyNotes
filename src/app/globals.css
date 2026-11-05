@@ -10,7 +10,11 @@
    in `base`, and the `.dn-*` helpers that came after `@tailwind utilities` at the end of
    the utilities layer (so they still win ties with a utility, and lose to a more
    specific one such as `hover:`). */
-@import "tailwindcss";
+/* source("..") = src/ only. v4 otherwise scans every file git doesn't ignore, and the
+   notes quote class names as prose (ERRORS.md `shadow-[var(--shadow-*)]`,
+   .claude/rules `shadow-[var()]`): Tailwind turned them into invalid CSS and the whole
+   stylesheet failed to parse (ERR-TW4-002). */
+@import "tailwindcss" source("..");
 @import "../styles/theme-variables.css" layer(base);
 /* Unlayered on purpose: it overrides Quill's own unlayered snow theme (imported by the
    composer pages), as it did in v3; Tailwind never styles Quill's generated markup. */
@@ -396,6 +400,217 @@
     .animate-pulse[class*="bg-[var(--bg-"]::after,
     .animate-pulse[class*="bg-[var(--surface"]::after {
       animation: none;
+    }
+  }
+}
+
+/* ─────────────── Cinémathèque motion kit (2026-11) ───────────────
+   Scroll-linked effects are CSS scroll timelines: no listener, no React render per
+   frame, transform/opacity only. Each sits behind @supports, so a browser without
+   scroll timelines shows the static, fully visible layout; reduced motion turns them
+   all off. Elements already on screen at load get their timeline progress at once,
+   so server-rendered content never ships hidden. */
+
+@layer utilities {
+  /* Rises into place as it enters the viewport (cards, sections). `--dn-reveal-y`
+     changes the travel; grids stagger by giving each column a later range. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .dn-reveal {
+        animation: dn-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      .dn-reveal-late {
+        animation-range: entry 12% entry 70%;
+      }
+
+      /* Cover hero: the picture sinks and dims, the title drifts up and fades as the
+         hero scrolls out (exit range only: nothing moves while it is fully in view). */
+      /* The clipped card (`overflow: hidden` makes it a scroll container of its own)
+         names the timeline, its layers read it: a plain view() inside would track the
+         card, not the page. */
+      .dn-hero-scope {
+        view-timeline-name: --dn-hero;
+      }
+      .dn-hero-sink {
+        animation: dn-hero-sink linear both;
+        animation-timeline: --dn-hero;
+        animation-range: exit 0% exit 100%;
+      }
+      .dn-hero-lift {
+        animation: dn-hero-lift linear both;
+        animation-timeline: --dn-hero;
+        animation-range: exit 0% exit 80%;
+      }
+
+      /* Profile reel: two rows of covers slide in opposite directions while the
+         header passes; driven by scroll, so there is no loop to pause off-screen. */
+      .dn-reel-row {
+        animation: dn-reel-left linear both;
+        animation-timeline: --dn-hero;
+        animation-range: cover 0% cover 100%;
+      }
+      .dn-reel-row-reverse {
+        animation-name: dn-reel-right;
+      }
+    }
+  }
+
+  @keyframes dn-reveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--dn-reveal-y, 28px), 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes dn-hero-sink {
+    to {
+      transform: translate3d(0, 18%, 0) scale(1.06);
+      opacity: 0.35;
+    }
+  }
+  @keyframes dn-hero-lift {
+    to {
+      transform: translate3d(0, -56px, 0);
+      opacity: 0;
+    }
+  }
+  @keyframes dn-reel-left {
+    from {
+      transform: translate3d(4%, 0, 0);
+    }
+    to {
+      transform: translate3d(-14%, 0, 0);
+    }
+  }
+  @keyframes dn-reel-right {
+    from {
+      transform: translate3d(-14%, 0, 0);
+    }
+    to {
+      transform: translate3d(4%, 0, 0);
+    }
+  }
+
+  /* One-time line reveal for a server-rendered headline: the text rises out of its
+     own line box. Pure CSS, so it plays on first paint without waiting for React. */
+  .dn-rise-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dn-rise {
+      animation: dn-rise 900ms var(--ease-out-expo) both;
+      animation-delay: var(--dn-rise-delay, 80ms);
+    }
+    .dn-fade-in {
+      animation: dn-fade-in 700ms var(--ease-out-expo) both;
+      animation-delay: var(--dn-rise-delay, 240ms);
+    }
+  }
+  @keyframes dn-rise {
+    from {
+      transform: translate3d(0, 105%, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes dn-fade-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Poster card hover: the picture leans in under a hairline of light. */
+  .dn-poster-zoom {
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover .dn-poster-zoom,
+    .group:focus-visible .dn-poster-zoom {
+      transform: scale(1.045);
+    }
+  }
+
+  /* Long-form note: serif drop cap on the opening paragraph, credit-roll end mark. */
+  .dn-article > div > p:first-of-type::first-letter {
+    float: left;
+    margin: 0.06em 0.12em 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-style: italic;
+    font-size: 4.1em;
+    line-height: 0.8;
+    color: var(--gold);
+  }
+  .dn-article h2 {
+    scroll-margin-top: 140px;
+  }
+}
+
+@layer utilities {
+  /* Note rail: the hairline fills as the page is read. Without scroll timelines the
+     fill stays empty and the rail still works. */
+  .dn-toc-fill {
+    transform: scaleY(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    .dn-toc-fill {
+      animation: dn-toc-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes dn-toc-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+}
+
+/* ─────────────── Shared cover morph (React <ViewTransition share="dn-cover">) ───────────────
+   Card picture → note hero: the group moves and resizes on the expo curve; both
+   snapshots fill the box with object-fit: cover so a poster never stretches mid-way. */
+@layer utilities {
+  ::view-transition-group(.dn-cover) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  ::view-transition-old(.dn-cover),
+  ::view-transition-new(.dn-cover) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 420ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+  @media print {
+    .dn-reveal,
+    .dn-hero-sink,
+    .dn-hero-lift,
+    .dn-rise,
+    .dn-fade-in {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 }

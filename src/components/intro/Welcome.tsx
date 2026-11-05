@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  LAYOUT: Two halves of one seamless sign-in → app transition.
+  LAYOUT: Two halves of one continuous sign-in → app transition.
   WelcomeCover  (login/register): ink curtain wipes up from the bottom; three poster
                 columns drift behind a veil; mono "Notların Hazırlanıyor" + sweeping hairline.
   WelcomeReveal (AppShell, first paint after sign-in): starts fully covered, shows

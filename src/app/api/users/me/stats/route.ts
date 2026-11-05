@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
-import { getIstanbulDateParts } from "@/lib/number-format";
+import { getIstanbulDateKey, getIstanbulDateParts } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -77,6 +77,16 @@ export async function GET() {
       if (bucket) bucket.count += 1;
     });
 
+    // Note calendar: notes per Istanbul day over the last 53 weeks (only days with notes;
+    // the client fills the gaps). `today` ends the grid, so server and client agree.
+    const today = getIstanbulDateKey(new Date());
+    const calendarStart = getIstanbulDateKey(new Date(Date.now() - 371 * 86_400_000));
+    const dayMap = new Map<string, number>();
+    posts.forEach((post) => {
+      const key = getIstanbulDateKey(post.createdAt);
+      if (key >= calendarStart) dayMap.set(key, (dayMap.get(key) ?? 0) + 1);
+    });
+
     const categoryMap = new Map<string, number>();
     const statusMap = new Map<string, number>();
     const tagMap = new Map<string, number>();
@@ -110,6 +120,10 @@ export async function GET() {
         uniqueTags,
       },
       monthlySeries: monthBuckets,
+      dailySeries: {
+        today,
+        days: Array.from(dayMap.entries()).map(([date, value]) => ({ date, value })),
+      },
       categories: Array.from(categoryMap.entries())
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count),

@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { ViewTransition, memo, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, ChatCircleIcon, HeartIcon } from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { formatRelativeTime, type FeedPost } from "@/lib/feed";
 import { getPostImageSrc } from "@/lib/post-image";
+import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import { AvatarImage } from "@/components/AvatarImage";
 import { BookmarkButton } from "@/components/BookmarkButton";
@@ -50,7 +51,7 @@ export const FeedCard = memo(function FeedCard({
   return (
     /* LAYOUT: Author strip (avatar · name · chips · follow · relative time) → cover + text
        grid (one link to the note) → action row (like · comments · bookmark · open). */
-    <article className="group overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]">
+    <article className="dn-reveal group overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]">
       {author && (
         <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-3.5">
           <AuthorLink
@@ -108,22 +109,24 @@ export const FeedCard = memo(function FeedCard({
 
       <Link href={`/posts/${post.id}`} className="block p-5 pb-4">
         <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
-          <div className="relative h-52 overflow-hidden rounded-[18px] bg-[var(--bg-raised)]">
-            <ResilientImage
-              src={getPostImageSrc(post.image, post.category)}
-              alt={displayTitle}
-              fill
-              className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-              style={{ objectPosition: post.imagePosition ?? "center" }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.82)] via-transparent to-transparent" />
-            <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
-                {getCategoryLabel(post.category)}
-              </span>
-              {post.status && <StatusBadge status={post.status} />}
+          <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+            <div className="relative h-52 overflow-hidden rounded-[18px] bg-[var(--bg-raised)]">
+              <ResilientImage
+                src={getPostImageSrc(post.image, post.category)}
+                alt={displayTitle}
+                fill
+                className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
+                style={{ objectPosition: post.imagePosition ?? "center" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.82)] via-transparent to-transparent" />
+              <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
+                  {getCategoryLabel(post.category)}
+                </span>
+                {post.status && <StatusBadge status={post.status} />}
+              </div>
             </div>
-          </div>
+          </ViewTransition>
 
           <div className="min-w-0">
             <h3 className="line-clamp-2 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)] sm:text-xl">
@@ -167,7 +170,7 @@ export const FeedCard = memo(function FeedCard({
           aria-label={likeLabel}
           aria-pressed={post.likedByMe}
           title={likeLabel}
-          className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 active:scale-95 ${
+          className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 ${
             post.likedByMe
               ? "bg-danger/10 text-danger"
               : "text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-danger"
@@ -180,7 +183,7 @@ export const FeedCard = memo(function FeedCard({
           href={`/posts/${post.id}#comments`}
           aria-label={`${post.commentCount} yorum`}
           title="Yorumlar"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
         >
           <ChatCircleIcon size={17} />
           <span className="dn-mono tabular-nums">{post.commentCount}</span>
@@ -193,7 +196,7 @@ export const FeedCard = memo(function FeedCard({
         />
         <Link
           href={`/posts/${post.id}`}
-          className="group/open ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-[var(--gold)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
+          className="group/open ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-[var(--gold)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
         >
           Notu Aç
           <ArrowRightIcon
