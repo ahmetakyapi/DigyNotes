@@ -120,7 +120,7 @@ export const FeedCard = memo(function FeedCard({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.82)] via-transparent to-transparent" />
               <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
+                <span className="rounded-full border border-[rgb(var(--media-accent-rgb)/0.25)] bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--media-accent)]">
                   {getCategoryLabel(post.category)}
                 </span>
                 {post.status && <StatusBadge status={post.status} />}

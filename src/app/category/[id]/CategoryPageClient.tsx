@@ -35,6 +35,7 @@ import { getPostImageSrc } from "@/lib/post-image";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { formatNoteDate } from "@/lib/note-date";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -340,7 +341,7 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
                               {post.years}
                             </span>
                           )}
-                          {post.status && <StatusBadge status={post.status} />}
+                          {post.status && <StatusBadge status={post.status} tone="surface" />}
                         </div>
                         <h2 className="mb-1.5 line-clamp-2 text-base font-extrabold leading-snug tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)] sm:text-lg sm:leading-7">
                           {displayTitle}
@@ -359,7 +360,7 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
                       <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
                         <StarRating rating={post.rating} size={12} />
                         <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
-                          {post.date}
+                          {formatNoteDate(post.date)}
                         </span>
                       </div>
                     </div>

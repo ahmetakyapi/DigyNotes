@@ -38,6 +38,7 @@ import { NoteToc } from "@/components/NoteToc";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import toast from "react-hot-toast";
+import { formatNoteDate } from "@/lib/note-date";
 
 const SPOILER_OVERLAY_STORAGE_KEY = "dn_spoiler_overlay_seen";
 
@@ -69,13 +70,6 @@ function formatDate(iso: string) {
     year: "numeric",
     timeZone: "Europe/Istanbul",
   });
-}
-
-/* `Post.date` is a free string (usually YYYY-MM-DD): spell it out when it parses. */
-function formatNoteDate(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
-    ? formatDate(value)
-    : value;
 }
 
 export default function PostDetailClient({
@@ -461,7 +455,7 @@ export default function PostDetailClient({
       </div>
 
       {/* ─── Hero Image ─── */}
-      <div className="relative mx-auto max-w-6xl px-4 pt-4 sm:px-8 lg:px-16">
+      <div className="relative mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-16">
         {/* Breadcrumb */}
         <nav className="mb-4 flex items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
           {/* /notes and /category/* are the viewer's own private lists: only the owner's
@@ -519,7 +513,7 @@ export default function PostDetailClient({
                   alt=""
                   fill
                   aria-hidden
-                  className="scale-125 object-cover opacity-50 blur-3xl saturate-150"
+                  className="scale-125 object-cover opacity-60 blur-3xl saturate-150"
                   priority
                 />
               )}
@@ -530,23 +524,27 @@ export default function PostDetailClient({
                     "linear-gradient(135deg, var(--media-panel-sheen) 0%, transparent 58%, var(--media-panel-sheen) 100%)",
                 }}
               />
-              <ResilientImage
-                src={getPostImageSrc(post.image, post.category)}
-                alt={displayTitle}
-                fill
+              {/* Portrait covers become a framed print on the blurred light: centred
+                  above the title on phones, standing on the right from md. Landscape
+                  covers keep filling the card. The orientation is known after load, so
+                  the card's height never changes. */}
+              <div
                 className={
                   imgOrientation === "portrait"
-                    ? "object-contain p-6 pt-20 sm:p-10 sm:pt-20 md:object-right md:py-12 md:pr-14"
-                    : "object-cover"
+                    ? "absolute top-16 left-1/2 aspect-[2/3] h-[44%] -translate-x-1/2 overflow-hidden rounded-[18px] border border-white/15 shadow-[var(--media-glow)] md:top-1/2 md:right-[6%] md:left-auto md:h-[72%] md:translate-x-0 md:-translate-y-1/2"
+                    : "absolute inset-0"
                 }
-                style={
-                  imgOrientation === "portrait"
-                    ? { filter: "drop-shadow(0 40px 60px rgba(0,0,0,0.55))" }
-                    : undefined
-                }
-                onLoad={handleImageLoad}
-                priority
-              />
+              >
+                <ResilientImage
+                  src={getPostImageSrc(post.image, post.category)}
+                  alt={displayTitle}
+                  fill
+                  sizes={imgOrientation === "portrait" ? "(max-width: 768px) 40vw, 320px" : "100vw"}
+                  className="object-cover"
+                  onLoad={handleImageLoad}
+                  priority
+                />
+              </div>
             </div>
           </ViewTransition>
           <div
@@ -577,7 +575,7 @@ export default function PostDetailClient({
                       );
                     }}
                     disabled={isUpdatingFlags}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
+                    className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
                       pinned
                         ? "border-accent-dark bg-accent-dark text-[var(--text-on-accent)] shadow-[0_2px_10px_rgb(var(--gold-rgb)/0.3)]"
                         : "shadow-xs hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)]"
@@ -611,7 +609,7 @@ export default function PostDetailClient({
                       );
                     }}
                     disabled={isUpdatingFlags}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
+                    className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:py-2 ${
                       archived
                         ? "border-accent-2 bg-accent-2 text-[var(--text-on-accent)] shadow-[0_2px_10px_rgb(var(--accent-2-rgb)/0.3)]"
                         : "hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)]"
@@ -648,7 +646,7 @@ export default function PostDetailClient({
                   <Link
                     aria-label="Notu düzenle"
                     href={`/posts/${post.id}/edit`}
-                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)] active:scale-95 sm:px-3.5 sm:py-2"
+                    className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--media-control-hover-border)] hover:bg-[var(--media-control-hover-bg)] hover:text-[var(--gold)] active:scale-95 sm:px-3.5 sm:py-2"
                     style={{
                       borderColor: "var(--media-control-border)",
                       background: "var(--media-control-bg)",
@@ -662,7 +660,7 @@ export default function PostDetailClient({
                     aria-label="Notu sil"
                     onClick={() => setIsModalOpen(true)}
                     disabled={isDeleting}
-                    className="flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] active:scale-95 disabled:opacity-40 sm:px-3.5 sm:py-2"
+                    className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-xs font-semibold shadow-xs backdrop-blur-md transition duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] active:scale-95 disabled:opacity-40 sm:px-3.5 sm:py-2"
                     style={{
                       borderColor: "var(--media-control-border)",
                       background: "var(--media-control-bg)",
@@ -679,9 +677,9 @@ export default function PostDetailClient({
 
           {/* Overlaid title + meta */}
           <div className="absolute right-0 bottom-0 left-0 px-5 pb-7 sm:px-10 sm:pb-10">
-            <div className="dn-hero-lift max-w-3xl md:max-w-[58%]">
+            <div className="dn-hero-lift max-w-3xl md:max-w-[52%] lg:max-w-[58%]">
               <div className="dn-fade-in mb-3 flex items-center gap-2 [--dn-rise-delay:60ms]">
-                <span className="inline-block rounded-full bg-[#b9a8ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0b0b0a]">
+                <span className="inline-block rounded-full bg-[var(--media-accent)] px-2.5 py-0.5 text-[12px] font-medium text-ink">
                   {categoryLabel}
                 </span>
                 {post.status && <StatusBadge status={post.status} />}
@@ -709,18 +707,20 @@ export default function PostDetailClient({
                     </span>
                   )}
                   {post.externalRating && post.externalRating > 0 && (
-                    <span className="gap-1 text-xs font-medium text-[#b9a8ff]">
+                    <span className="gap-1 text-xs font-medium text-[var(--media-accent)]">
                       <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.86 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z" />
                       </svg>
                       {getExternalRatingMeta(categorySlug).source}{" "}
-                      {post.externalRating.toFixed(1).replace(".", ",")}
-                      <span className="font-normal text-[var(--media-text-secondary)] opacity-90">
-                        /{getExternalRatingMeta(categorySlug).scale}
+                      <span>
+                        {post.externalRating.toFixed(1).replace(".", ",")}
+                        <span className="font-normal text-[var(--media-text-secondary)] opacity-90">
+                          /{getExternalRatingMeta(categorySlug).scale}
+                        </span>
                       </span>
                     </span>
                   )}
-                  {post.date && <span className="text-xs">{post.date}</span>}
+                  {post.date && <span className="text-xs">{formatNoteDate(post.date)}</span>}
                   {readingMinutes > 0 && (
                     <span className="text-xs opacity-80">{formatReadingTime(readingMinutes)}</span>
                   )}
@@ -919,7 +919,9 @@ export default function PostDetailClient({
           <div className="relative">
             {/* Sticky note rail in the left margin (xl+ only; needs 3+ headings). */}
             {!shouldBlurSpoiler && (
-              <div className="pointer-events-none absolute inset-y-0 right-full mr-14 hidden xl:block">
+              /* Left edge = the hero card's left edge: hero max-w-6xl + lg:px-16 vs body
+                 max-w-3xl + px-6 puts it 152px left of the text at every xl width. */
+              <div className="pointer-events-none absolute inset-y-0 -left-[152px] hidden w-[124px] xl:block">
                 <NoteToc articleRef={articleRef} contentKey={post.content} />
               </div>
             )}

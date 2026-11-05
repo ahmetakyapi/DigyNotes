@@ -239,7 +239,7 @@ export function NoteCalendar({
           onBlur={() => setActive(null)}
           onPointerOver={onPointer}
           onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-          className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-sm p-0.5"
+          className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-sm p-0.5 max-md:[mask-image:linear-gradient(90deg,transparent,black_28px)]"
         >
           <div
             aria-hidden

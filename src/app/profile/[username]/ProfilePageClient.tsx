@@ -19,6 +19,7 @@ import { getPostImageSrc } from "@/lib/post-image";
 import { ResilientImage } from "@/components/ResilientImage";
 import { AvatarImage } from "@/components/AvatarImage";
 import { PushPin } from "@phosphor-icons/react";
+import { formatNoteDate } from "@/lib/note-date";
 
 interface PublicUser {
   id: string;
@@ -693,7 +694,7 @@ export default function ProfilePageClient({
                               <PushPin size={9} weight="fill" /> Sabit
                             </span>
                           )}
-                          {post.status && <StatusBadge status={post.status} />}
+                          {post.status && <StatusBadge status={post.status} tone="surface" />}
                         </div>
                         <h2 className="mb-1 line-clamp-2 text-sm leading-snug font-bold text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
                           {formatDisplayTitle(post.title)}
@@ -718,7 +719,7 @@ export default function ProfilePageClient({
                       </div>
                       <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
                         <StarRating rating={post.rating} size={11} />
-                        <span className="text-[12px] text-[var(--text-muted)]">{post.date}</span>
+                        <span className="text-[12px] text-[var(--text-muted)]">{formatNoteDate(post.date)}</span>
                       </div>
                     </div>
                   </article>
@@ -868,7 +869,7 @@ export default function ProfilePageClient({
                         <span className="rounded-full border border-accent/30 px-2 py-0.5 text-[11.5px] font-semibold text-accent">
                           {getCategoryLabel(post.category)}
                         </span>
-                        {post.status && <StatusBadge status={post.status} />}
+                        {post.status && <StatusBadge status={post.status} tone="surface" />}
                         {/* Beğenilen postun sahibini göster */}
                         {post.user && (
                           <Link
@@ -915,7 +916,7 @@ export default function ProfilePageClient({
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
                       <StarRating rating={post.rating} size={11} />
-                      <span className="text-[12px] text-[var(--text-muted)]">{post.date}</span>
+                      <span className="text-[12px] text-[var(--text-muted)]">{formatNoteDate(post.date)}</span>
                     </div>
                   </div>
                 </article>

@@ -31,6 +31,7 @@ import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { confirmToast } from "@/lib/confirm-toast";
+import { formatNoteDate } from "@/lib/note-date";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -498,7 +499,7 @@ export default function CollectionDetailPage({
                         <span className="text-[12px] font-medium text-[var(--text-muted)]">
                           {getCategoryLabel(post.category)}
                         </span>
-                        {post.status && <StatusBadge status={post.status} />}
+                        {post.status && <StatusBadge status={post.status} tone="surface" />}
                       </div>
                       <p className="mt-1.5 line-clamp-2 text-sm font-bold tracking-[-0.01em] text-[var(--text-primary)]">
                         {formatDisplayTitle(post.title)}
@@ -632,7 +633,7 @@ export default function CollectionDetailPage({
                 <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1">
                   {post.status && (
                     <div>
-                      <StatusBadge status={post.status} />
+                      <StatusBadge status={post.status} tone="surface" />
                     </div>
                   )}
                   <div>
@@ -655,7 +656,7 @@ export default function CollectionDetailPage({
                   <div className="mt-auto flex items-center justify-between border-t border-[var(--border)] pt-3">
                     <StarRating rating={post.rating} size={12} />
                     <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
-                      {post.date}
+                      {formatNoteDate(post.date)}
                     </span>
                   </div>
                   {isOwner && (

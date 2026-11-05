@@ -1,6 +1,6 @@
 export default function RecommendedLoading() {
   return (
-    <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
       <div className="mb-6 h-8 w-40 animate-pulse rounded-lg bg-[var(--bg-card)]" />
 
       {/* Recommendation cards skeleton */}

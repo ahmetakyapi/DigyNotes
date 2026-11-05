@@ -11,72 +11,52 @@ export function getStatusOptions(category: string): string[] {
   return ["Tamamlandı", "Devam Ediyor", "Planlandı"];
 }
 
-function getStatusColor(status: string): string {
-  const completed = ["İzlendi", "Okundu", "Tamamlandı", "Gidildi"];
-  const ongoing = ["İzleniyor", "Okunuyor", "Devam Ediyor", "Oynanıyor"];
-  if (completed.includes(status)) return "#22c55e";
-  if (ongoing.includes(status)) return "var(--gold)";
-  return "#6b7280";
-}
+const COMPLETED = ["İzlendi", "Okundu", "Tamamlandı", "Gidildi"];
+const ONGOING = ["İzleniyor", "Okunuyor", "Devam Ediyor", "Oynanıyor"];
 
-function getStatusStyles(status: string) {
-  const color = getStatusColor(status);
-  const completed = ["İzlendi", "Okundu", "Tamamlandı", "Gidildi"];
-  const ongoing = ["İzleniyor", "Okunuyor", "Devam Ediyor", "Oynanıyor"];
-
-  if (completed.includes(status)) {
-    return {
-      textColor: "#d6ccff",
-      borderColor: "rgba(185, 168, 255, 0.32)",
-      backgroundColor: "rgba(11, 11, 10, 0.72)",
-      dotColor: "#b9a8ff",
-      boxShadow: "none",
-    };
-  }
-
-  if (ongoing.includes(status)) {
-    return {
-      textColor: "#ffc9ad",
-      borderColor: "rgba(255, 176, 136, 0.34)",
-      backgroundColor: "rgba(11, 11, 10, 0.72)",
-      dotColor: "#ffb088",
-      boxShadow: "none",
-    };
-  }
-
-  return {
-    textColor: "#cbc6bb",
-    borderColor: "rgba(242, 239, 232, 0.2)",
-    backgroundColor: "rgba(11, 11, 10, 0.72)",
-    dotColor: color,
-    boxShadow: "none",
-  };
-}
+/* Two looks for two grounds, both on tokens:
+   - "media": an ink pill for covers (theme-independent `--media-*` colours, it always
+     sits on a picture);
+   - "surface": a hairline pill for card bodies, following the theme.
+   Completed = lavender dot, ongoing = apricot, planned = muted. */
+const TONES = {
+  media: {
+    pill: "border-white/20 bg-ink/70 text-[var(--media-text-secondary)]",
+    completed: "border-[rgb(var(--media-accent-rgb)/0.32)] text-[var(--media-accent-soft)]",
+    ongoing: "border-[rgb(var(--media-accent-2-rgb)/0.34)] text-[var(--media-accent-2-soft)]",
+    dot: [
+      "bg-[var(--media-accent)]",
+      "bg-[var(--media-accent-2)]",
+      "bg-[var(--media-text-secondary)]",
+    ],
+  },
+  surface: {
+    pill: "border-[var(--border)] bg-[var(--bg-raised)] text-[var(--text-secondary)]",
+    completed: "",
+    ongoing: "",
+    dot: ["bg-accent", "bg-accent-2", "bg-[var(--text-muted)]"],
+  },
+} as const;
 
 interface StatusBadgeProps {
   status: string;
   size?: "sm" | "md";
+  /** `media` on cover images (default), `surface` on card bodies and panels. */
+  tone?: "media" | "surface";
 }
 
-export function StatusBadge({ status, size = "sm" }: StatusBadgeProps) {
-  const styles = getStatusStyles(status);
+export function StatusBadge({ status, size = "sm", tone = "media" }: StatusBadgeProps) {
+  const t = TONES[tone];
+  const kind = COMPLETED.includes(status) ? 0 : ONGOING.includes(status) ? 1 : 2;
   const textSize = size === "md" ? "text-[13px]" : "text-[12px]";
   const padding = size === "md" ? "px-2.5 py-1" : "px-2 py-0.5";
+  const accent = kind === 0 ? t.completed : kind === 1 ? t.ongoing : "";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium ${textSize} ${padding}`}
-      style={{
-        color: styles.textColor,
-        borderColor: styles.borderColor,
-        backgroundColor: styles.backgroundColor,
-        boxShadow: styles.boxShadow,
-      }}
+      className={`inline-flex items-center gap-1.5 rounded-full border font-medium ${t.pill} ${accent} ${textSize} ${padding}`}
     >
-      <span
-        className="h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: styles.dotColor }}
-      />
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${t.dot[kind]}`} />
       {status}
     </span>
   );

@@ -15,6 +15,7 @@ import { getPostImageSrc } from "@/lib/post-image";
 import { estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import { shouldHideExcerpt } from "./posts-list-utils";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
+import { formatNoteDate } from "@/lib/note-date";
 
 /* ── Shared date + reading-time display ── */
 
@@ -22,7 +23,7 @@ function PostMeta({ post }: { readonly post: Post }) {
   const rt = formatReadingTime(estimateReadingTime(post.content));
   return (
     <span className="text-[12px] font-medium whitespace-nowrap text-[var(--text-muted)] tabular-nums">
-      {rt ? `${rt} · ${post.date}` : post.date}
+      {rt ? `${rt} · ${formatNoteDate(post.date)}` : formatNoteDate(post.date)}
     </span>
   );
 }
@@ -68,7 +69,7 @@ export const FeaturedCard = React.memo(function FeaturedCard({
         />
 
         <div className="absolute top-5 left-5 flex items-center gap-2">
-          <span className="rounded-full bg-[#b9a8ff] px-3 py-1 text-[11px] font-medium text-[#0b0b0a]">
+          <span className="rounded-full bg-[var(--media-accent)] px-3 py-1 text-[11px] font-medium text-ink">
             {activeTab === "kaydedilenler" ? "Kaydedilen" : "Öne Çıkan"}
           </span>
           {post.status && <StatusBadge status={post.status} />}
@@ -101,7 +102,7 @@ export const FeaturedCard = React.memo(function FeaturedCard({
               </span>
             )}
             <span className="ml-auto hidden text-[12.5px] font-medium text-[var(--media-text-secondary)] sm:inline">
-              {post.date}
+              {formatNoteDate(post.date)}
             </span>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2efe8] text-[#0b0b0a] transition-transform duration-700 ease-out-expo group-hover:rotate-45 sm:ml-4">
               <svg
@@ -203,7 +204,7 @@ export const PostGridCard = React.memo(function PostGridCard({
               {post.years && (
                 <span className="dn-mono text-[12px] text-[var(--text-muted)]">{post.years}</span>
               )}
-              {post.status && <StatusBadge status={post.status} />}
+              {post.status && <StatusBadge status={post.status} tone="surface" />}
             </div>
 
             <h2 className="mb-1 line-clamp-2 text-[17px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:text-lg sm:leading-7">
@@ -294,7 +295,7 @@ export const PostListCard = React.memo(function PostListCard({
             {post.years && (
               <span className="dn-mono text-[12px] text-[var(--text-muted)]">{post.years}</span>
             )}
-            {post.status && <StatusBadge status={post.status} />}
+            {post.status && <StatusBadge status={post.status} tone="surface" />}
           </div>
 
           <h2 className="line-clamp-1 text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-base">

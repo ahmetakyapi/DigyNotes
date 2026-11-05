@@ -254,10 +254,12 @@ export default function DiscoverPageClient({
           </>
         )}
 
-        {/* LAYOUT: Section break — mono index label between hairlines. */}
+        {/* LAYOUT: Section break — the section's own heading, then a hairline to the edge. */}
         {showTrending && (
-          <div className="mt-14 mb-6 flex items-center gap-4">
-            <span className="dn-eyebrow flex items-center gap-2">Popüler Notlar</span>
+          <div className="mt-16 mb-6 flex items-center gap-5">
+            <h2 className="shrink-0 text-[22px] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[26px]">
+              Popüler <Em>Notlar</Em>
+            </h2>
             <div className="h-px flex-1 bg-[var(--border)]" />
           </div>
         )}
@@ -293,7 +295,7 @@ export default function DiscoverPageClient({
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.85)] via-transparent to-transparent" />
                           <div className="absolute top-3 left-3 flex items-center gap-2">
-                            <span className="rounded-full border border-accent/20 bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
+                            <span className="rounded-full border border-[rgb(var(--media-accent-rgb)/0.25)] bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--media-accent)]">
                               {getCategoryLabel(post.category)}
                             </span>
                             {post.status && <StatusBadge status={post.status} />}

@@ -84,7 +84,7 @@ export function NoteToc({
   return (
     <nav
       aria-label="Bu Notta"
-      className="dn-fade-in pointer-events-auto sticky top-32 hidden w-52 xl:block"
+      className="dn-fade-in pointer-events-auto sticky top-32 hidden w-full xl:block"
     >
       <p className="mb-4 text-[12.5px] font-medium text-[var(--text-muted)]">Bu Notta</p>
       <div className="relative">

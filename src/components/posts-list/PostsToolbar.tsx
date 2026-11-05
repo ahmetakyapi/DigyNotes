@@ -95,16 +95,6 @@ export function PostsTabSwitcher({
         <div className="h-0.5 w-8 rounded-full bg-accent/60" />
         <span className="text-xs text-[var(--text-muted)]">
           {activeCount} {activeLabel}
-          {activeTab === "notlar" && avgRating > 0 && (
-            <>
-              {" · "}
-              <span className="text-[var(--gold)]">
-                {"★ "}
-                {avgRating.toFixed(1).replace(".", ",")}
-              </span>
-              {" ort."}
-            </>
-          )}
         </span>
       </div>
     </div>

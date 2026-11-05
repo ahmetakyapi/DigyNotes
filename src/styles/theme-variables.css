@@ -33,7 +33,7 @@
 
   --text-primary: #f2efe8;
   --text-secondary: #a8a399;
-  --text-muted: #77726a;
+  --text-muted: #918b81; /* ≥ 5.1:1 on base/card/raised (AA), 2026-11 */
   --danger: #ff5a4e;
   --danger-rgb: 255 90 78;
   --danger-light: #ff7b71;
@@ -56,6 +56,14 @@
   --media-overlay-soft: rgba(11, 11, 10, 0.1);
   --media-text-primary: #fbf9f4;
   --media-text-secondary: #cbc6bb;
+  /* Accents on cover images: theme-independent, the picture is always dark under them
+     (the violet light-theme accent measured 2.6:1 on an ink pill). Not redefined below. */
+  --media-accent: #b9a8ff;
+  --media-accent-rgb: 185 168 255;
+  --media-accent-soft: #d6ccff;
+  --media-accent-2: #ffb088;
+  --media-accent-2-rgb: 255 176 136;
+  --media-accent-2-soft: #ffc9ad;
   --media-control-bg: rgba(11, 11, 10, 0.6);
   --media-control-border: rgba(242, 239, 232, 0.2);
   --media-control-text: #fbf9f4;
@@ -65,8 +73,10 @@
   --shadow-deep: 0 80px 160px -60px rgba(0, 0, 0, 0.9);
   --image-edge-fade: rgba(19, 19, 17, 0.96);
   --new-note-glow: 0 0 0 1px rgba(185, 168, 255, 0.35), 0 8px 24px -8px rgba(185, 168, 255, 0.35);
-  --new-note-glow-breathe: 0 0 0 1px rgba(185, 168, 255, 0.45), 0 10px 30px -8px rgba(185, 168, 255, 0.45);
-  --new-note-glow-strong: 0 0 0 1px rgba(185, 168, 255, 0.6), 0 12px 36px -8px rgba(185, 168, 255, 0.55);
+  --new-note-glow-breathe:
+    0 0 0 1px rgba(185, 168, 255, 0.45), 0 10px 30px -8px rgba(185, 168, 255, 0.45);
+  --new-note-glow-strong:
+    0 0 0 1px rgba(185, 168, 255, 0.6), 0 12px 36px -8px rgba(185, 168, 255, 0.55);
 
   /* ── Motion ── */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -119,7 +129,7 @@ html[data-theme="light"] {
 
   --text-primary: #14130f;
   --text-secondary: #57524a;
-  --text-muted: #8a8478;
+  --text-muted: #686257; /* ≥ 4.7:1 on base/card/raised (AA), 2026-11 */
   --danger: #d4342a;
   --danger-rgb: 212 52 42;
   --danger-light: #e5483e;

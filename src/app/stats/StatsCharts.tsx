@@ -42,13 +42,15 @@ export interface StatsData {
   ratingDistribution: { label: string; count: number }[];
 }
 
-/* Lavender leads, apricot follows, then the neutral ink ramp. */
+/* Lavender leads, apricot follows, then the ink itself and its ramp. Neighbouring
+   slots come from different families or clearly different steps (the old third slot,
+   --gold-light, sat 1.35:1 from lavender in the light theme). */
 const CHART_COLORS = [
   "var(--gold)",
   "var(--accent-2)",
-  "var(--gold-light)",
-  "var(--text-secondary)",
+  "var(--text-primary)",
   "var(--text-muted)",
+  "var(--gold-dark)",
   "var(--text-faint)",
 ];
 
