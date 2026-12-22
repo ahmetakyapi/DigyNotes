@@ -117,7 +117,7 @@ export function NoteToc({
                   <span className="dn-mono shrink-0 text-[11px] text-[var(--text-muted)] tabular-nums">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="line-clamp-2">{s.label}</span>
+                  <span className="line-clamp-3">{s.label}</span>
                 </a>
               </li>
             );

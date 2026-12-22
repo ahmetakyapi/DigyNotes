@@ -13,6 +13,8 @@
   SPACING: p-5 sm:p-6, gap-4 between blocks, hairline borders.
 */
 import { useEffect, useState } from "react";
+import { DialogBand } from "@/components/ui/Dialog";
+import { Em } from "@/components/ui/PageHeader";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -161,34 +163,31 @@ export default function ShareSheet({ open, onClose, title, text, url, preview }:
 
           <motion.div
             ref={trapRef}
-            className="relative flex max-h-[92svh] w-full flex-col gap-4 overflow-y-auto rounded-t-[28px] border border-[var(--border)] bg-[var(--bg-card)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-[28px] sm:p-6"
+            className="relative flex max-h-[92svh] w-full flex-col gap-4 overflow-y-auto rounded-t-[28px] border border-[var(--border)] bg-[var(--bg-card)] px-5 pt-9 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-deep)] sm:max-w-md sm:rounded-[28px] sm:px-6"
             initial={{ y: "100%", opacity: 0.6 }}
             animate={{ y: 0, opacity: 1, transition: { duration: 0.5, ease: EASE_OUT_EXPO } }}
             exit={{ y: "100%", opacity: 0, transition: { duration: 0.25 } }}
           >
-            <span
-              aria-hidden
-              className="mx-auto -mt-1 h-1 w-10 shrink-0 rounded-full bg-[var(--border)] sm:hidden"
-            />
-            <div className="flex items-center justify-between">
+            <DialogBand />
+            <div className="relative flex items-center justify-between">
               <h2
                 id="share-sheet-title"
-                className="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]"
+                className="text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em] text-[var(--text-primary)]"
               >
-                Notu Paylaş
+                Notu <Em>Paylaş</Em>
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Kapat"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
-                <XIcon size={18} />
+                <XIcon size={15} weight="bold" aria-hidden />
               </button>
             </div>
 
             {preview && (
-              <figure className="flex flex-col gap-2">
+              <figure className="relative flex flex-col gap-2">
                 <figcaption className="text-[12.5px] font-medium text-[var(--text-muted)]">
                   Bağlantı sohbette böyle görünecek
                 </figcaption>

@@ -271,8 +271,8 @@ function CollectionFan() {
 function TravelMap() {
   const dots: [number, number][] = [];
   for (let y = 0; y < 9; y++) for (let x = 0; x < 18; x++) dots.push([x, y]);
-  const pins = [
-    { x: 9.5, y: 3.6, l: "Kapadokya" },
+  const pins: { x: number; y: number; l: string; below?: boolean }[] = [
+    { x: 9.5, y: 3.6, l: "Kapadokya", below: true },
     { x: 16.2, y: 3.9, l: "Kyoto" },
     { x: 4.6, y: 3.4, l: "Lizbon" },
   ];
@@ -309,7 +309,8 @@ function TravelMap() {
             <circle cx={p.x * 10} cy={p.y * 10} r="3" fill="var(--gold)" />
             <text
               x={p.x > 14 ? p.x * 10 - 6 : p.x * 10 + 6}
-              y={p.y * 10 - 6}
+              // Below its dot when the next label sits on the same line.
+              y={p.below ? p.y * 10 + 12 : p.y * 10 - 6}
               textAnchor={p.x > 14 ? "end" : "start"}
               fontSize="7.5"
               fontWeight="600"

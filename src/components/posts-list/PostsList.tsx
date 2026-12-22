@@ -217,7 +217,12 @@ export function PostsList({
     activeCategory.trim() !== "" ||
     hasActiveSortFilters(sortFilter, defaultSortFilter) ||
     activeTags.length > 0;
-  const displayedPosts = hasSearch || viewMode !== "grid" ? filtered : rest;
+  const listed = hasSearch || viewMode !== "grid" ? filtered : rest;
+  // While more is coming the shelf shows full rows only (12 fits its 3, 4 and 6 columns).
+  const displayedPosts =
+    viewMode === "shelf" && currentHasMore && listed.length > 12
+      ? listed.slice(0, Math.floor(listed.length / 12) * 12)
+      : listed;
   // Months only make sense while the list runs in date order.
   const inDateOrder = sortFilter.sort === "newest" || sortFilter.sort === "oldest";
   const diary =
@@ -417,7 +422,9 @@ export function PostsList({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div
+              className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${currentHasMore ? "" : "[&>:last-child:nth-child(odd)]:md:col-span-2"}`}
+            >
               {displayedPosts.map((post, index) => (
                 <NoteRowCard
                   key={post.id}

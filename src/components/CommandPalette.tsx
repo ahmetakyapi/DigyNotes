@@ -419,7 +419,7 @@ export default function CommandPalette() {
                                       {item.hint}
                                     </span>
                                   ) : (
-                                    <kbd className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
+                                    <kbd className="hidden rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--text-muted)] sm:inline">
                                       {item.hint}
                                     </kbd>
                                   ))}
@@ -437,7 +437,7 @@ export default function CommandPalette() {
               )}
             </ul>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-5 py-2.5 text-[12px] font-medium text-[var(--text-muted)]">
+            <div className="hidden items-center justify-between border-t border-[var(--border-subtle)] px-5 py-2.5 text-[12px] font-medium text-[var(--text-muted)] sm:flex">
               <span>
                 <kbd className="font-mono">↑↓</kbd> gezin · <kbd className="font-mono">↵</kbd> seç
               </span>

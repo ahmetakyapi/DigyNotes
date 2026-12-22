@@ -27,6 +27,7 @@ import { NoteTile } from "@/components/NoteTile";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
+import { TILE_GRID, tileSpan } from "@/lib/tile-grid";
 import { foldSearchText } from "@/lib/text";
 import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
@@ -447,14 +448,14 @@ export default function CollectionDetailPage({
             primary={{ label: "Aramayı Temizle", onClick: () => setCollectionQuery("") }}
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={TILE_GRID}>
             {filteredCollectionPosts.map((post, i) => (
               <motion.div
                 key={post.id}
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
-                className="h-full"
+                className={`h-full ${tileSpan(i, filteredCollectionPosts.length)}`}
               >
                 <NoteTile
                   post={post}
@@ -699,7 +700,7 @@ export default function CollectionDetailPage({
                       onClick={() => mutatePost(post.id, "POST")}
                       disabled={pendingPostId === post.id}
                       aria-label="Koleksiyona ekle"
-                      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] transition duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-accent/35 bg-accent/10 px-3.5 text-[13px] font-semibold text-accent transition duration-300 hover:bg-accent/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <PlusIcon size={12} weight="bold" />
                       {pendingPostId === post.id ? "Ekleniyor..." : "Ekle"}

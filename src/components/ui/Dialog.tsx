@@ -103,21 +103,7 @@ export function Dialog({
             exit="exit"
             variants={modalPanel}
           >
-            <div
-              aria-hidden
-              className={`pointer-events-none absolute inset-x-0 top-0 h-52 ${BAND[tone]}`}
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-4 top-2.5 flex justify-between [mask-image:linear-gradient(90deg,transparent,black_18%,black_82%,transparent)]"
-            >
-              {Array.from({ length: 17 }, (_, i) => (
-                <span
-                  key={i}
-                  className="h-[7px] w-[11px] rounded-[2.5px] bg-[var(--bg-base)] opacity-60"
-                />
-              ))}
-            </div>
+            <DialogBand tone={tone} />
 
             <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pt-10 pb-5 sm:px-7 sm:pb-6">
               <div className="flex flex-col items-center text-center">
@@ -182,6 +168,29 @@ export function Dialog({
       )}
     </AnimatePresence>,
     document.body
+  );
+}
+
+/** The film strip and its light on top of a dialog (ShareSheet wears it too). */
+export function DialogBand({ tone = "accent" }: { readonly tone?: keyof typeof BAND }) {
+  return (
+    <>
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 top-0 h-52 ${BAND[tone]}`}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-4 top-2.5 flex justify-between [mask-image:linear-gradient(90deg,transparent,black_18%,black_82%,transparent)]"
+      >
+        {Array.from({ length: 17 }, (_, i) => (
+          <span
+            key={i}
+            className="h-[7px] w-[11px] rounded-[2.5px] bg-[var(--bg-base)] opacity-60"
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

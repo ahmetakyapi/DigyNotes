@@ -51,7 +51,7 @@ export function OrganizationGuide({
               className="grid gap-2 py-5 sm:grid-cols-[160px_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6"
             >
               <p
-                className={`text-[12.5px] font-medium ${
+                className={`hidden text-[12.5px] font-medium sm:block ${
                   isCurrent ? "text-[var(--gold)]" : "text-[var(--text-muted)]"
                 }`}
               >

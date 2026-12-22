@@ -12,12 +12,14 @@ import {
   PlusIcon,
   StackIcon,
   WarningCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import CollectionCard from "@/components/CollectionCard";
 import { OrganizationGuide } from "@/components/OrganizationGuide";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import { foldSearchText } from "@/lib/text";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
+import { Dialog, dialogButton } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Collection } from "@/types";
 
@@ -32,6 +34,7 @@ export default function CollectionsPage() {
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [isCreating, setIsCreating] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [collectionQuery, setCollectionQuery] = useState("");
@@ -91,6 +94,7 @@ export default function CollectionsPage() {
       setCollections((prev) => [data, ...prev]);
       setTitle("");
       setDescription("");
+      setCreating(false);
       toast.success("Koleksiyon oluşturuldu");
     } catch (error) {
       toast.error(getClientErrorMessage(error, "Koleksiyon oluşturulamadı."));
@@ -166,62 +170,26 @@ export default function CollectionsPage() {
               ]
         }
         actions={
-          <Link
-            href="/notes"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)]"
-          >
-            <ArrowLeftIcon size={12} weight="bold" />
-            Notlarıma Dön
-          </Link>
+          <>
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              aria-haspopup="dialog"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-[var(--gold-light)] active:scale-95"
+            >
+              <PlusIcon size={13} weight="bold" aria-hidden />
+              Yeni Koleksiyon
+            </button>
+            <Link
+              href="/notes"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeftIcon size={12} weight="bold" />
+              Notlarıma Dön
+            </Link>
+          </>
         }
       />
-
-      {/* LAYOUT: Inline composer card — mono labels over hairline inputs, pill submit on the right (stacks on mobile). */}
-      <form
-        onSubmit={handleSubmit}
-        className="mb-8 rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-500 ease-out-expo focus-within:border-[var(--text-faint)] sm:p-6"
-      >
-        <div className="mb-4 flex items-center gap-2">
-          <PlusIcon size={12} weight="bold" className="text-[var(--gold)]" />
-          <p className="text-[12.5px] font-medium text-[var(--text-muted)]">Yeni Koleksiyon</p>
-        </div>
-        <div className="grid items-end gap-4 sm:grid-cols-[1fr_1.4fr_auto]">
-          <label className="block">
-            <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
-              Başlık
-              <span className="text-[var(--text-muted)]">{title.length}/80</span>
-            </span>
-            <input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={80}
-              placeholder="Örn. Bu yıl izlediklerim"
-              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
-              Açıklama
-              <span className="text-[var(--text-muted)]">{description.length}/400</span>
-            </span>
-            <input
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              maxLength={400}
-              placeholder="Bu koleksiyonda neler var? Kısaca yaz"
-              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={isCreating || loading || title.trim() === ""}
-            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-          >
-            <PlusIcon size={15} weight="bold" aria-hidden />
-            {isCreating ? "Oluşturuluyor..." : "Oluştur"}
-          </button>
-        </div>
-      </form>
 
       {/* LAYOUT: Search pill above the grid (only when collections exist). */}
       {!loading && collections.length > 0 && (
@@ -270,8 +238,9 @@ export default function CollectionsPage() {
               Henüz <Em>Koleksiyonun</Em> Yok
             </>
           }
-          description="Yukarıya bir başlık yazıp ilk koleksiyonunu oluştur. Sonra koleksiyonun sayfasından içine not ekleyebilir, istersen profilinde gösterebilirsin."
-          primary={{ label: "Notlarıma Göz At", href: "/notes" }}
+          description="İlk koleksiyonunu oluştur, sonra notlarını içine ekle. İstersen profilinde de gösterebilirsin."
+          primary={{ label: "Yeni Koleksiyon", onClick: () => setCreating(true) }}
+          secondary={{ label: "Notlarıma Göz At", href: "/notes" }}
         />
       ) : filteredCollections.length === 0 ? (
         <EmptyState
@@ -309,6 +278,71 @@ export default function CollectionsPage() {
           description="Sonra tekrar bakmak istediğin notlar için Kaydettiklerim'i, henüz izlemediğin ya da okumadığın şeyler için İstek Listesi'ni kullan. Koleksiyonlar ise yazdığın notları bir konu altında toplar."
         />
       </section>
+
+      <Dialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        busy={isCreating}
+        size="md"
+        icon={<StackIcon size={30} weight="duotone" />}
+        title={
+          <>
+            Yeni <Em>Koleksiyon</Em>
+          </>
+        }
+        description="Bir ad ver, notlarını sonra içine eklersin."
+        footer={
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              disabled={isCreating}
+              className={dialogButton.quiet}
+            >
+              <XIcon size={16} weight="bold" aria-hidden />
+              Vazgeç
+            </button>
+            <button
+              type="submit"
+              form="new-collection"
+              disabled={isCreating || title.trim() === ""}
+              className={dialogButton.accent}
+            >
+              <PlusIcon size={16} weight="bold" aria-hidden />
+              {isCreating ? "Oluşturuluyor..." : "Oluştur"}
+            </button>
+          </div>
+        }
+      >
+        <form id="new-collection" onSubmit={handleSubmit} className="space-y-4">
+          <label className="block">
+            <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
+              Başlık
+              <span className="text-[var(--text-muted)]">{title.length}/80</span>
+            </span>
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              maxLength={80}
+              placeholder="Örn. Bu yıl izlediklerim"
+              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
+              Açıklama
+              <span className="text-[var(--text-muted)]">{description.length}/400</span>
+            </span>
+            <input
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={400}
+              placeholder="Bu koleksiyonda neler var? Kısaca yaz"
+              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
+            />
+          </label>
+        </form>
+      </Dialog>
     </main>
   );
 }

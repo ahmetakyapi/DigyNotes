@@ -16,6 +16,8 @@ interface BookmarkButtonProps {
   /** Known state (e.g. from the feed API): skips the per-button status request. */
   initialBookmarked?: boolean;
   showLabel?: boolean;
+  /** No border: next to other bare icon actions (feed card). */
+  quiet?: boolean;
   className?: string;
 }
 
@@ -24,6 +26,7 @@ export function BookmarkButton({
   ownerId = null,
   initialBookmarked,
   showLabel = false,
+  quiet = false,
   className = "",
 }: BookmarkButtonProps) {
   const router = useRouter();
@@ -123,10 +126,14 @@ export function BookmarkButton({
         aria-label={tooltipLabel}
         aria-pressed={bookmarked}
         title={tooltipLabel}
-        className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
-          bookmarked
-            ? "border-accent/40 bg-accent/10 text-accent"
-            : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-accent/30 hover:text-accent"
+        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${quiet ? "h-10" : "border py-1.5"} ${
+          quiet
+            ? bookmarked
+              ? "text-accent"
+              : "text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-accent"
+            : bookmarked
+              ? "border-accent/40 bg-accent/10 text-accent"
+              : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-accent/30 hover:text-accent"
         } ${className}`}
       >
         <BookmarkSimpleIcon size={16} weight={bookmarked ? "fill" : "regular"} />

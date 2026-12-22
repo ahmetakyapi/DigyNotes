@@ -98,9 +98,11 @@ export default function EditPostPage({
   const [loadError, setLoadError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [showRequiredErrors, setShowRequiredErrors] = useState(false);
+  const [hasPendingTag, setHasPendingTag] = useState(false);
   const pendingTagTextRef = useRef("");
   const handlePendingTagChange = useCallback((text: string) => {
     pendingTagTextRef.current = text;
+    setHasPendingTag(Boolean(text.trim()));
   }, []);
   const config = getPostCategoryFormConfig(category);
   const currentSnapshot = createEditSnapshot({
@@ -543,7 +545,7 @@ export default function EditPostPage({
               type="button"
               onClick={doSubmit}
               title="Ctrl + Enter"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (!isDirty && !hasPendingTag)}
               className="ml-auto flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
             >
               {isSubmitting ? (

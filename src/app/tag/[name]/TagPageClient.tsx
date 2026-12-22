@@ -1,4 +1,6 @@
 "use client";
+import { PillSelect } from "@/components/ui/PillSelect";
+import { TILE_GRID, tileSpan } from "@/lib/tile-grid";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, HashIcon, NotebookIcon } from "@phosphor-icons/react";
@@ -94,16 +96,15 @@ export default function TagPageClient({
       {/* LAYOUT: Sort pill aligned right above the grid. */}
       <div className="mb-6 flex items-center justify-between gap-3">
         <p className="text-[12.5px] font-medium text-[var(--text-muted)]">Sıralama</p>
-        <select
+        <PillSelect
           aria-label="Sıralama"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOption)}
-          className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-4 text-[16px] text-[var(--text-primary)] outline-hidden transition-colors duration-200 focus:border-accent/50 sm:text-xs"
         >
           <option value="newest">En Yeni</option>
           <option value="oldest">En Eski</option>
           <option value="rating">Puana Göre</option>
-        </select>
+        </PillSelect>
       </div>
 
       {/* İçerik */}
@@ -127,11 +128,11 @@ export default function TagPageClient({
         />
       ) : (
         /* LAYOUT: 1 / 2 / 3 column grid with staggered entrance. */
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={TILE_GRID}>
           {posts.map((post, i) => (
             <div
               key={post.id}
-              className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
+              className={`dn-reveal h-full ${tileSpan(i, posts.length)} ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
             >
               <NoteTile post={post} />
             </div>

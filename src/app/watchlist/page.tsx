@@ -1,5 +1,6 @@
 "use client";
 
+import { PillSelect } from "@/components/ui/PillSelect";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -428,16 +429,15 @@ export default function WatchlistPage() {
                 className="h-10 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-3 pl-8 text-[16px] text-[var(--text-primary)] outline-hidden transition-colors focus:border-accent focus:ring-3 focus:ring-accent/15 sm:w-44 sm:text-xs"
               />
             </label>
-            <select
+            <PillSelect
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as WatchlistSort)}
               aria-label="Sıralama"
-              className="h-10 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 text-[16px] text-[var(--text-secondary)] outline-hidden transition-colors focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-xs"
             >
               <option value="recent">Yeni</option>
               <option value="title">A-Z</option>
               <option value="rating">Puan</option>
-            </select>
+            </PillSelect>
           </div>
         </div>
 

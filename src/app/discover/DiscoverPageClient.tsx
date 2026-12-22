@@ -1,7 +1,9 @@
 "use client";
+import { TILE_GRID, tileSpan } from "@/lib/tile-grid";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  CaretDownIcon,
   CaretLeftIcon,
   CaretRightIcon,
   MagnifyingGlassIcon,
@@ -43,6 +45,7 @@ export default function DiscoverPageClient({
   const [users, setUsers] = useState<PublicUser[]>(initialUsers ?? []);
   const [trendingPosts, setTrendingPosts] = useState<Post[]>(initialTrending ?? []);
   const [loading, setLoading] = useState(!initialUsers);
+  const [allProfiles, setAllProfiles] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const reduce = useReducedMotion();
   // Server-rendered cards show at once; cards mounted later (search, paging) stagger in.
@@ -179,7 +182,7 @@ export default function DiscoverPageClient({
               {paginatedUsers.map((user, i) => (
                 <motion.div
                   key={user.id}
-                  className="h-full [&>*]:h-full"
+                  className={`h-full [&>*]:h-full ${i > 2 && !allProfiles ? "max-md:hidden" : ""}`}
                   initial={reduce || hydrating ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
@@ -189,9 +192,23 @@ export default function DiscoverPageClient({
               ))}
             </div>
 
+            {/* On a phone three profiles are enough before the notes; the rest is one tap away. */}
+            {!allProfiles && paginatedUsers.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setAllProfiles(true)}
+                className="mx-auto mt-5 flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 text-[13px] font-semibold text-[var(--text-primary)] md:hidden"
+              >
+                <CaretDownIcon size={14} weight="bold" aria-hidden />
+                Tüm Profilleri Göster
+              </button>
+            )}
+
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-6 flex items-center justify-center gap-1.5">
+              <div
+                className={`mt-6 flex items-center ${allProfiles ? "" : "max-md:hidden"} justify-center gap-1.5`}
+              >
                 <button
                   type="button"
                   aria-label="Önceki sayfa"
@@ -256,12 +273,12 @@ export default function DiscoverPageClient({
         {/* ── Popüler Notlar ── */}
         {showTrending && (
           <section>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={TILE_GRID}>
               {trendingPosts.map((post, i) => (
                 /* Scroll-linked rise (CSS view timeline): columns land one after another. */
                 <div
                   key={post.id}
-                  className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
+                  className={`dn-reveal h-full ${tileSpan(i, trendingPosts.length)} ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
                 >
                   <NoteTile post={post} />
                 </div>

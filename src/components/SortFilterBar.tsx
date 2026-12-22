@@ -1,4 +1,5 @@
 "use client";
+import { PillSelect } from "@/components/ui/PillSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowCounterClockwiseIcon,
@@ -36,8 +37,8 @@ interface SortFilterBarProps {
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "newest", label: "Yeni → Eski" },
-  { value: "oldest", label: "Eski → Yeni" },
+  { value: "newest", label: "En Yeni" },
+  { value: "oldest", label: "En Eski" },
   { value: "rating_desc", label: "Puan ↓" },
   { value: "rating_asc", label: "Puan ↑" },
   { value: "az", label: "A → Z" },
@@ -114,18 +115,17 @@ export function SortFilterBar({
               {filteredCount}/{totalCount}
             </span>
           )}
-          <select
+          <PillSelect
             value={value.sort}
             onChange={(e) => onChange({ ...value, sort: e.target.value as SortOption })}
             aria-label="Sıralama"
-            className={selectClass}
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </PillSelect>
           {inlineContent}
           <div className="flex-1 sm:hidden" />
           <button

@@ -1,4 +1,5 @@
 "use client";
+import { TILE_GRID, tileSpan } from "@/lib/tile-grid";
 import { useEffect, useMemo, useState } from "react";
 import { CompassIcon, SparkleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { normalizeCategory } from "@/lib/categories";
@@ -115,13 +116,13 @@ export default function RecommendedPageClient() {
         />
       ) : (
         <section>
-          {/* LAYOUT: Responsive 1/2/3-column grid of recommendation cards, staggered entrance. */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <h2 className="sr-only">Önerilen Notlar</h2>
+          {/* LAYOUT: Responsive 1/2/3-column grid (the last row is always full), staggered entrance. */}
+          <h2 className="sr-only">Önerilen Notlar</h2>
+          <div className={TILE_GRID}>
             {posts.map((post, i) => (
               <div
                 key={post.id}
-                className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
+                className={`dn-reveal h-full ${tileSpan(i, posts.length)} ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
               >
                 <NoteTile post={post} reason={post.recommendationReason} showTags />
               </div>

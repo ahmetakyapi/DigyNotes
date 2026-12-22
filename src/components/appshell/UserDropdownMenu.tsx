@@ -60,7 +60,7 @@ export function UserDropdownMenu({
   onClose,
 }: UserDropdownMenuProps) {
   return (
-    <div className="absolute right-0 top-[calc(100%+6px)] z-50 max-h-[calc(100dvh-5rem)] w-[272px] overflow-y-auto rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-deep)]">
+    <div className="absolute top-[calc(100%+6px)] right-0 z-50 max-h-[calc(100dvh-5rem)] w-[272px] overflow-y-auto rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-deep)]">
       {/* User info */}
       <div className="flex items-center gap-3 bg-[radial-gradient(120%_140%_at_0%_0%,rgb(var(--gold-rgb)/0.26),transparent_75%)] px-4 pt-4 pb-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/30 bg-[var(--bg-card)]">
@@ -74,7 +74,7 @@ export function UserDropdownMenu({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15.5px] font-bold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+          <p className="truncate text-[15.5px] leading-tight font-bold tracking-[-0.02em] text-[var(--text-primary)]">
             {session.user?.name}
           </p>
           <p className="mt-0.5 truncate text-[12px] leading-tight text-[var(--text-muted)]">
@@ -94,13 +94,17 @@ export function UserDropdownMenu({
             Profilim
           </DropdownLink>
         )}
-        <DropdownLink href="/profile/settings" onClose={onClose} icon={<GearIcon size={17} weight="duotone" />}>
+        <DropdownLink
+          href="/profile/settings"
+          onClose={onClose}
+          icon={<GearIcon size={17} weight="duotone" />}
+        >
           Ayarlar
         </DropdownLink>
       </div>
 
       {/* Mobile-only: Bildirimler & Tema — compact row */}
-      <div className="flex items-center border-b border-t border-[var(--border-header)] sm:hidden">
+      <div className="flex items-center border-t border-b border-[var(--border-header)] sm:hidden">
         <Link
           href="/notifications"
           onClick={onClose}
@@ -109,7 +113,7 @@ export function UserDropdownMenu({
           <span className="relative">
             <BellIcon size={17} weight={notificationCount > 0 ? "fill" : "duotone"} />
             {notificationCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex min-w-[14px] items-center justify-center rounded-full bg-accent px-0.5 text-[10.5px] font-bold leading-[14px] text-[var(--text-on-accent)]">
+              <span className="absolute -top-1.5 -right-1.5 flex min-w-[14px] items-center justify-center rounded-full bg-accent px-0.5 text-[10.5px] leading-[14px] font-bold text-[var(--text-on-accent)]">
                 {notificationCount > 9 ? "9+" : notificationCount}
               </span>
             )}
@@ -124,7 +128,11 @@ export function UserDropdownMenu({
           }}
           className="flex flex-1 items-center justify-center gap-2 py-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
         >
-          {theme === "dark" ? <SunIcon size={17} weight="duotone" /> : <MoonIcon size={17} weight="duotone" />}
+          {theme === "dark" ? (
+            <SunIcon size={17} weight="duotone" />
+          ) : (
+            <MoonIcon size={17} weight="duotone" />
+          )}
           {theme === "dark" ? "Açık Tema" : "Koyu Tema"}
         </button>
       </div>
@@ -138,13 +146,25 @@ export function UserDropdownMenu({
         >
           {ORGANIZATION_SURFACES.bookmarks.label}
         </DropdownLink>
-        <DropdownLink href="/collections" onClose={onClose} icon={<BookOpenIcon size={17} weight="duotone" />}>
+        <DropdownLink
+          href="/collections"
+          onClose={onClose}
+          icon={<BookOpenIcon size={17} weight="duotone" />}
+        >
           Koleksiyonlar
         </DropdownLink>
-        <DropdownLink href="/watchlist" onClose={onClose} icon={<ListChecksIcon size={17} weight="duotone" />}>
+        <DropdownLink
+          href="/watchlist"
+          onClose={onClose}
+          icon={<ListChecksIcon size={17} weight="duotone" />}
+        >
           İstek Listesi
         </DropdownLink>
-        <DropdownLink href="/stats" onClose={onClose} icon={<ChartBarIcon size={17} weight="duotone" />}>
+        <DropdownLink
+          href="/stats"
+          onClose={onClose}
+          icon={<ChartBarIcon size={17} weight="duotone" />}
+        >
           İstatistikler
         </DropdownLink>
         <DropdownLink
@@ -160,15 +180,13 @@ export function UserDropdownMenu({
         <>
           <div className="border-t border-[var(--border-header)]" />
           <div className="p-2">
-            <Link
+            <DropdownLink
               href="/admin"
-              onClick={onClose}
-              className="flex items-center gap-3 rounded-2xl border border-accent/25 bg-accent/8 px-3 py-2 text-[13px] font-semibold text-[var(--gold)] transition-colors duration-100 hover:border-accent/40 hover:bg-accent/14 hover:text-[var(--gold-light)]"
+              onClose={onClose}
+              icon={<ShieldStarIcon size={17} weight="duotone" />}
             >
-              <ShieldStarIcon size={18} weight="duotone" />
               Admin Paneli
-              <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--gold)] opacity-85 shadow-[0_0_0_3px_rgb(var(--gold-rgb)/0.14)]" />
-            </Link>
+            </DropdownLink>
           </div>
         </>
       )}

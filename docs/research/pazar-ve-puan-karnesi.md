@@ -45,3 +45,10 @@ Tasarım inceleyicisi ekranları açıp puanladı (düzeltmelerden önce), ortal
 Ayarlar ve Koleksiyonlar 8. Bulduğu 19 madde düzeltildi; yeniden puanlanmadı. Kod incelemesi iki gerçek
 hata buldu: üst üste pencerede kilitlenen sayfa (ERR-UI-020) ve "Tüm Zamanlar"da yalnız son 12 aydan
 hesaplanan en yoğun ay. Yeni ayrıntı: nottan doğrudan koleksiyona ekleme.
+
+## Altıncı tur: yeniden puanlama
+
+Aynı inceleyici, beşinci tur yayınlandıktan sonraki ekranlara ortalama 9,1 verdi (önce 7,9, sonra 8,6);
+en düşük 8,5 (Koleksiyonlar), acil madde yok. Yazdığı 18 madde ve puanı 9'un altındaki ekranlar için
+önerdikleri düzeltildi: tek kalan kart, seçici okları, konum kartı, koyu temada harita, telefonda başlık
+sırası, admin grafikleri. Bu son düzeltmeler yeniden puanlanmadı.

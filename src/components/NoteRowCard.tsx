@@ -18,7 +18,9 @@ import { noteCoverTransitionName } from "@/lib/view-transitions";
 
 /** Date, after the reading time when the list carries the note body. */
 export function NoteRowMeta({ post }: { readonly post: Post }) {
-  const reading = post.content ? formatReadingTime(estimateReadingTime(post.content)) : "";
+  // "1 dk" is true of nearly every note, so it tells nothing: only longer reads are marked.
+  const minutes = post.content ? estimateReadingTime(post.content) : 0;
+  const reading = minutes > 1 ? formatReadingTime(minutes) : "";
   return (
     <span className="text-[12px] font-medium whitespace-nowrap text-[var(--text-muted)] tabular-nums">
       {/* Two cards a row on a tablet leave no room for it. */}

@@ -153,7 +153,13 @@ export function NotePoster({
             className={`dn-display line-clamp-2 pt-[0.12em] leading-[1.15] [overflow-wrap:anywhere] text-[var(--media-text-primary)] italic ${titleClassName}`}
           >
             {/* One long word ("Tutunamayanlar") steps down instead of breaking. */}
-            {/\S{12,}/.test(title) ? <span className="text-[0.72em]">{title}</span> : title}
+            {/\S{12,}/.test(title) ? (
+              <span className={/\S{14,}/.test(title) ? "text-[0.58em]" : "text-[0.68em]"}>
+                {title}
+              </span>
+            ) : (
+              title
+            )}
           </span>
         </span>
       )}

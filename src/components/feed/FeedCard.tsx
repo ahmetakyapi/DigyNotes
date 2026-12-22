@@ -72,13 +72,8 @@ export const FeedCard = memo(function FeedCard({
                 href={profileHref}
                 className="truncate text-sm font-semibold text-[var(--text-primary)] transition-colors duration-200 hover:text-[var(--gold)]"
               >
-                {author.name}
+                {post.isOwn ? "Sen" : author.name}
               </AuthorLink>
-              {post.isOwn && (
-                <span className="rounded-full border border-accent-2/30 px-2 py-[3px] text-[11.5px] leading-none font-medium text-accent-2">
-                  Senin Notun
-                </span>
-              )}
             </div>
             {author.username && (
               <span className="block truncate text-[12px] font-medium text-[var(--text-muted)]">
@@ -167,7 +162,7 @@ export const FeedCard = memo(function FeedCard({
           aria-label={`${likeLabel}, ${post.likeCount}`}
           aria-pressed={post.likedByMe}
           title={likeLabel}
-          className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 ${
+          className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 ${
             post.likedByMe
               ? "bg-danger/10 text-danger"
               : "text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-danger"
@@ -189,7 +184,7 @@ export const FeedCard = memo(function FeedCard({
           postId={post.id}
           ownerId={author?.id ?? null}
           initialBookmarked={post.bookmarkedByMe}
-          className="relative after:absolute after:-inset-1.5"
+          quiet
         />
         <Link
           href={`/posts/${post.id}`}

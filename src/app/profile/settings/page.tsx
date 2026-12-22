@@ -51,9 +51,13 @@ function SettingsSection({
       className={`grid gap-5 border-t border-[var(--border)] py-8 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10 ${className}`}
     >
       <div>
-        <p className="dn-eyebrow flex items-center gap-2">{label}</p>
+        <h2 className="text-[19px] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+          {label}
+        </h2>
         {note && (
-          <p className="mt-2 max-w-[220px] text-xs leading-5 text-[var(--text-muted)]">{note}</p>
+          <p className="mt-2 text-[13px] leading-5 text-[var(--text-muted)] md:max-w-[220px]">
+            {note}
+          </p>
         )}
       </div>
       <div className="min-w-0 space-y-5">{children}</div>

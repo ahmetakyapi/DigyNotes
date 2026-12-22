@@ -15,8 +15,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  AreaChart,
-  Area,
   CartesianGrid,
 } from "recharts";
 import toast from "react-hot-toast";
@@ -81,6 +79,41 @@ const TABS = [
 /* ═══════════════════════════════════════════════
    Main page
    ═══════════════════════════════════════════════ */
+
+/** Whole counts per day are bars: a smoothed line drew waves between 0 and 1. */
+function DailyBars({
+  data,
+  dataKey,
+  name,
+  color,
+}: {
+  readonly data: readonly { date: string }[];
+  readonly dataKey: string;
+  readonly name: string;
+  readonly color: string;
+}) {
+  return (
+    <ResponsiveContainer width="100%" height={200}>
+      <BarChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={fmtShortDate}
+          tick={AXIS_TICK}
+          interval={Math.max(Math.floor(data.length / 5) - 1, 0)}
+          axisLine={false}
+          tickLine={false}
+        />
+        <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip
+          content={<DarkTooltip />}
+          cursor={{ fill: "var(--text-primary)", fillOpacity: 0.05 }}
+        />
+        <Bar dataKey={dataKey} name={name} fill={color} radius={[3, 3, 0, 0]} maxBarSize={14} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
 
 export default function AdminPage() {
   const router = useRouter();
@@ -627,10 +660,10 @@ export default function AdminPage() {
       />
 
       {/* ═══ Tab navigation — pill segmented control ═══ */}
-      <div className="-mx-4 mb-8 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="-mx-4 mb-8 overflow-x-auto [mask-image:linear-gradient(90deg,black_calc(100%-36px),transparent)] px-4 sm:mx-0 sm:mask-none sm:px-0">
         <nav
           aria-label="Admin sekmeleri"
-          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1"
+          className="mr-5 inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1 sm:mr-0"
         >
           {TABS.map((t) => (
             <button
@@ -696,95 +729,21 @@ export default function AdminPage() {
               {/* Charts row 1 */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <Card title={`Not Aktivitesi — Son ${SERIES_LABELS[seriesRange]}`}>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart
-                      data={stats.dailySeries}
-                      margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="adminG1" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--gold)" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="var(--gold)" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="2 4"
-                        stroke="var(--border)"
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={fmtShortDate}
-                        tick={AXIS_TICK}
-                        interval={Math.max(Math.floor(stats.dailySeries.length / 5) - 1, 0)}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tick={AXIS_TICK}
-                        axisLine={false}
-                        tickLine={false}
-                        allowDecimals={false}
-                      />
-                      <Tooltip content={<DarkTooltip />} cursor={{ stroke: "var(--border)" }} />
-                      <Area
-                        type="monotone"
-                        dataKey="posts"
-                        name="Not"
-                        stroke="var(--gold)"
-                        strokeWidth={1.75}
-                        fill="url(#adminG1)"
-                        dot={false}
-                        activeDot={{ r: 4, fill: "var(--gold)", strokeWidth: 0 }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <DailyBars
+                    data={stats.dailySeries}
+                    dataKey="posts"
+                    name="Not"
+                    color="var(--gold)"
+                  />
                 </Card>
 
                 <Card title={`Yeni Kullanıcı — Son ${SERIES_LABELS[seriesRange]}`}>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart
-                      data={stats.dailySeries}
-                      margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="adminG2" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="var(--accent-2)" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="var(--accent-2)" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="2 4"
-                        stroke="var(--border)"
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={fmtShortDate}
-                        tick={AXIS_TICK}
-                        interval={Math.max(Math.floor(stats.dailySeries.length / 5) - 1, 0)}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tick={AXIS_TICK}
-                        axisLine={false}
-                        tickLine={false}
-                        allowDecimals={false}
-                      />
-                      <Tooltip content={<DarkTooltip />} cursor={{ stroke: "var(--border)" }} />
-                      <Area
-                        type="monotone"
-                        dataKey="users"
-                        name="Kullanıcı"
-                        stroke="var(--accent-2)"
-                        strokeWidth={1.75}
-                        fill="url(#adminG2)"
-                        dot={false}
-                        activeDot={{ r: 4, fill: "var(--accent-2)", strokeWidth: 0 }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <DailyBars
+                    data={stats.dailySeries}
+                    dataKey="users"
+                    name="Kullanıcı"
+                    color="var(--accent-2)"
+                  />
                 </Card>
               </div>
 
@@ -1008,9 +967,7 @@ export default function AdminPage() {
                         className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-200 ${tone}`}
                       >
                         #{tag.name}
-                        <span className="dn-mono ml-1.5 text-[12px] tabular-nums opacity-60">
-                          {tag.count}
-                        </span>
+                        <span className="dn-mono ml-1.5 text-[12px] tabular-nums">{tag.count}</span>
                       </span>
                     );
                   })}

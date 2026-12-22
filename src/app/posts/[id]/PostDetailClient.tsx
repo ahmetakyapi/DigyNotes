@@ -835,8 +835,14 @@ export default function PostDetailClient({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
               <div>
                 <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Konum</p>
-                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                  {displayTitle}
+                {/* The place itself; the note's title already stands above. */}
+                {displayCreator && (
+                  <p className="mt-0.5 text-[15px] font-semibold text-[var(--text-primary)]">
+                    {displayCreator}
+                  </p>
+                )}
+                <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
+                  {formatCoordinate(post.lat)}, {formatCoordinate(post.lng)}
                 </p>
               </div>
               <a
@@ -849,7 +855,7 @@ export default function PostDetailClient({
                 Haritada Aç
               </a>
             </div>
-            <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_220px]">
+            <div className="relative">
               <iframe
                 title={`${displayTitle} harita görünümü`}
                 src={buildOpenStreetMapEmbedUrl(post.lat, post.lng)}
@@ -857,12 +863,11 @@ export default function PostDetailClient({
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <div className="border-t border-[var(--border)] bg-[var(--bg-raised)] p-4 text-sm lg:border-t-0 lg:border-l">
-                <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Koordinatlar</p>
-                <p className="mt-3 text-[var(--text-secondary)]">
-                  {formatCoordinate(post.lat)}, {formatCoordinate(post.lng)}
-                </p>
-              </div>
+              {/* The map tiles are always light: a veil keeps them quiet in the dark theme. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-ink/35 [html.light_&]:hidden"
+              />
             </div>
           </section>
         )}

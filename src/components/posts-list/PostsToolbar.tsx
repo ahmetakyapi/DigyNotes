@@ -93,7 +93,7 @@ export function PostsTabSwitcher({
           >
             {tab.label}
             {tab.key !== "notlar" && counts[tab.countKey] > 0 && (
-              <span className="ml-1.5 text-[12px] opacity-70">
+              <span className="ml-1.5 text-[12px]">
                 {counts[tab.countKey]}
                 {tab.key === "kaydedilenler" && hasMoreSaved ? "+" : ""}
               </span>

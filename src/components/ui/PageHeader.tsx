@@ -2,10 +2,10 @@
 
 /*
   LAYOUT: Editorial page masthead shared by every app screen.
-  ROW 1: optional right-aligned action slot (the small eyebrow/kicker line was
-         removed 2026-10-09 — unreadable and noisy; the title carries the page).
-  ROW 2: oversized grotesk title (serif-italic accent word allowed) · big serif stats on md+.
-  ROW 3: short description, then a hairline that draws itself left → right.
+  LEFT: oversized grotesk title (serif-italic accent word allowed), short description under it.
+  RIGHT (md+): big serif stats; optional actions on a row above the title.
+  PHONE: title → description → stats → actions, so the page starts with its name.
+  Then a hairline that draws itself left → right. No kicker line (owner rule).
 */
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -40,20 +40,30 @@ export function PageHeader({
     (s) => s.value !== 0 && s.value !== "0" && s.value != null
   );
   return (
-    <header className={`mb-8 sm:mb-10 ${className}`}>
-      {actions && <div className="mb-4 flex items-center justify-end gap-2">{actions}</div>}
-
+    <header className={`mb-8 flex flex-col sm:mb-10 ${className}`}>
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h1 className="-mr-[0.12em] -mb-[0.18em] max-w-[760px] overflow-hidden pt-[0.12em] pr-[0.12em] pb-[0.24em] text-[clamp(2.4rem,6vw,4.4rem)] leading-[1] font-extrabold tracking-[-0.035em] [text-wrap:balance] text-[var(--text-primary)]">
-          <motion.span
-            className="block"
-            initial={skipEntrance ? false : { y: "105%" }}
-            animate={{ y: "0%" }}
-            transition={{ duration: 1, ease: EASE, delay: 0.05 }}
-          >
-            {title}
-          </motion.span>
-        </h1>
+        <div className="min-w-0">
+          <h1 className="-mr-[0.12em] -mb-[0.18em] max-w-[760px] overflow-hidden pt-[0.12em] pr-[0.12em] pb-[0.24em] text-[clamp(2.4rem,6vw,4.4rem)] leading-[1] font-extrabold tracking-[-0.035em] [text-wrap:balance] text-[var(--text-primary)]">
+            <motion.span
+              className="block"
+              initial={skipEntrance ? false : { y: "105%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 1, ease: EASE, delay: 0.05 }}
+            >
+              {title}
+            </motion.span>
+          </h1>
+          {description && (
+            <motion.p
+              className="mt-4 max-w-[560px] text-[15px] leading-relaxed text-[var(--text-secondary)]"
+              initial={skipEntrance ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.25 }}
+            >
+              {description}
+            </motion.p>
+          )}
+        </div>
 
         {visibleStats.length > 0 && (
           <motion.dl
@@ -76,15 +86,10 @@ export function PageHeader({
         )}
       </div>
 
-      {description && (
-        <motion.p
-          className="mt-4 max-w-[560px] text-[15px] leading-relaxed text-[var(--text-secondary)]"
-          initial={skipEntrance ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.25 }}
-        >
-          {description}
-        </motion.p>
+      {actions && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 md:order-first md:mt-0 md:mb-4 md:justify-end">
+          {actions}
+        </div>
       )}
 
       <motion.div

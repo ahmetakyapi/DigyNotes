@@ -179,7 +179,7 @@ export const PostShelfCard = React.memo(function PostShelfCard({
         {post.rating > 0 ? (
           <>
             <StarIcon size={12} weight="fill" className="shrink-0 text-accent" aria-hidden />
-            <span className="font-semibold text-[var(--text-secondary)] tabular-nums">
+            <span className="font-semibold text-[var(--text-secondary)]">
               <span className="sr-only">Puan </span>
               {formatRating(post.rating)}
             </span>
