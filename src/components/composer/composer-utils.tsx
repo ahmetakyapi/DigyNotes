@@ -1,6 +1,5 @@
 "use client";
 
-import toast from "react-hot-toast";
 import { ClockCounterClockwiseIcon, XIcon } from "@phosphor-icons/react";
 
 /** Small "İsteğe bağlı" pill next to a field label (owner, 2026-10-13). */
@@ -28,45 +27,6 @@ export function focusComposerField(elementId: string) {
   return true;
 }
 
-/** A toast with a "Geri Al" button, e.g. after a template replaced or left the editor. */
-export function showUndoToast(message: string, onUndo: () => void, id = "composer-undo") {
-  toast.custom(
-    (t) => (
-      <div
-        role="status"
-        aria-live="polite"
-        className={`pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] py-3 pl-4 pr-2 transition duration-200 ${
-          t.visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
-        }`}
-      >
-        <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-[var(--text-primary)]">
-          {message}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            onUndo();
-            toast.dismiss(t.id);
-          }}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--gold)] transition-colors hover:bg-accent/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
-        >
-          <ClockCounterClockwiseIcon size={13} weight="bold" aria-hidden />
-          Geri Al
-        </button>
-        <button
-          type="button"
-          onClick={() => toast.dismiss(t.id)}
-          aria-label="Bildirimi kapat"
-          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
-        >
-          <XIcon size={12} weight="bold" aria-hidden />
-        </button>
-      </div>
-    ),
-    { id, duration: 7000 }
-  );
-}
-
 function formatDraftAge(savedAt: number) {
   const minutes = Math.floor((Date.now() - savedAt) / 60_000);
   if (minutes < 1) return "az önce";
@@ -90,7 +50,7 @@ export function RestoredDraftBanner({
   return (
     <div
       role="status"
-      className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-accent/25 bg-accent/10 py-2.5 pl-4 pr-2"
+      className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-accent/25 bg-accent/10 py-2.5 pr-2 pl-4"
     >
       <ClockCounterClockwiseIcon size={16} weight="bold" className="shrink-0 text-[var(--gold)]" />
       <p className="min-w-0 flex-1 text-[13.5px] text-[var(--text-primary)]">
@@ -103,7 +63,7 @@ export function RestoredDraftBanner({
         <button
           type="button"
           onClick={onDiscard}
-          className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-danger/40 hover:text-[var(--danger)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95"
+          className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-danger/40 hover:text-[var(--danger)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95"
         >
           Taslağı Sil
         </button>
@@ -111,7 +71,7 @@ export function RestoredDraftBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Bildirimi kapat"
-          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
         >
           <XIcon size={13} weight="bold" aria-hidden />
         </button>

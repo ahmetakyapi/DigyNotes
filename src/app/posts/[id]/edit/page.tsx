@@ -1,8 +1,6 @@
 "use client";
 import React, { use, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
-import Image from "next/image";
 import "react-quill-new/dist/quill.snow.css";
 import { Post } from "@/types";
 import {
@@ -11,19 +9,14 @@ import {
   isTravelCategory,
   normalizeCategory,
 } from "@/lib/categories";
-import StarRating from "@/components/StarRating";
 import { getStatusOptions } from "@/components/StatusBadge";
-import PlaceSearch, { PlaceResult } from "@/components/PlaceSearch";
-import TagInput from "@/components/TagInput";
+import type { PlaceResult } from "@/components/PlaceSearch";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
-import { ArrowLeftIcon, ArrowUpRightIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import toast from "react-hot-toast";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
-import { customLoader } from "@/lib/image";
-import { formatRating } from "@/lib/number-format";
 import { getExternalRatingMeta } from "@/lib/external-rating";
-import { buildOpenStreetMapLink, formatCoordinate } from "@/lib/maps";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import {
   detectImagePosition,
@@ -31,28 +24,24 @@ import {
   getMissingPostFields,
   getPostCategoryFormConfig,
   hasMeaningfulContent,
-  syncPostCategoryDependentFields,
   type RequiredPostField,
 } from "@/lib/post-form";
 import { mergePendingTagText } from "@/lib/tag-input";
 import { stripHtml } from "@/lib/text";
-import { OptionalHint, focusComposerField } from "@/app/new-post/composer-utils";
+import { ChoicePills } from "@/components/composer/ChoicePills";
+import { CoverCard } from "@/components/composer/CoverCard";
+import { NoteFields } from "@/components/composer/NoteFields";
+import { TagsCard } from "@/components/composer/TagsCard";
+import { WritingCard } from "@/components/composer/WritingCard";
+import { focusComposerField } from "@/components/composer/composer-utils";
+import { composerCard } from "@/components/composer/composer-styles";
+import { useSaveShortcut } from "@/hooks/useSaveShortcut";
 
 const FIELD_ELEMENT_IDS: Record<RequiredPostField, string> = {
   title: "ep-title",
   category: "ep-category",
   content: "ep-content",
 };
-
-const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
-
-const inputBase =
-  "w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-2.5 text-[16px] sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors duration-200 ease-out-expo focus:outline-hidden focus:border-accent/50 focus:ring-2 focus:ring-accent/15 focus:bg-[var(--bg-card)]";
-const labelClass = "mb-2 block text-[12.5px] text-[var(--text-muted)] font-medium";
-const sectionClass =
-  "rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-5 xl:p-6";
-const toggleCardClass =
-  "flex cursor-pointer items-start gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3 transition-colors duration-200 hover:border-accent/30";
 
 function createEditSnapshot(input: {
   title: string;
@@ -82,7 +71,6 @@ export default function EditPostPage({
   // Next 16: a page's params arrive as a Promise; client pages unwrap it with `use`.
   const params = use(paramsPromise);
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement | null>(null);
   const initialSnapshotRef = useRef("");
   /** Cover and crop as loaded: the stored crop stays until the cover URL actually changes. */
   const loadedCoverRef = useRef<{ image: string; position: string } | null>(null);
@@ -104,7 +92,6 @@ export default function EditPostPage({
   const [tags, setTags] = useState<string[]>([]);
   const [externalRating, setExternalRating] = useState<number | null>(null);
   const [imagePosition, setImagePosition] = useState("center");
-  const [isLandscape, setIsLandscape] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -222,12 +209,11 @@ export default function EditPostPage({
     // A slower earlier cover can finish after a newer one; its result is ignored.
     let cancelled = false;
     const timer = setTimeout(() => {
-      detectImagePosition(image, (pos, landscape) => {
+      detectImagePosition(image, (pos) => {
         if (cancelled) return;
         // The loaded cover keeps its stored crop (opening a note is not an edit).
         const loaded = loadedCoverRef.current;
         setImagePosition(loaded && image === loaded.image ? loaded.position : pos);
-        setIsLandscape(landscape);
       });
     }, 600);
     return () => {
@@ -254,24 +240,20 @@ export default function EditPostPage({
     else router.push(`/posts/${params.id}`);
   }, [router, params.id]);
 
+  const categoryMemoryRef = useRef(
+    new Map<string, { status: string; externalRating: number | null }>()
+  );
   const handleCategoryChange = (cat: string) => {
-    const nextFields = syncPostCategoryDependentFields(cat, {
-      creator,
-      hasSpoiler,
-      lat,
-      lng,
-      locationLabel,
-    });
-
+    // Hidden fields keep their value (the save leaves them out) and each category remembers
+    // its own status and score: arrow keys pass through every pill on the way.
+    if (cat === category) return;
+    categoryMemoryRef.current.set(category, { status, externalRating });
+    const remembered = categoryMemoryRef.current.get(cat);
     setCategory(cat);
-    setStatus(getStatusOptions(cat)[0]);
-    setHasSpoiler(nextFields.hasSpoiler);
-    setCreator(nextFields.creator);
-    setLat(nextFields.lat);
-    setLng(nextFields.lng);
-    setLocationLabel(nextFields.locationLabel);
+    setStatus(remembered?.status ?? getStatusOptions(cat)[0]);
     // The score's scale follows the category (TMDB /10 vs Metacritic /5): drop it when that changes.
-    if (getExternalRatingMeta(category).source !== getExternalRatingMeta(cat).source) {
+    if (remembered) setExternalRating(remembered.externalRating);
+    else if (getExternalRatingMeta(category).source !== getExternalRatingMeta(cat).source) {
       setExternalRating(null);
     }
   };
@@ -299,7 +281,6 @@ export default function EditPostPage({
     hasContent: hasMeaningfulContent(content),
   });
   const invalidFields = new Set<string>(showRequiredErrors ? missingFields : []);
-  const invalidInputClass = "border-danger/70 ring-1 ring-danger/30";
 
   const doSubmit = async () => {
     // A tag typed without Enter still counts.
@@ -360,8 +341,7 @@ export default function EditPostPage({
     }
   };
 
-  const inputClass = inputBase;
-  const statusOptions = getStatusOptions(category);
+  useSaveShortcut(doSubmit, !loading && !loadError && !isSubmitting);
 
   if (loading) {
     return (
@@ -439,19 +419,16 @@ export default function EditPostPage({
           description={title ? <span className="line-clamp-1">{title}</span> : undefined}
           actions={
             <>
-              <span className="hidden items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)] sm:inline-flex">
-                Düzenleniyor
-              </span>
               {isDirty && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/25 bg-danger/10 px-2.5 py-1 text-[12px] font-medium text-danger">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/10 px-2.5 py-1 text-[12px] font-medium text-[var(--accent-2)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
                   Kaydedilmedi
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => router.push(`/category/${encodeURIComponent(originalCategory)}`)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
               >
                 <ArrowLeftIcon size={12} weight="bold" />
                 {originalCategory ? getCategoryLabel(originalCategory) : "Geri"}
@@ -466,393 +443,75 @@ export default function EditPostPage({
           </div>
         )}
 
+        {/* LAYOUT: the /new-post form without the search — fields and writing left, the note's
+            print + tags right (below on phones) */}
         <form
-          ref={formRef}
-          className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.9fr)] lg:gap-5"
+          onSubmit={(event) => event.preventDefault()}
+          className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]"
         >
-          {/* ── Sol kolon: meta + etiketler + içerik ── */}
-          <div className="min-w-0 space-y-4 lg:space-y-5">
-            <div className={sectionClass}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label htmlFor="ep-title" className={labelClass}>
-                    Başlık
-                  </label>
-                  <input
-                    id="ep-title"
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className={`${inputClass} ${invalidFields.has("title") ? invalidInputClass : ""}`}
-                    aria-invalid={invalidFields.has("title") || undefined}
-                    required
-                  />
-                </div>
-                <div>
-                  <label htmlFor="ep-category" className={labelClass}>
-                    Kategori
-                  </label>
-                  <select
-                    id="ep-category"
-                    value={category}
-                    onChange={(e) => handleCategoryChange(e.target.value)}
-                    className={`${inputClass} ${invalidFields.has("category") ? invalidInputClass : ""}`}
-                    aria-invalid={invalidFields.has("category") || undefined}
-                  >
-                    {FIXED_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {getCategoryLabel(cat)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="ep-status" className={labelClass}>
-                    Durum
-                  </label>
-                  <select
-                    id="ep-status"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className={inputClass}
-                  >
-                    {statusOptions.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {config.showCreator && (
-                  <div>
-                    <label htmlFor="ep-creator" className={labelClass}>
-                      {config.creatorLabel}
-                      <OptionalHint />
-                    </label>
-                    <input
-                      id="ep-creator"
-                      type="text"
-                      value={creator}
-                      onChange={(e) => setCreator(e.target.value)}
-                      className={inputClass}
-                      placeholder="—"
-                    />
-                    {!creator.trim() && (
-                      <p className="mt-2 text-[12px] text-[var(--text-muted)]">
-                        Sonradan da ekleyebilirsin.
-                      </p>
-                    )}
-                  </div>
-                )}
-                <div className={config.showCreator ? "" : "sm:col-span-2"}>
-                  <label htmlFor="ep-years" className={labelClass}>
-                    {config.yearsLabel}
-                    <OptionalHint />
-                  </label>
-                  <input
-                    id="ep-years"
-                    type="text"
-                    value={years}
-                    onChange={(e) => setYears(e.target.value)}
-                    className={inputClass}
-                    placeholder={config.yearsPlaceholder}
-                  />
-                  {!years.trim() && (
-                    <p className="mt-2 text-[12px] text-[var(--text-muted)]">
-                      Sonradan da ekleyebilirsin.
-                    </p>
-                  )}
-                </div>
-                {isTravelCategory(category) && (
-                  <div className="rounded-[20px] border border-[var(--border)] bg-[var(--bg-raised)] p-4 sm:col-span-2">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className={labelClass}>Konum</p>
-                        <p className="-mt-1 text-[12px] leading-5 text-[var(--text-muted)]">
-                          Notunun haritada doğru yerde görünmesi için konumu seç.
-                        </p>
-                      </div>
-                      {typeof lat === "number" && typeof lng === "number" && (
-                        <a
-                          href={buildOpenStreetMapLink(lat, lng)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-[var(--text-primary)] active:scale-95"
-                        >
-                          Haritada Aç
-                          <ArrowUpRightIcon size={11} weight="bold" />
-                        </a>
-                      )}
-                    </div>
-                    <PlaceSearch onSelect={handlePlaceSelect} />
-                    <div className="mt-3 rounded-2xl border border-dashed border-[var(--border)] px-4 py-3 text-xs text-[var(--text-muted)]">
-                      {typeof lat === "number" && typeof lng === "number" ? (
-                        <div className="space-y-1.5">
-                          <p className="font-medium text-[var(--text-secondary)]">
-                            {locationLabel || title || "Konum seçildi"}
-                          </p>
-                          <p className="dn-mono text-[11px] tracking-[0.04em]">
-                            {formatCoordinate(lat)}, {formatCoordinate(lng)}
-                          </p>
-                        </div>
-                      ) : (
-                        <p>Bu gezi notunda henüz kayıtlı bir konum yok.</p>
-                      )}
-                    </div>
-                  </div>
-                )}
-                <div className="sm:col-span-2">
-                  <p className={labelClass}>Etiketler</p>
-                  <TagInput
-                    value={tags}
-                    onChange={setTags}
-                    category={category}
-                    onPendingChange={handlePendingTagChange}
-                  />
-                </div>
-              </div>
+          <div className="min-w-0 space-y-4">
+            <div className={composerCard}>
+              <ChoicePills
+                id="ep-category"
+                label="Kategori"
+                value={category}
+                options={FIXED_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: getCategoryLabel(cat),
+                }))}
+                onChange={handleCategoryChange}
+              />
             </div>
-
-            <div className={sectionClass}>
-              <label htmlFor="ep-content" className={labelClass}>
-                İçerik
-              </label>
-              <div
-                className={`dn-compose-editor overflow-hidden rounded-2xl border ${
-                  invalidFields.has("content") ? "border-danger/70" : "border-[var(--border)]"
-                }`}
-              >
-                <ReactQuill
-                  id="ep-content"
-                  theme="snow"
-                  value={content}
-                  onChange={handleContentChange}
-                />
-              </div>
-              {invalidFields.has("content") && (
-                <p className="mt-2 text-[12px] text-[var(--danger)]">
-                  Not içeriği gerekli; tek bir cümle bile yeter.
-                </p>
-              )}
-            </div>
+            <NoteFields
+              idPrefix="ep"
+              category={category}
+              title={title}
+              status={status}
+              rating={rating}
+              externalRating={externalRating}
+              creator={creator}
+              years={years}
+              lat={lat}
+              lng={lng}
+              locationLabel={locationLabel}
+              invalidFields={invalidFields}
+              onTitleChange={setTitle}
+              onStatusChange={setStatus}
+              onRatingChange={setRating}
+              onCreatorChange={setCreator}
+              onYearsChange={setYears}
+              onPlaceSelect={handlePlaceSelect}
+            />
+            <WritingCard
+              idPrefix="ep"
+              content={content}
+              hint="Kaydedince notunda hemen güncellenir."
+              invalid={invalidFields.has("content")}
+              supportsSpoiler={supportsSpoiler}
+              hasSpoiler={hasSpoiler}
+              onContentChange={handleContentChange}
+              onSpoilerChange={setHasSpoiler}
+            />
           </div>
 
-          {/* ── Sağ kolon: özet, kapak, puan — lg+ sidebar, mobilde collapsible ── */}
-          <aside className="hidden min-w-0 space-y-4 lg:block lg:space-y-5">
-            <div className={sectionClass}>
-              <p className={labelClass}>Düzenleme Özeti</p>
-              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--border)]">
-                <div className="min-w-0 bg-[var(--bg-raised)] px-3 py-3">
-                  <dt className="text-[11px] font-medium text-[var(--text-muted)]">Kategori</dt>
-                  <dd className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {category ? getCategoryLabel(category) : "-"}
-                  </dd>
-                </div>
-                <div className="min-w-0 bg-[var(--bg-raised)] px-3 py-3">
-                  <dt className="text-[11px] font-medium text-[var(--text-muted)]">Durum</dt>
-                  <dd className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {status || "-"}
-                  </dd>
-                </div>
-                <div className="min-w-0 bg-[var(--bg-raised)] px-3 py-3">
-                  <dt className="text-[11px] font-medium text-[var(--text-muted)]">Puan</dt>
-                  <dd className="dn-display mt-0.5 text-xl leading-tight text-[var(--text-primary)] italic">
-                    {rating > 0 ? `${formatRating(rating)} / 5` : "Yok"}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className={sectionClass}>
-              <label htmlFor="ep-cover" className={labelClass}>
-                Kapak Görseli URL
-                <OptionalHint />
-              </label>
-              <input
-                id="ep-cover"
-                type="url"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                className={inputClass}
-                placeholder="https://..."
-              />
-              {!image.trim() && (
-                <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
-                  Kapak yoksa notun kategori görseliyle görünür. Sonradan da ekleyebilirsin.
-                </p>
-              )}
-              {image && (
-                <div className="mt-3 overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--media-panel-bg)]">
-                  <div className="relative h-36 w-full sm:h-48 lg:h-52 xl:h-56">
-                    <Image
-                      loader={customLoader}
-                      src={image}
-                      alt=""
-                      fill
-                      aria-hidden
-                      className="scale-105 object-cover opacity-55 blur-2xl"
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(120deg, var(--media-panel-sheen) 0%, transparent 45%, transparent 75%, var(--media-panel-sheen) 100%)",
-                      }}
-                    />
-                    <Image
-                      loader={customLoader}
-                      src={image}
-                      alt="Kapak önizleme"
-                      fill
-                      className={isLandscape ? "object-cover" : "object-contain"}
-                      style={
-                        isLandscape
-                          ? { objectPosition: imagePosition }
-                          : {
-                              objectPosition: imagePosition,
-                              filter: "drop-shadow(0 16px 24px rgb(var(--ink-rgb) / 0.35))",
-                            }
-                      }
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 60%, var(--media-overlay-strong) 100%)",
-                      }}
-                    />
-                    <span className="absolute top-3 left-3 rounded-full border border-accent/30 bg-[var(--bg-overlay)] px-2.5 py-1 text-[11px] font-medium text-[var(--gold)] backdrop-blur-md">
-                      Kapak Önizleme
-                    </span>
-                    <span className="absolute right-3 bottom-3 rounded-full border border-[var(--media-control-border)] bg-[var(--media-control-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--media-control-text)] backdrop-blur-xs">
-                      {isLandscape ? "Yatay Görsel" : "Dikey Görsel"}
-                    </span>
-                  </div>
-                  <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3">
-                    <p className="text-[12px] text-[var(--text-secondary)]">
-                      {isLandscape
-                        ? "Yatay görsel, üst kısmı gösteriliyor."
-                        : "Dikey görsel, ortası gösteriliyor."}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className={sectionClass}>
-              <p className={labelClass}>Puan</p>
-              <div className="mt-1 flex flex-wrap items-center gap-3">
-                <StarRating rating={rating} interactive onRate={setRating} size={24} />
-                <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">
-                  {rating > 0 ? `${formatRating(rating)} / 5` : "Henüz puanlanmadı"}
-                </span>
-                {rating > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setRating(0)}
-                    className="cursor-pointer rounded-full border border-[var(--border)] px-3 py-1 text-xs text-[var(--text-muted)] transition-colors duration-200 hover:border-danger/30 hover:text-danger active:scale-95"
-                  >
-                    Sıfırla
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {supportsSpoiler && (
-              <div className={sectionClass}>
-                <p className={labelClass}>Yayın Ayarları</p>
-                <label className={toggleCardClass}>
-                  <input
-                    type="checkbox"
-                    checked={hasSpoiler}
-                    onChange={(e) => setHasSpoiler(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-[var(--border)] accent-accent"
-                  />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-[var(--text-primary)]">
-                      Spoiler Uyarısı Ekle
-                    </span>
-                    <span className="mt-1 block text-xs leading-5 text-[var(--text-muted)]">
-                      Okuyanlar notu açmadan önce bir uyarı görür.
-                    </span>
-                  </span>
-                </label>
-              </div>
-            )}
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
+            <CoverCard
+              idPrefix="ep"
+              image={image}
+              imagePosition={imagePosition}
+              title={title}
+              category={category}
+              years={years}
+              rating={rating}
+              onImageChange={setImage}
+            />
+            <TagsCard
+              tags={tags}
+              category={category}
+              onTagsChange={setTags}
+              onPendingChange={handlePendingTagChange}
+            />
           </aside>
-
-          {/* ── Mobil sidebar: collapsible ── */}
-          <details className="group min-w-0 lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden">
-              <CaretRightIcon
-                size={14}
-                weight="bold"
-                className="transition-transform duration-300 ease-out-expo group-open:rotate-90"
-              />
-              Kapak, Puan ve Ayarlar
-              {rating > 0 && (
-                <span className="ml-auto text-[12.5px] font-medium text-[var(--gold)]">
-                  {formatRating(rating)}/5
-                </span>
-              )}
-            </summary>
-            <div className="mt-3 space-y-4">
-              <div className={sectionClass}>
-                <label htmlFor="ep-cover-mobile" className={labelClass}>
-                  Kapak Görseli URL
-                  <OptionalHint />
-                </label>
-                <input
-                  id="ep-cover-mobile"
-                  type="url"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  className={inputBase}
-                  placeholder="https://..."
-                />
-                {!image.trim() && (
-                  <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
-                    Kapak yoksa notun kategori görseliyle görünür. Sonradan da ekleyebilirsin.
-                  </p>
-                )}
-              </div>
-              <div className={sectionClass}>
-                <p className={labelClass}>Puan</p>
-                <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <StarRating rating={rating} interactive onRate={setRating} size={24} />
-                  <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">
-                    {rating > 0 ? `${formatRating(rating)} / 5` : "Henüz puanlanmadı"}
-                  </span>
-                  {rating > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setRating(0)}
-                      className="cursor-pointer rounded-full border border-[var(--border)] px-3 py-1 text-xs text-[var(--text-muted)] transition-colors duration-200 hover:border-danger/30 hover:text-danger active:scale-95"
-                    >
-                      Sıfırla
-                    </button>
-                  )}
-                </div>
-              </div>
-              {supportsSpoiler && (
-                <div className={sectionClass}>
-                  <label className={toggleCardClass}>
-                    <input
-                      type="checkbox"
-                      checked={hasSpoiler}
-                      onChange={(e) => setHasSpoiler(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-[var(--border)] accent-accent"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-[var(--text-primary)]">
-                        Spoiler Uyarısı Ekle
-                      </span>
-                    </span>
-                  </label>
-                </div>
-              )}
-            </div>
-          </details>
         </form>
       </div>
 
@@ -860,32 +519,25 @@ export default function EditPostPage({
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-5 sm:pb-5">
         <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] p-2 backdrop-blur-xl sm:pl-5">
           <div className="hidden min-w-0 sm:block">
-            <p className="dn-eyebrow flex items-center gap-1.5">
-              Düzenleniyor
-              {isDirty && (
-                <span className="inline-flex items-center gap-1 text-danger">
-                  · <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-                  <span className="hidden sm:inline">Kaydedilmedi</span>
-                </span>
-              )}
+            <p className="truncate text-sm font-medium text-[var(--text-primary)] sm:max-w-xs">
+              {title.trim() || "Başlıksız Not"}
             </p>
-            {title ? (
-              <p className="truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">{title}</p>
-            ) : (
-              <p className="text-sm text-[var(--text-muted)] italic">—</p>
-            )}
+            <p className="text-[12.5px] text-[var(--text-muted)]">
+              {isDirty ? "Kaydedilmemiş değişiklikler var" : "Değişiklik yok"}
+            </p>
           </div>
           <div className="flex w-full shrink-0 items-center gap-1 sm:w-auto sm:gap-1.5">
             <button
               type="button"
               onClick={goBack}
-              className="cursor-pointer rounded-full px-3 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
+              className="min-h-10 cursor-pointer rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
             >
               İptal
             </button>
             <button
               type="button"
               onClick={doSubmit}
+              title="Ctrl + Enter"
               disabled={isSubmitting}
               className="ml-auto flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
             >

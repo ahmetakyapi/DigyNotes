@@ -7,8 +7,18 @@ import { getStatusOptions } from "@/components/StatusBadge";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { StatusSidebar, CoverSidebar, TagsSidebar } from "./composer-sidebar";
-import { CategorySearchSection, FieldsSection, ContentSection } from "./composer-sections";
+import { MediaSearch } from "@/components/MediaSearch";
+import { ChoicePills } from "@/components/composer/ChoicePills";
+import { CoverCard } from "@/components/composer/CoverCard";
+import { NoteFields } from "@/components/composer/NoteFields";
+import { TagsCard } from "@/components/composer/TagsCard";
+import { WritingCard } from "@/components/composer/WritingCard";
+import {
+  RestoredDraftBanner,
+  focusComposerField,
+} from "@/components/composer/composer-utils";
+import { showUndoToast } from "@/components/undo-toast";
+import { composerCard, composerHint } from "@/components/composer/composer-styles";
 import toast from "react-hot-toast";
 import {
   FIXED_CATEGORIES,
@@ -18,7 +28,6 @@ import {
   isTravelCategory,
   normalizeFixedCategory,
 } from "@/lib/categories";
-import type { PlaceResult } from "@/components/PlaceSearch";
 import { ClientApiError, getClientErrorMessage, requestJson } from "@/lib/client-api";
 import {
   categorySupportsAutofill,
@@ -30,7 +39,6 @@ import {
   formatMissingFieldsMessage,
   getMissingPostFields,
   getPostCategoryFormConfig,
-  syncPostCategoryDependentFields,
   type RequiredPostField,
 } from "@/lib/post-form";
 import {
@@ -45,20 +53,13 @@ import { escapeHtml, stripHtml } from "@/lib/text";
 import { formatRating } from "@/lib/number-format";
 import { getExternalRatingMeta } from "@/lib/external-rating";
 import { useAutoSave } from "@/hooks/useAutoSave";
-import { RestoredDraftBanner, focusComposerField, showUndoToast } from "./composer-utils";
+import { useSaveShortcut } from "@/hooks/useSaveShortcut";
 
 const FIELD_ELEMENT_IDS: Record<RequiredPostField, string> = {
   title: "np-title",
   category: "np-category",
   content: "np-content",
 };
-
-const inputBase =
-  "w-full rounded-lg border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-2.5 text-[16px] sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition duration-150 focus:outline-hidden focus:border-accent/60 focus:ring-1 focus:ring-accent/15 focus:bg-[var(--bg-card)]";
-
-function flashClass(flashed: boolean) {
-  return flashed ? "ring-2 ring-accent/40 border-accent/50" : "";
-}
 
 export default function NewPostPage() {
   const router = useRouter();
@@ -80,7 +81,6 @@ export default function NewPostPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [externalRating, setExternalRating] = useState<number | null>(null);
   const [imagePosition, setImagePosition] = useState("center");
-  const [isLandscape, setIsLandscape] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [flashFields, setFlashFields] = useState<Set<string>>(new Set());
@@ -171,7 +171,6 @@ export default function NewPostPage() {
     setTags([]);
     setExternalRating(null);
     setImagePosition("center");
-    setIsLandscape(false);
     setSubmitError("");
     setShowRequiredErrors(false);
     setAutofillDone(false);
@@ -224,17 +223,12 @@ export default function NewPostPage() {
   ]);
 
   useEffect(() => {
-    if (!image) {
-      setIsLandscape(false);
-      return;
-    }
+    if (!image) return;
     // A slower earlier cover can finish after a newer one; its result is ignored.
     let cancelled = false;
     const timer = setTimeout(() => {
-      detectImagePosition(image, (pos, landscape) => {
-        if (cancelled) return;
-        setImagePosition(pos);
-        setIsLandscape(landscape);
+      detectImagePosition(image, (pos) => {
+        if (!cancelled) setImagePosition(pos);
       });
     }, 600);
     return () => {
@@ -245,36 +239,34 @@ export default function NewPostPage() {
 
   /* Category switch: an empty editor or an untouched template follows the new category;
      anything the user wrote stays. */
+  const categoryMemoryRef = useRef(
+    new Map<string, { status: string; externalRating: number | null }>()
+  );
   const handleCategoryChange = useCallback(
     (nextCategory: string) => {
+      if (nextCategory === category) return;
       const swapped = applyTemplateToContent(content, nextCategory, templateUndo);
       if (swapped) {
         setContent(swapped.content);
         setTemplateUndo(swapped.undo);
       }
 
-      const nextFields = syncPostCategoryDependentFields(nextCategory, {
-        creator,
-        hasSpoiler,
-        lat,
-        lng,
-        locationLabel,
-      });
-
+      // Fields the new category doesn't show keep their value (the save leaves them out), and
+      // each category remembers its own status and score: arrow keys pass through every pill.
+      categoryMemoryRef.current.set(category, { status, externalRating });
+      const remembered = categoryMemoryRef.current.get(nextCategory);
       setCategory(nextCategory);
-      setStatus(getStatusOptions(nextCategory)[0]);
-      setCreator(nextFields.creator);
-      setHasSpoiler(nextFields.hasSpoiler);
-      setLat(nextFields.lat);
-      setLng(nextFields.lng);
-      setLocationLabel(nextFields.locationLabel);
+      setStatus(remembered?.status ?? getStatusOptions(nextCategory)[0]);
       setAutofillDone(false);
       // The score's scale follows the category (TMDB /10 vs Metacritic /5): drop it when that changes.
-      if (getExternalRatingMeta(category).source !== getExternalRatingMeta(nextCategory).source) {
+      if (remembered) setExternalRating(remembered.externalRating);
+      else if (
+        getExternalRatingMeta(category).source !== getExternalRatingMeta(nextCategory).source
+      ) {
         setExternalRating(null);
       }
     },
-    [content, templateUndo, creator, hasSpoiler, lat, lng, locationLabel, category]
+    [content, templateUndo, category, status, externalRating]
   );
 
   /** The search excerpt only goes into an editor that holds nothing the user wrote. */
@@ -337,8 +329,10 @@ export default function NewPostPage() {
 
     setTitle(result.title);
     if (!isTravelResult) setCreator(result.creator);
-    setYears(result.years || (isTravelResult ? new Date().getFullYear().toString() : ""));
-    if (result.image) setImage(result.image);
+    // A place has no year or cover of its own: only empty fields are filled.
+    if (!isTravelResult) setYears(result.years);
+    else if (!years) setYears(result.years || new Date().getFullYear().toString());
+    if (result.image && !(isTravelResult && image)) setImage(result.image);
     if (result.excerpt && !isTravelResult && canReplaceContentWithExcerpt) {
       setContent(`<p>${escapeHtml(result.excerpt)}</p>`);
       setTemplateUndo(null);
@@ -398,25 +392,11 @@ export default function NewPostPage() {
     if (Number.isFinite(prefillExternalRating)) {
       setExternalRating(prefillExternalRating);
     }
-    setAutofillDone(true);
+    // A bare ?category= only picks the category, it fills nothing in.
+    if (prefillTitle || prefillCreator || prefillYears || prefillImage || prefillExcerpt) {
+      setAutofillDone(true);
+    }
   }, [category, handleCategoryChange, searchParams, canReplaceContentWithExcerpt]);
-
-  const handlePlaceSelect = (place: PlaceResult) => {
-    const main =
-      place.address?.city ||
-      place.address?.town ||
-      place.address?.village ||
-      place.display_name.split(",")[0].trim();
-
-    setTitle(main);
-    if (!image && place.thumbUrl) setImage(place.thumbUrl);
-    if (!years) setYears(new Date().getFullYear().toString());
-    setLat(Number.parseFloat(place.lat));
-    setLng(Number.parseFloat(place.lon));
-    setLocationLabel(place.display_name);
-    setAutofillDone(true);
-    toast.success("Konum güncellendi");
-  };
 
   const config = getPostCategoryFormConfig(category);
   const supportsSpoiler = categorySupportsSpoiler(category);
@@ -426,7 +406,6 @@ export default function NewPostPage() {
   const guidance = getPostComposerGuidance(category);
   const activeTemplate = getPostTemplate(category);
   const plainContent = stripHtml(content).trim();
-  const hasLocation = typeof lat === "number" && typeof lng === "number";
   const isTemplateActive = Boolean(
     activeTemplate && getTemplateSignature(content) === getTemplateSignature(activeTemplate.html)
   );
@@ -441,41 +420,6 @@ export default function NewPostPage() {
     hasContent: !isBlankOrTemplateContent(content),
   });
   const invalidFields = new Set<string>(showRequiredErrors ? missingFields : []);
-  const footerHint = (() => {
-    if (title) {
-      const ratingStr = rating > 0 ? ` · ${formatRating(rating)}/5` : "";
-      return `${status}${ratingStr}`;
-    }
-    if (supportsAutofill) return "Önce ara ya da başlığı kendin yaz.";
-    return guidance.manualHint;
-  })();
-  const flowSteps = [
-    {
-      step: "1",
-      label: "Kategori",
-      detail: `${categoryLabel} seçili`,
-      complete: true,
-    },
-    {
-      step: "2",
-      label: supportsAutofill ? guidance.searchTitle : "Başlıkla Başla",
-      detail: supportsAutofill ? guidance.searchHint : guidance.manualHint,
-      complete: supportsAutofill ? autofillDone || hasLocation : Boolean(title || creator || image),
-    },
-    {
-      step: "3",
-      label: "Başlık",
-      detail: title || guidance.titleHint,
-      complete: Boolean(title.trim()),
-    },
-    {
-      step: "4",
-      label: "Durum",
-      detail: status,
-      complete: Boolean(status),
-    },
-  ];
-
   const doSubmit = async () => {
     // A tag typed without Enter still counts.
     const finalTags = mergePendingTagText(tags, pendingTagTextRef.current);
@@ -534,44 +478,7 @@ export default function NewPostPage() {
     }
   };
 
-  const ic = (field: string) => `${inputBase} ${flashClass(flashFields.has(field))}`;
-  const statusOptions = getStatusOptions(category);
-  const completedStepCount = flowSteps.filter((item) => item.complete).length;
-  const nextPendingStep = flowSteps.find((item) => !item.complete);
-  const nextActionText = autofillDone
-    ? "Başlığı ve Durumu Kontrol Et"
-    : (nextPendingStep?.label ?? "Şimdi Yazmaya Geç");
-
-  const sidebarCards = (
-    <>
-      <StatusSidebar
-        title={title}
-        categoryLabel={categoryLabel}
-        status={status}
-        rating={rating}
-        externalRating={externalRating}
-        hasSpoiler={hasSpoiler}
-        supportsSpoiler={supportsSpoiler}
-        footerHint={footerHint}
-        onRatingChange={setRating}
-        onSpoilerChange={setHasSpoiler}
-      />
-      <CoverSidebar
-        image={image}
-        imagePosition={imagePosition}
-        isLandscape={isLandscape}
-        inputClassName={ic("image")}
-        imageHint={guidance.imageHint}
-        onImageChange={setImage}
-      />
-      <TagsSidebar
-        tags={tags}
-        category={category}
-        onTagsChange={setTags}
-        onPendingChange={handlePendingTagChange}
-      />
-    </>
-  );
+  useSaveShortcut(doSubmit, !isSubmitting);
 
   return (
     <main className="min-h-[calc(100dvh-3.75rem)] pb-32 sm:pb-32">
@@ -586,27 +493,16 @@ export default function NewPostPage() {
               Yeni <Em>Not</Em> Ekle
             </>
           }
-          description={`${categoryLabel} notu ekliyorsun. Önce ara, bilgiler kendiliğinden dolsun; sonra düşüncelerini yaz.`}
+          description="Önce ara, bilgiler kendiliğinden dolsun; sonra aklında kalanı yaz."
           actions={
-            <>
-              {autofillDone && (
-                <span className="hidden items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/10 px-2.5 py-1 text-[12px] font-medium text-[var(--accent-2)] sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" /> Otomatik
-                  Dolduruldu
-                </span>
-              )}
-              <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[12px] font-medium text-[var(--gold)]">
-                Taslak
-              </span>
-              <button
-                type="button"
-                onClick={goBack}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
-              >
-                <ArrowLeftIcon size={12} weight="bold" />
-                Geri
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={goBack}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
+            >
+              <ArrowLeftIcon size={12} weight="bold" />
+              Geri
+            </button>
           }
         />
 
@@ -624,87 +520,105 @@ export default function NewPostPage() {
           </div>
         )}
 
-        <form className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="order-1 min-w-0 space-y-4">
-            <CategorySearchSection
-              category={category}
-              supportsAutofill={supportsAutofill}
-              guidance={guidance}
-              lockedSearchTab={lockedSearchTab}
-              autofillDone={autofillDone}
-              isTravelCat={isTravelCategory(category)}
-              title={title}
-              flashFields={flashFields}
-              invalidFields={invalidFields}
-              completedStepCount={completedStepCount}
-              nextActionText={nextActionText}
-              onCategoryChange={handleCategoryChange}
-              onMediaSelect={handleMediaSelect}
-              onTitleChange={setTitle}
-            />
+        {/* LAYOUT: left = category + search, what the note is about, the writing; right = the
+            note as it will stand on the shelf + tags (below the writing on phones) */}
+        <form
+          onSubmit={(event) => event.preventDefault()}
+          className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]"
+        >
+          <div className="min-w-0 space-y-4">
+            <div className={`${composerCard} space-y-5`}>
+              <ChoicePills
+                id="np-category"
+                label="Kategori"
+                value={category}
+                options={FIXED_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: getCategoryLabel(cat),
+                }))}
+                onChange={handleCategoryChange}
+              />
+              {supportsAutofill ? (
+                <div>
+                  <MediaSearch
+                    category={category}
+                    lockedTab={lockedSearchTab}
+                    onSelect={handleMediaSelect}
+                  />
+                  <p className={composerHint} aria-live="polite">
+                    {autofillDone
+                      ? "Bilgiler doldu. Aşağıdan istediğini değiştirebilirsin."
+                      : "Aramadan da yazabilirsin; başlık ve birkaç cümle yeter."}
+                  </p>
+                </div>
+              ) : (
+                <p className={`${composerHint}`}>{guidance.manualHint}</p>
+              )}
+            </div>
 
-            <FieldsSection
-              supportsAutofill={supportsAutofill}
+            <NoteFields
+              idPrefix="np"
+              category={category}
               title={title}
+              titlePlaceholder={guidance.titlePlaceholder}
               status={status}
+              rating={rating}
+              externalRating={externalRating}
               creator={creator}
               years={years}
-              category={category}
-              config={config}
-              guidance={guidance}
-              statusOptions={statusOptions}
-              flashFields={flashFields}
-              invalidFields={invalidFields}
               lat={lat}
               lng={lng}
               locationLabel={locationLabel}
-              hasLocation={hasLocation}
+              flashFields={flashFields}
+              invalidFields={invalidFields}
               onTitleChange={setTitle}
               onStatusChange={setStatus}
+              onRatingChange={setRating}
               onCreatorChange={setCreator}
               onYearsChange={setYears}
-              onPlaceSelect={handlePlaceSelect}
             />
 
-            <ContentSection
+            <WritingCard
+              idPrefix="np"
               content={content}
-              plainContent={plainContent}
-              activeTemplate={activeTemplate}
-              isTemplateActive={isTemplateActive}
-              templateApplied={templateApplied}
+              hint={isTemplateActive ? guidance.contentTemplateHint : guidance.contentHint}
               invalid={invalidFields.has("content")}
-              guidance={guidance}
+              template={
+                activeTemplate
+                  ? {
+                      applied: templateApplied,
+                      untouched: isTemplateActive,
+                      onApply: handleApplyTemplate,
+                      onRemove: handleRemoveTemplate,
+                    }
+                  : undefined
+              }
+              supportsSpoiler={supportsSpoiler}
+              hasSpoiler={hasSpoiler}
               onContentChange={setContent}
-              onApplyTemplate={handleApplyTemplate}
-              onRemoveTemplate={handleRemoveTemplate}
+              onSpoilerChange={setHasSpoiler}
             />
           </div>
 
-          <aside className="order-2 hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block lg:self-start">
-            {sidebarCards}
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
+            <CoverCard
+              idPrefix="np"
+              image={image}
+              imagePosition={imagePosition}
+              title={title}
+              category={category}
+              years={years}
+              rating={rating}
+              flashed={flashFields.has("image")}
+              onImageChange={setImage}
+            />
+            <TagsCard
+              tags={tags}
+              category={category}
+              onTagsChange={setTags}
+              onPendingChange={handlePendingTagChange}
+            />
           </aside>
-
-          <details className="group order-2 min-w-0 lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] [&::-webkit-details-marker]:hidden">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="transition-transform duration-200 group-open:rotate-90"
-                strokeLinecap="round"
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-              Puan, Kapak ve Etiketler
-              {rating > 0 && (
-                <span className="ml-auto text-xs text-[var(--gold)]">{formatRating(rating)}/5</span>
-              )}
-            </summary>
-            <div className="mt-3 space-y-4">{sidebarCards}</div>
-          </details>
         </form>
       </div>
 
@@ -712,14 +626,14 @@ export default function NewPostPage() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-5 sm:pb-5">
         <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] p-2 backdrop-blur-xl sm:pl-5">
           <div className="hidden min-w-0 sm:block">
-            <p className="dn-eyebrow">Yeni Not · {categoryLabel}</p>
-            {title ? (
-              <p className="truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">{title}</p>
-            ) : (
-              <p className="truncate text-sm text-[var(--text-muted)] italic sm:max-w-xs">
-                {footerHint}
-              </p>
-            )}
+            <p className="truncate text-sm font-medium text-[var(--text-primary)] sm:max-w-xs">
+              {title.trim() || "Başlıksız Not"}
+            </p>
+            <p className="truncate text-[12.5px] text-[var(--text-muted)]">
+              {[categoryLabel, status, rating > 0 && `${formatRating(rating)}/5`]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
           </div>
 
           <div className="flex w-full shrink-0 items-center gap-1 sm:w-auto sm:gap-1.5">
@@ -734,21 +648,14 @@ export default function NewPostPage() {
                 if (saveDraft()) toast.success("Taslak kaydedildi");
                 else toast("Taslağa kaydedilecek bir şey yok henüz.");
               }}
-              className="cursor-pointer rounded-full px-2.5 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
+              className="min-h-10 cursor-pointer rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
             >
-              <span className="sm:hidden">Taslak</span>
-              <span className="hidden sm:inline">Taslak Kaydet</span>
-            </button>
-            <button
-              type="button"
-              onClick={goBack}
-              className="cursor-pointer rounded-full px-2.5 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
-            >
-              İptal
+              Taslak Kaydet
             </button>
             <button
               type="button"
               onClick={doSubmit}
+              title="Ctrl + Enter"
               disabled={isSubmitting}
               className="ml-auto flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
             >

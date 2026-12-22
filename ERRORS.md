@@ -885,3 +885,25 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 **Fix**: `buildRatingDistribution` (`src/lib/rating-distribution.ts`, tested) with ten half-star buckets.
 **Prevention**: Use the helper for every rating chart.
 **Files**: `src/app/api/users/me/stats/route.ts`, `src/app/api/users/me/year-in-review/route.ts`
+
+---
+
+## ERR-UI-013: Untouched template saved as a note, "Şablonu Kaldır" never shown
+
+**First seen**: 2026-12-22
+**Symptom**: A new note could be saved with nothing but the category template in it; the button said "Şablonu Kullan" although the template was already in the editor, and switching the category kept the old template.
+**Root cause**: Quill 2 returns every space as `&nbsp;`. `getTemplateSignature` compared raw text, so the template read back from the editor never matched its source.
+**Fix**: The signature goes through `stripHtml`, which decodes entities.
+**Prevention**: Compare editor HTML with anything only through `stripHtml`; tests feed it Quill's `&nbsp;` form (`tests/post-templates.test.mjs`).
+**Files**: `src/lib/post-templates.ts`
+
+---
+
+## ERR-UI-014: Passing over a category with the arrow keys wiped creator, location or status
+
+**First seen**: 2026-12-22
+**Symptom**: In the composer, moving Kitap → Diğer with the arrow keys emptied "Yazar"; leaving and returning to Gezi dropped the saved location.
+**Root cause**: Category pills are radios: every arrow press fires `change`, and the handler cleared the fields the passing category doesn't show.
+**Fix**: Hidden fields keep their value (the request body already filters by category); status and external rating are remembered per category (`categoryMemoryRef`).
+**Prevention**: A category switch only hides; what is stored is decided on save.
+**Files**: `src/app/new-post/page.tsx`, `src/app/posts/[id]/edit/page.tsx`

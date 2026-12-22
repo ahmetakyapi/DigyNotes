@@ -170,7 +170,7 @@ export default function PlaceSearch({ onSelect }: PlaceSearchProps) {
           }
         }}
       >
-        <div className="flex items-center gap-2 rounded-sm border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2.5 transition-colors duration-200 focus-within:border-accent">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-2.5 transition-colors duration-200 focus-within:border-accent">
           <MagnifyingGlassIcon size={16} className="shrink-0 text-[var(--text-muted)]" />
           <input
             type="text"

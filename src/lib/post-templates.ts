@@ -44,11 +44,12 @@ export function getPostTemplate(category: string) {
   return POST_TEMPLATES[normalizeCategory(category)] ?? null;
 }
 
+/**
+ * The text alone. Quill hands every space back as `&nbsp;`, so a template read from the
+ * editor only matches its source once the entities are decoded (ERR-UI-013).
+ */
 export function getTemplateSignature(html: string) {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return stripHtml(html);
 }
 
 const TEMPLATE_SIGNATURES = new Set(

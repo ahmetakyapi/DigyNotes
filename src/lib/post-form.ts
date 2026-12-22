@@ -127,37 +127,6 @@ export function formatMissingFieldsMessage(missing: readonly RequiredPostField[]
   return `${joined.charAt(0).toLocaleUpperCase("tr-TR")}${joined.slice(1)} gerekli.`;
 }
 
-export interface PostCategoryDependentFields {
-  creator: string;
-  hasSpoiler: boolean;
-  lat: number | null;
-  lng: number | null;
-  locationLabel: string;
-}
-
-export function syncPostCategoryDependentFields(
-  category: string,
-  fields: PostCategoryDependentFields
-): PostCategoryDependentFields {
-  const nextFields: PostCategoryDependentFields = {
-    ...fields,
-  };
-
-  if (isTravelCategory(category)) {
-    nextFields.creator = "";
-  } else {
-    nextFields.lat = null;
-    nextFields.lng = null;
-    nextFields.locationLabel = "";
-  }
-
-  if (!categorySupportsSpoiler(category)) {
-    nextFields.hasSpoiler = false;
-  }
-
-  return nextFields;
-}
-
 export function detectImagePosition(
   url: string,
   cb: (position: string, isLandscape: boolean) => void
