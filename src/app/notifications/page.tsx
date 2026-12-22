@@ -5,13 +5,17 @@ import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  AtIcon,
   BellIcon,
   BellRingingIcon,
   CaretDownIcon,
+  ChatCircleIcon,
   CheckCircleIcon,
   FunnelSimpleIcon,
+  HeartIcon,
   ListIcon,
   SignInIcon,
+  UserPlusIcon,
 } from "@phosphor-icons/react";
 import { AvatarImage } from "@/components/AvatarImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
@@ -43,7 +47,7 @@ const PAGE_SIZE = 50;
 function formatDate(value: string) {
   return new Date(value).toLocaleString("tr-TR", {
     day: "numeric",
-    month: "short",
+    month: "long",
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -197,7 +201,6 @@ export default function NotificationsPage() {
 
   const unreadNotifications = filteredNotifications.filter((item) => !item.read);
   const readNotifications = filteredNotifications.filter((item) => item.read);
-  const lastActivity = notifications[0]?.createdAt ? formatDate(notifications[0].createdAt) : "-";
 
   /* Decides from render-time state (a flag set inside a setState updater is read before
      React runs it), and refreshes the shell badge only once the server has answered. */
@@ -337,11 +340,6 @@ export default function NotificationsPage() {
             </button>
           ))}
         </div>
-        {!loading && notifications.length > 0 && (
-          <p className="text-[12px] font-medium text-[var(--text-muted)]">
-            Son Bildirim · <span className="text-[var(--text-secondary)]">{lastActivity}</span>
-          </p>
-        )}
       </div>
 
       {loadError && !loading && (
@@ -435,6 +433,29 @@ export default function NotificationsPage() {
   );
 }
 
+const KIND_ICONS: Record<string, typeof BellIcon> = {
+  follow: UserPlusIcon,
+  like: HeartIcon,
+  comment_like: HeartIcon,
+  comment: ChatCircleIcon,
+  mention: AtIcon,
+};
+
+/* What happened, as a small icon on the avatar instead of a label repeating the sentence. */
+function KindBadge({ type, label }: { type: string; label?: string | null }) {
+  const Icon = KIND_ICONS[type] ?? BellIcon;
+  return (
+    <span
+      title={label ?? undefined}
+      className={`absolute -right-1.5 -bottom-1.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-[var(--bg-card)] text-[var(--text-on-accent)] ${
+        type === "comment" || type === "mention" ? "bg-accent-2" : "bg-accent"
+      }`}
+    >
+      <Icon size={11} weight="fill" aria-hidden />
+    </span>
+  );
+}
+
 function NotificationCard({
   notification,
   onOpen,
@@ -443,7 +464,7 @@ function NotificationCard({
   onOpen: (notificationId: string) => Promise<void>;
 }) {
   return (
-    /* LAYOUT: Avatar · (unread dot + text) · mono kind/context chips · preview · mono timestamp. */
+    /* LAYOUT: Avatar · (unread dot + text) · kind icon on the avatar · preview · mono timestamp. */
     <Link
       href={notification.href}
       onClick={() => {
@@ -458,21 +479,24 @@ function NotificationCard({
       }`}
     >
       <div className="flex items-start gap-3.5">
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border ${
-            notification.read
-              ? "border-[var(--border)] bg-[var(--bg-raised)]"
-              : "border-accent/25 bg-accent/10"
-          }`}
-        >
-          <AvatarImage
-            src={notification.actor?.avatarUrl ?? null}
-            alt={notification.actor?.name ?? ""}
-            name={notification.actor?.name ?? "?"}
-            size={40}
-            className="h-full w-full object-cover"
-            textClassName={`text-sm font-bold ${notification.read ? "text-[var(--text-muted)]" : "text-[var(--gold)]"}`}
-          />
+        <div className="relative shrink-0">
+          <div
+            className={`flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border ${
+              notification.read
+                ? "border-[var(--border)] bg-[var(--bg-raised)]"
+                : "border-accent/25 bg-accent/10"
+            }`}
+          >
+            <AvatarImage
+              src={notification.actor?.avatarUrl ?? null}
+              alt={notification.actor?.name ?? ""}
+              name={notification.actor?.name ?? "?"}
+              size={40}
+              className="h-full w-full object-cover"
+              textClassName={`text-sm font-bold ${notification.read ? "text-[var(--text-muted)]" : "text-[var(--gold)]"}`}
+            />
+          </div>
+          <KindBadge type={notification.type} label={notification.kindLabel} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
@@ -487,19 +511,11 @@ function NotificationCard({
               {notification.text}
             </p>
           </div>
-          {(notification.kindLabel || notification.contextTitle) && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {notification.kindLabel && (
-                <span className="rounded-full border border-[var(--border)] bg-[var(--bg-raised)] px-2 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
-                  {notification.kindLabel}
-                </span>
-              )}
-              {notification.contextTitle && (
-                <span className="rounded-full border border-accent/20 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-[var(--gold)]">
-                  {notification.contextTitle}
-                </span>
-              )}
-            </div>
+          {/* The sentence names the note or the comment's note already; only what it leaves out. */}
+          {notification.contextTitle && !notification.text.includes(notification.contextTitle) && (
+            <p className="mt-1 truncate text-[13px] font-medium text-[var(--text-muted)]">
+              {notification.contextTitle}
+            </p>
           )}
           {notification.preview && (
             <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-[var(--text-secondary)]">

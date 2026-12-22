@@ -6,13 +6,13 @@ import type { Post } from "@/types";
 import StarRating from "@/components/StarRating";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ResilientImage } from "@/components/ResilientImage";
-import { NotePoster } from "@/components/NoteCover";
+import { NotePoster, useFramedCover } from "@/components/NoteCover";
 import { NoteFlags, NoteRowMeta } from "@/components/NoteRowCard";
 import { PushPinIcon, StarIcon } from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatRating } from "@/lib/number-format";
 import { formatDisplayName, formatDisplayTitle } from "@/lib/display-text";
-import { getPostImageSrc, isPosterCover } from "@/lib/post-image";
+import { getPostImageSrc } from "@/lib/post-image";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { formatNoteDate } from "@/lib/note-date";
 
@@ -25,7 +25,7 @@ export const FeaturedCard = React.memo(function FeaturedCard({
   readonly post: Post;
   readonly activeTab: string;
 }) {
-  const framed = isPosterCover(post.image, post.category);
+  const { framed, onLoad } = useFramedCover(post.image, post.category);
   return (
     <Link href={`/posts/${post.id}`} className="group mb-4 block">
       <article className="dn-hero-scope relative h-[300px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-ink transition-colors duration-500 hover:border-[var(--text-faint)] sm:h-[380px] lg:h-[440px]">
@@ -42,9 +42,24 @@ export const FeaturedCard = React.memo(function FeaturedCard({
                   ? "scale-125 object-cover opacity-75 blur-3xl saturate-150"
                   : "object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.05]"
               }
+              onLoad={onLoad}
               priority
             />
-            {/* An upright poster stands whole on its own light, as on the note page. */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 55%, var(--media-overlay-strong) 100%)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(120deg, var(--media-panel-sheen) 0%, transparent 40%, transparent 75%, var(--media-panel-sheen) 100%)",
+              }}
+            />
+            {/* Above the scrims, or the print turns grey. An upright poster stands whole on its own light, as on the note page. */}
             {framed && (
               <div className="absolute top-5 right-5 aspect-[2/3] h-[46%] overflow-hidden rounded-[14px] border border-white/15 shadow-[var(--media-glow)] transition-transform duration-[900ms] ease-out-expo group-hover:scale-[1.025] sm:top-1/2 sm:right-[7%] sm:h-[78%] sm:-translate-y-1/2 sm:rounded-[18px]">
                 <ResilientImage
@@ -60,21 +75,6 @@ export const FeaturedCard = React.memo(function FeaturedCard({
             )}
           </div>
         </ViewTransition>
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 55%, var(--media-overlay-strong) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(120deg, var(--media-panel-sheen) 0%, transparent 40%, transparent 75%, var(--media-panel-sheen) 100%)",
-          }}
-        />
-
         <div className="absolute top-5 left-5 flex items-center gap-2">
           <span className="rounded-full bg-[var(--media-accent)] px-3 py-1 text-[11px] font-medium text-ink">
             {activeTab === "kaydedilenler" ? "Kaydedilen" : "Öne Çıkan"}
@@ -223,7 +223,7 @@ export const PostListCard = React.memo(function PostListCard({
     >
       <article className="flex items-center gap-3.5 rounded-[16px] px-2 py-2.5 transition-colors duration-300 group-hover:bg-[var(--bg-card)] sm:gap-5 sm:px-3">
         {diary && (
-          <span className="dn-display w-8 shrink-0 text-center text-[26px] leading-none text-[var(--text-muted)] italic tabular-nums transition-colors duration-300 group-hover:text-[var(--gold)] sm:w-10 sm:text-[32px]">
+          <span className="dn-display w-8 shrink-0 text-center text-[26px] leading-none text-[var(--text-secondary)] italic tabular-nums transition-colors duration-300 group-hover:text-[var(--gold)] sm:w-10 sm:text-[32px]">
             {day ?? <PushPinIcon size={16} weight="fill" className="mx-auto" aria-hidden />}
           </span>
         )}

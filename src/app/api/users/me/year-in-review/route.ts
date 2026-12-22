@@ -203,12 +203,14 @@ export async function GET(request: NextRequest) {
       ratingDistribution: buildRatingDistribution(posts.map((post) => post.rating)),
       firstPost: {
         id: firstPost.id,
+        image: firstPost.image,
         title: firstPost.title,
         category: firstPost.category,
         createdAt: firstPost.createdAt,
       },
       lastPost: {
         id: lastPost.id,
+        image: lastPost.image,
         title: lastPost.title,
         category: lastPost.category,
         createdAt: lastPost.createdAt,

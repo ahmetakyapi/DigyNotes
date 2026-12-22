@@ -141,19 +141,19 @@ export async function GET(request: NextRequest) {
 
     // Rating distribution buckets
     const ratingBuckets: Record<string, number> = {
-      "0.5-1": 0,
-      "1.5-2": 0,
-      "2.5-3": 0,
-      "3.5-4": 0,
-      "4.5-5": 0,
+      "0,5–1": 0,
+      "1,5–2": 0,
+      "2,5–3": 0,
+      "3,5–4": 0,
+      "4,5–5": 0,
     };
     ratingDistribution.forEach(({ rating: r, _count }) => {
       const n = _count._all;
-      if (r <= 1) ratingBuckets["0.5-1"] += n;
-      else if (r <= 2) ratingBuckets["1.5-2"] += n;
-      else if (r <= 3) ratingBuckets["2.5-3"] += n;
-      else if (r <= 4) ratingBuckets["3.5-4"] += n;
-      else ratingBuckets["4.5-5"] += n;
+      if (r <= 1) ratingBuckets["0,5–1"] += n;
+      else if (r <= 2) ratingBuckets["1,5–2"] += n;
+      else if (r <= 3) ratingBuckets["2,5–3"] += n;
+      else if (r <= 4) ratingBuckets["3,5–4"] += n;
+      else ratingBuckets["4,5–5"] += n;
     });
 
     return NextResponse.json({

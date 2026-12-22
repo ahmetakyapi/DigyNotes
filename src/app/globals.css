@@ -210,6 +210,10 @@
     letter-spacing: -0.03em;
     color: var(--gold);
   }
+  /* The serif's taller box would push its line away from the ones around it. */
+  :is(h1, h2, h3) .dn-em {
+    line-height: 0;
+  }
 }
 
 @layer utilities {

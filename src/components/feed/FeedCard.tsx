@@ -75,7 +75,7 @@ export const FeedCard = memo(function FeedCard({
                 {author.name}
               </AuthorLink>
               {post.isOwn && (
-                <span className="rounded-full border border-accent-2/30 px-2 py-0.5 text-[11.5px] font-medium text-accent-2">
+                <span className="rounded-full border border-accent-2/30 px-2 py-[3px] text-[11.5px] leading-none font-medium text-accent-2">
                   Senin Notun
                 </span>
               )}

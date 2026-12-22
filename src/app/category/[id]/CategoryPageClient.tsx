@@ -181,7 +181,7 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
       {/* ── Arama + Sıralama satırı ── */}
       {/* LAYOUT: Toolbar row — search pill, sort/filter bar, and (travel only) cards/map segmented pill. */}
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="relative max-w-xs flex-1">
+        <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
           <MagnifyingGlassIcon
             size={13}
             weight="bold"

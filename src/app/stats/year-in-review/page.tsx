@@ -13,6 +13,7 @@
 import { formatDisplayName, formatDisplayTitle } from "@/lib/display-text";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { NotePoster } from "@/components/NoteCover";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -64,8 +65,20 @@ interface YearData {
   ratingDistribution: { label: string; count: number }[];
   /** Null when there are no notes in the year before. */
   comparison: YearComparisonData | null;
-  firstPost: { id: string; title: string; category: string; createdAt: string };
-  lastPost: { id: string; title: string; category: string; createdAt: string };
+  firstPost: {
+    id: string;
+    image: string | null;
+    title: string;
+    category: string;
+    createdAt: string;
+  };
+  lastPost: {
+    id: string;
+    image: string | null;
+    title: string;
+    category: string;
+    createdAt: string;
+  };
 }
 
 /* ── Constants ── */
@@ -599,12 +612,13 @@ function YearHero({
           href="/stats"
           className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
         >
-          Tüm İstatistikler
-          <ArrowRightIcon
+          <ArrowLeftIcon
             size={12}
             weight="bold"
-            className="transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
+            className="transition-transform duration-200 ease-out-expo group-hover:-translate-x-0.5"
+            aria-hidden
           />
+          Tüm İstatistikler
         </Link>
       </div>
 
@@ -792,23 +806,33 @@ function TimelineCard({
 }: {
   icon: ReactNode;
   label: string;
-  post: { id: string; title: string; category: string; createdAt: string };
+  post: YearData["firstPost"];
 }) {
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="group/link block cursor-pointer rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-6 transition-colors duration-300 ease-out-expo hover:border-accent/40"
+      className="group group/link flex cursor-pointer items-center gap-5 rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-300 ease-out-expo hover:border-accent/40"
     >
-      <div className="mb-4 flex items-center gap-2">
-        {icon}
-        <p className={monoLabel}>{label}</p>
+      <NotePoster
+        image={post.image}
+        category={post.category}
+        title={post.title}
+        sizes="72px"
+        titleClassName=""
+        className="w-[72px] rounded-xl"
+      />
+      <div className="min-w-0">
+        <div className="mb-2 flex items-center gap-2">
+          {icon}
+          <p className={monoLabel}>{label}</p>
+        </div>
+        <p className="line-clamp-2 text-xl leading-snug font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover/link:text-[var(--gold)]">
+          {formatDisplayTitle(post.title)}
+        </p>
+        <p className="mt-1.5 text-[12.5px] font-medium text-[var(--text-muted)]">
+          {getCategoryLabel(post.category)} · {formatDate(post.createdAt)}
+        </p>
       </div>
-      <p className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover/link:text-[var(--gold)]">
-        {formatDisplayTitle(post.title)}
-      </p>
-      <p className="mt-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-        {getCategoryLabel(post.category)} · {formatDate(post.createdAt)}
-      </p>
     </Link>
   );
 }

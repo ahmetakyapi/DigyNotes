@@ -846,7 +846,7 @@ export default function AdminPage() {
                                 {s.count}
                               </span>
                               <span className="dn-mono w-9 text-right text-[12px] text-[var(--text-muted)] tabular-nums">
-                                {total ? Math.round((s.count / total) * 100) : 0}%
+                                %{total ? Math.round((s.count / total) * 100) : 0}
                               </span>
                             </div>
                           );

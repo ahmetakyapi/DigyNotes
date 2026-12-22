@@ -1,12 +1,14 @@
 "use client";
 import React, { ViewTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion } from "motion/react";
 import {
   ArchiveIcon,
   HeartIcon,
+  MagnifyingGlassIcon,
   PencilSimpleIcon,
   PushPinIcon,
   TrashIcon,
@@ -378,32 +380,20 @@ export default function PostDetailClient({
 
   if (!post) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-danger/20 bg-danger/10">
-            <svg
-              className="h-7 w-7 text-danger/60"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <p className="mb-1 font-medium text-danger">İçerik bulunamadı</p>
-          <Link
-            href="/notes"
-            className="text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--gold)]"
-          >
-            ← Notlara dön
-          </Link>
-        </div>
-      </div>
+      <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col justify-center px-4 py-10">
+        <EmptyState
+          headingLevel="h1"
+          icon={<MagnifyingGlassIcon size={24} weight="duotone" />}
+          title={
+            <>
+              Not <Em>Bulunamadı</Em>
+            </>
+          }
+          description="Silinmiş ya da gizlenmiş olabilir."
+          primary={{ label: "Notlarıma Dön", href: "/notes" }}
+          secondary={{ label: "Keşfet", href: "/discover" }}
+        />
+      </main>
     );
   }
 
@@ -481,7 +471,10 @@ export default function PostDetailClient({
       {/* ─── Hero Image ─── */}
       <div className="relative mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-16">
         {/* Breadcrumb */}
-        <nav className="mb-4 flex items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
+        <nav
+          aria-label="Sayfa yolu"
+          className="mb-4 flex items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]"
+        >
           {/* /notes and /category/* are the viewer's own private lists: only the owner's
               breadcrumb leads there; everyone else goes back to the author. */}
           {isOwnPost ? (
@@ -529,7 +522,7 @@ export default function PostDetailClient({
         >
           {/* Picture layers sink and dim as the hero scrolls out (CSS view timeline). */}
           <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
-            <div className="dn-hero-sink absolute inset-0 origin-top">
+            <div className="dn-hero-sink absolute inset-0 isolate origin-top">
               {/* Blur backdrop */}
               {imgOrientation !== "landscape" && (
                 <ResilientImage
@@ -548,14 +541,14 @@ export default function PostDetailClient({
                     "linear-gradient(135deg, var(--media-panel-sheen) 0%, transparent 58%, var(--media-panel-sheen) 100%)",
                 }}
               />
-              {/* Portrait covers become a framed print on the blurred light: centred
+              {/* Portrait covers (above the title's scrim, or they turn grey) become a framed print on the blurred light: centred
                   above the title on phones, standing on the right from md. Landscape
                   covers keep filling the card. The orientation is known after load, so
                   the card's height never changes. */}
               <div
                 className={
                   imgOrientation === "portrait"
-                    ? "absolute top-16 left-1/2 aspect-[2/3] h-[44%] -translate-x-1/2 overflow-hidden rounded-[18px] border border-white/15 shadow-[var(--media-glow)] md:top-1/2 md:right-[6%] md:left-auto md:h-[72%] md:translate-x-0 md:-translate-y-1/2"
+                    ? "absolute top-16 left-1/2 z-[2] aspect-[2/3] h-[44%] -translate-x-1/2 overflow-hidden rounded-[18px] border border-white/15 shadow-[var(--media-glow)] md:top-1/2 md:right-[6%] md:left-auto md:h-[72%] md:translate-x-0 md:-translate-y-1/2"
                     : "absolute inset-0"
                 }
               >
@@ -569,15 +562,15 @@ export default function PostDetailClient({
                   priority
                 />
               </div>
+              <div
+                className="absolute inset-0 z-[1]"
+                style={{
+                  background:
+                    "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 56%, var(--media-overlay-strong) 100%)",
+                }}
+              />
             </div>
           </ViewTransition>
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 56%, var(--media-overlay-strong) 100%)",
-            }}
-          />
 
           {/* Top controls */}
           <div className="absolute top-0 right-0 left-0 flex items-center justify-between px-4 pt-4 sm:px-5">
@@ -701,7 +694,7 @@ export default function PostDetailClient({
 
           {/* Overlaid title + meta */}
           <div className="absolute right-0 bottom-0 left-0 px-5 pb-7 sm:px-10 sm:pb-10">
-            <div className="dn-hero-lift max-w-3xl md:max-w-[52%] lg:max-w-[62%]">
+            <div className="dn-hero-lift max-w-3xl md:max-w-[52%] lg:max-w-[66%]">
               <div className="dn-fade-in mb-4 flex flex-wrap items-center gap-2 [--dn-rise-delay:60ms]">
                 <span className="inline-block rounded-full bg-[var(--media-accent)] px-2.5 py-0.5 text-[12px] font-medium text-ink">
                   {categoryLabel}
@@ -726,7 +719,7 @@ export default function PostDetailClient({
                   {post.years && <span>{post.years}</span>}
                   {post.rating > 0 && (
                     <span className="gap-1.5">
-                      <StarRating rating={post.rating} size={13} tone="onMedia" />
+                      <StarRating rating={post.rating} size={13} tone="onMedia" decorative />
                       <span className="text-xs opacity-90">({formatRating(post.rating)}/5)</span>
                     </span>
                   )}
@@ -806,8 +799,9 @@ export default function PostDetailClient({
           {/* Kendi notu — sadece like sayısını göster */}
           {isOwnPost && likeData.count > 0 && (
             <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--surface-strong-border)] px-3 py-1.5 text-sm text-[var(--text-dim)]">
-              <HeartIcon size={16} weight="fill" className="text-danger" />
+              <HeartIcon size={16} weight="fill" className="text-danger" aria-hidden />
               <span>{likeData.count}</span>
+              <span className="sr-only">beğeni</span>
             </div>
           )}
         </div>

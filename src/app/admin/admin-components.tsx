@@ -79,7 +79,7 @@ export function Card({
   readonly action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)] sm:p-6">
+    <div className="h-full rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)] sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">

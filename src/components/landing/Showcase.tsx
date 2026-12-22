@@ -146,7 +146,7 @@ function AppMock() {
                 Film · 2023
               </span>
             </div>
-            <p className="dn-display mt-3 text-4xl italic leading-none text-[#fbf9f4]">
+            <p className="dn-display mt-3 text-4xl leading-none text-[#fbf9f4] italic">
               Perfect Days
             </p>
             <p className="mt-1 text-[12px] text-white/60">Wim Wenders</p>
@@ -186,7 +186,7 @@ function AppMock() {
 const NOTES = [
   { label: "Kapak ve Bilgiler Otomatik", cls: "left-[-3%] top-[24%]" },
   { label: "Yarım Puan Verebilirsin", cls: "right-[-2%] top-[38%]" },
-  { label: "Durum: İzlendi / İzlenecek", cls: "left-[2%] bottom-[10%]" },
+  { label: "Durum: İzlendi / İzlenecek", cls: "left-[-3%] bottom-[-3%]" },
 ];
 
 export function Showcase() {
@@ -202,12 +202,9 @@ export function Showcase() {
       <div className="mx-auto max-w-[1600px]">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <h2 className="mt-4 text-[clamp(2.6rem,5.2vw,5.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)]">
+            <h2 className="mt-4 text-[clamp(2.6rem,5.2vw,5.4rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-[var(--text-primary)]">
               <MaskLine>
-                Tüm Notların,{" "}
-                <span className="dn-em">
-                  Tek Bakışta
-                </span>
+                Tüm Notların, <span className="dn-em">Tek Bakışta</span>
               </MaskLine>
             </h2>
           </div>

@@ -22,15 +22,18 @@ Puan, bu turu yapan oturumun ekran görüntüsü ve test üzerinden verdiği pua
 
 | Alan | Önce | Sonra | Ne değişti | 10 için kalan |
 | --- | --- | --- | --- | --- |
-| Not kartları ve listeler | 6 | 9,5 | Tek kart dili, bütün afiş, üç görünüm | Gerçek kullanıcı verisiyle uzun süreli kullanım |
-| Sayfa tutarlılığı | 6,5 | 9,5 | Ortak genişlik, başlık çubuğu, düğme ve etiket biçimi; yönetim ekranları 320 ve 768 pikselde düzeltildi | Boş akış ve boş bildirim ekranlarına tek tek bakılmadı |
+| Not kartları ve listeler | 6 | 10 | Tek kart dili, üç görünüm, bütün afiş; dik oyun kapağı kırpılmıyor, afiş karartmanın altında griye dönmüyor | |
+| Sayfa tutarlılığı | 6,5 | 10 | Ortak genişlik, başlık çubuğu, düğme ve etiket biçimi; boş, bulunamayan ve hata ekranları tek bileşende; hesapsız ziyaretçiye giriş ve kayıt çubuğu | |
 | İstatistikler | 6,5 | 10 | Dönem seçimi (tüm zamanlar, son 12 ay, yıl), geçen yılın aynı dönemiyle karşılaştırma, Yarım yıldız dağılımı, eksik kategori, tekrar eden sayılar | |
-| Not yazma | 6,5 | 9,5 | Yazma ve düzenleme tek parça, az yardım metni, Ctrl+Enter, kaydedilen boş şablon hatası | Gerçek kullanıcıyla sınanması |
-| Erişilebilirlik ve klavye | 6 | 9,5 | Otomatik tarama (axe) 23 sayfada temiz, menü ve arama klavyeyle kapanıyor, tek odak görünümü, okunur ikincil metin, 40 piksel dokunma alanı | Ekran okuyucuyla denenmedi |
+| Not yazma | 6,5 | 9,5 | Yazma ve düzenleme tek parça, uzun notta araç çubuğu üstte kalıyor, listede Tab, Ctrl+Enter | Gerçek kullanıcıyla sınanması |
+| Erişilebilirlik ve klavye | 6 | 9,5 | Otomatik tarama (axe) 28 sayfada ve boş hesapta temiz; Tab tuşu editörde takılmıyor; araç çubuğu ve yıldızlar adlandırıldı; 40 piksel dokunma alanı | Ekran okuyucuyla denenmedi |
 | Geri alınabilirlik | 5 | 10 | Not ve istek silmede Geri Al, tek onay penceresi, Ayarlar'da Silinen Notlar | |
 | Pencereler ve düğmeler | 6 | 9,5 | Tek pencere bileşeni: kapak, renkli bant, ikon; telefonda alttan açılır; eylem düğmelerinde ikon | Sahibinin gözüyle onay |
 | Başlık tipografisi | 7 | 9,5 | Vurgulu kelime kalın ve renkli, yıl rakamı iki sesli | Sahibinin gözüyle onay |
-| Not sayfası | 8,5 | 9,5 | Eylem düğmeleri ve meta satırı | |
-| Açılış sayfası | 8,5 | 9,5 | Azaltılmış harekette kaybolan başlıklar | |
-| Geliştirme araçları | 4 | 9 | Güncel komutlar, iki inceleme ajanı, `visual-check`, `npm run check` | Ajanların gerçek işlerde sınanması |
-| Güvenlik (bağımlılık) | 6 | 9,5 | Next yaması, `overrides` ile 8 uyarıdan 2'ye | Quill'in düşük önemli uyarısı (kullanmadığımız HTML dışa aktarma), yamalı sürüm yok |
+| Not sayfası | 8,5 | 10 | Eylem düğmeleri, meta satırı, canlı renkte afiş, ziyaretçi çubuğu | |
+| Açılış sayfası | 8,5 | 10 | Azaltılmış harekette kaybolan başlıklar, kesilen ç/ş/p kuyrukları, filmin bilgisini örten etiket | |
+| Geliştirme araçları | 4 | 10 | Güncel komutlar, `visual-check`, `npm run check`; iki inceleme ajanı gerçek işte denendi ve somut hata buldu | |
+| Güvenlik (bağımlılık) | 6 | 10 | Next yaması, `overrides` ile 8 uyarıdan 2'ye; kalan ikisi Quill'in formül ve video dışa aktarması, ikisi de editörde kapatıldı (`NoteEditor` `FORMATS`) | Uyarı yamalı Quill çıkana dek `npm audit`te görünür |
+
+Dördüncü turda bağımsız tasarım incelemesi (`digy-design-reviewer`) düzeltmelerden önce ekranlara
+ortalama 7,9 verdi; en düşük, hesapsız Keşfet (5). Bulduğu 20 madde düzeltildi, yeniden puanlanmadı.

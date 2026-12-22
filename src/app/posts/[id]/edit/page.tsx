@@ -9,11 +9,12 @@ import {
   isTravelCategory,
   normalizeCategory,
 } from "@/lib/categories";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { getStatusOptions } from "@/components/StatusBadge";
 import type { PlaceResult } from "@/components/PlaceSearch";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
-import { ArrowLeftIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, CheckIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
 import toast from "react-hot-toast";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
 import { getExternalRatingMeta } from "@/lib/external-rating";
@@ -460,6 +461,7 @@ export default function EditPostPage({
                 options={FIXED_CATEGORIES.map((cat) => ({
                   value: cat,
                   label: getCategoryLabel(cat),
+                  icon: <CategoryIcon category={cat} />,
                 }))}
                 onChange={handleCategoryChange}
               />
@@ -561,9 +563,7 @@ export default function EditPostPage({
                 </>
               ) : (
                 <>
-                  {isDirty && (
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--text-on-accent)] opacity-60" />
-                  )}
+                  <CheckIcon size={16} weight="bold" aria-hidden />
                   <span className="sm:hidden">Kaydet</span>
                   <span className="hidden sm:inline">Değişiklikleri Kaydet</span>
                 </>

@@ -133,8 +133,11 @@ export default function FollowListModal({
             </button>
           </div>
         ) : users.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-sm text-[var(--text-muted)]">
+          <div className="flex flex-col items-center py-10 text-center">
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-raised)] text-[var(--gold)]">
+              <UsersThreeIcon size={22} weight="duotone" aria-hidden />
+            </span>
+            <p className="text-sm text-[var(--text-secondary)]">
               {type === "followers" ? "Henüz takipçi yok." : "Henüz kimse takip edilmiyor."}
             </p>
           </div>

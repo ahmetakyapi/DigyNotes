@@ -12,7 +12,7 @@ import { ResilientImage } from "@/components/ResilientImage";
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("tr-TR", {
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
     timeZone: "Europe/Istanbul",
   });

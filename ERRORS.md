@@ -928,3 +928,33 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 **Root cause**: `.dn-em` was in `@layer utilities` like Tailwind's own classes, so the later rule won, not the utility.
 **Fix**: Classes meant to be overridden go in `@layer components`.
 **Files**: `src/app/globals.css`
+
+---
+
+## ERR-UI-017: Tab never leaves the note editor
+
+**First seen**: 2026-12-22
+**Symptom**: Keyboard users could enter the editor but not reach "Notu Kaydet"; Tab typed a tab character.
+**Root cause**: Quill binds Tab to indentation everywhere.
+**Fix**: `MODULES` in `NoteEditor.tsx`: Tab only nests a list item from its first character (max depth 3), otherwise the browser moves the focus; Shift+Tab outdents or goes back.
+**Files**: `src/components/composer/NoteEditor.tsx`
+
+---
+
+## ERR-UI-018: ç, ş, ğ, p lose their tails in headings
+
+**First seen**: 2026-12-22
+**Symptom**: Descenders cut off in masked headings; two-line headings touch each other.
+**Root cause**: `overflow-hidden` on a line box tighter than the glyphs (`leading-[0.92]`, 0.06em bottom padding).
+**Fix**: At least `0.22em` bottom padding, taken back with a negative margin (`PageHeader`, `MaskLine`). `.dn-em` inside a heading has `line-height: 0`, or the serif pushes its line away.
+**Files**: `src/components/ui/PageHeader.tsx`, `src/components/landing/Motion.tsx`, `src/app/globals.css`
+
+---
+
+## ERR-UI-019: `position: sticky` ignored inside a rounded card
+
+**First seen**: 2026-12-22
+**Symptom**: The editor's toolbar scrolled away in long notes.
+**Root cause**: `overflow: hidden` on an ancestor makes it the scroll container.
+**Fix**: `overflow-clip` cuts the corners the same way without that. Sticky offset = header height: 59px on phones, 102px from `sm` (second header row).
+**Files**: `src/components/composer/WritingCard.tsx`, `src/styles/editor.css`

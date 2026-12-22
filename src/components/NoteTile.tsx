@@ -94,12 +94,12 @@ export function NoteTile({
         )}
 
         <div className="mt-auto pt-4">
-          <div className="flex min-h-10 items-end justify-between gap-3 border-t border-[var(--border)] pt-3.5">
+          <div className="flex min-h-10 items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5">
             {footer ?? <TileAuthor user={post.user} />}
             {post.rating > 0 && (
               <span className="flex shrink-0 items-center gap-2">
-                <StarRating rating={post.rating} size={12} />
-                <span className="text-[12.5px] font-semibold text-[var(--text-secondary)] tabular-nums">
+                <StarRating rating={post.rating} size={12} decorative />
+                <span className="text-[12.5px] font-semibold text-[var(--text-secondary)]">
                   {formatRating(post.rating)}
                 </span>
               </span>

@@ -50,7 +50,7 @@ export function WritingCard({
 
   return (
     <div
-      className={`${composerCard} relative overflow-hidden border-accent/35 bg-[linear-gradient(180deg,rgb(var(--gold-rgb)/0.1),transparent_190px)]`}
+      className={`${composerCard} relative overflow-clip border-accent/35 bg-[linear-gradient(180deg,rgb(var(--gold-rgb)/0.1),transparent_190px)]`}
     >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3.5">
@@ -86,7 +86,7 @@ export function WritingCard({
       </div>
 
       <div
-        className={`dn-compose-editor overflow-hidden rounded-[18px] border ${
+        className={`dn-compose-editor overflow-clip rounded-[18px] border ${
           invalid ? "border-danger/70" : "border-[var(--border)]"
         }`}
       >

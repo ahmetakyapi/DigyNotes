@@ -11,6 +11,8 @@ interface StarRatingProps {
   /** "onMedia": stars sit on a dark photo/scrim — lavender in both themes
       (the light theme's violet accent vanished on dark covers). */
   tone?: "default" | "onMedia";
+  /** The number stands next to the stars: screen readers skip them. */
+  decorative?: boolean;
 }
 
 export default function StarRating({
@@ -19,6 +21,7 @@ export default function StarRating({
   onRate,
   size = 16,
   tone = "default",
+  decorative = false,
 }: StarRatingProps) {
   const on = tone === "onMedia" ? "text-[#b9a8ff]" : "text-accent";
   const off = tone === "onMedia" ? "text-white/35" : "text-[var(--text-faint)]";
@@ -53,7 +56,7 @@ export default function StarRating({
         aria-valuenow={rating}
         aria-valuetext={rating > 0 ? `${formatRating(rating)} / 5` : "Puan yok"}
         onKeyDown={handleKeyDown}
-        className="flex items-center gap-0.5 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+        className="flex items-center gap-0.5 rounded-full focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
       >
         {Array.from({ length: 5 }, (_, i) => {
           const starNum = i + 1;
@@ -65,11 +68,11 @@ export default function StarRating({
               style={{ fontSize: size, lineHeight: 1 }}
             >
               <span
-                className="absolute left-0 top-0 z-10 h-full w-1/2"
+                className="absolute top-0 left-0 z-10 h-full w-1/2"
                 onClick={() => onRate?.(starNum - 0.5)}
               />
               <span
-                className="absolute right-0 top-0 z-10 h-full w-1/2"
+                className="absolute top-0 right-0 z-10 h-full w-1/2"
                 onClick={() => onRate?.(starNum)}
               />
               {starNum <= fullStars ? (
@@ -87,7 +90,15 @@ export default function StarRating({
   }
 
   return (
-    <span className="flex items-center gap-0.5">
+    <span
+      className="flex items-center gap-0.5"
+      {...(decorative
+        ? { "aria-hidden": true }
+        : {
+            role: "img",
+            "aria-label": rating > 0 ? `5 üzerinden ${formatRating(rating)} puan` : "Puan yok",
+          })}
+    >
       {Array.from({ length: 5 }, (_, i) => {
         const starNum = i + 1;
         return starNum <= fullStars ? (

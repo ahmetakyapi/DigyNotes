@@ -154,13 +154,13 @@ export default function StatsCharts({ data }: { data: StatsData }) {
           <div className="flex h-72 items-center">
             <div className="relative w-1/2">
               <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
+                <PieChart margin={{ top: 4, right: 0, bottom: 4, left: 0 }}>
                   <Pie
                     data={data.categories}
                     dataKey="count"
                     nameKey="name"
-                    innerRadius={60}
-                    outerRadius={84}
+                    innerRadius="70%"
+                    outerRadius="98%"
                     paddingAngle={3}
                     strokeWidth={0}
                   >

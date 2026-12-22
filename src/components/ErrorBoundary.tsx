@@ -1,5 +1,7 @@
 "use client";
 import React, { Component, type ReactNode } from "react";
+import { Em } from "@/components/ui/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 
 interface ErrorBoundaryProps {
@@ -33,23 +35,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="flex min-h-[40vh] flex-col items-center justify-center px-4 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-danger/10">
-            <WarningCircleIcon size={28} weight="duotone" color="var(--danger)" />
-          </div>
-          <h2 className="mt-5 text-xl font-semibold text-[var(--text-primary)]">
-            Bir Şeyler Ters Gitti
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-            Sayfa beklenmedik bir hata ile karşılaştı. Sayfayı yenile ya da daha sonra
-            tekrar dene.
-          </p>
-          <button
-            onClick={this.handleReset}
-            className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-200 hover:bg-[var(--surface-strong)]"
-          >
-            Tekrar Dene
-          </button>
+        <div className="mx-auto max-w-2xl px-4 py-10">
+          <EmptyState
+            icon={<WarningCircleIcon size={24} weight="duotone" color="var(--danger)" />}
+            title={
+              <>
+                Bir Şeyler <Em>Ters Gitti</Em>
+              </>
+            }
+            description="Sayfayı yenile ya da biraz sonra tekrar dene."
+            primary={{ label: "Tekrar Dene", onClick: this.handleReset }}
+          />
         </div>
       );
     }

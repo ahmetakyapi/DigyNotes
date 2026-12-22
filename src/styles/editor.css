@@ -103,6 +103,20 @@
   padding-left: 0.4em;
 }
 
+/* The editor grows with the note; the tools stay under the site header while it scrolls.
+   (The cards around it are `overflow-clip`: `hidden` would break the sticking.) */
+.dn-compose-editor .ql-toolbar.ql-snow {
+  position: sticky;
+  top: 59px;
+  z-index: 5;
+}
+/* From here the header has its second row (main menu). */
+@media (min-width: 640px) {
+  .dn-compose-editor .ql-toolbar.ql-snow {
+    top: 102px;
+  }
+}
+
 /* ── Compose editor constraints ── */
 .dn-compose-editor .ql-container.ql-snow {
   min-height: clamp(220px, 34vh, 330px);
@@ -110,14 +124,6 @@
 
 .dn-compose-editor .ql-editor {
   min-height: clamp(190px, 30vh, 280px);
-}
-
-/* xl: editör max yükseklik — sayfa uzamaz, kart içi scroll */
-@media (min-width: 1280px) {
-  .dn-compose-editor .ql-editor {
-    max-height: clamp(300px, calc(100dvh - 24rem), 720px);
-    overflow-y: auto;
-  }
 }
 
 /* ── Mobile editor overrides ── */

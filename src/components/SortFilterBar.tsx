@@ -73,7 +73,7 @@ export function SortFilterBar({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const closeAdvanced = useCallback(() => setShowAdvanced(false), []);
   const selectClass =
-    "h-9 rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40 cursor-pointer sm:h-10 sm:min-w-[112px] sm:px-2.5";
+    "h-9 rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40 cursor-pointer sm:h-10 sm:min-w-[112px] sm:px-2.5";
   const inputClass =
     "h-11 w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 text-[16px] sm:text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40";
   const activeFilterCount = useMemo(() => {
@@ -131,7 +131,7 @@ export function SortFilterBar({
           <button
             type="button"
             onClick={() => setShowAdvanced(true)}
-            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
+            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
               showAdvanced || activeFilterCount > 0
                 ? "border-accent/35 bg-accent/8 text-[var(--gold)]"
                 : "border-[var(--border)] bg-[var(--surface-strong)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--text-primary)]"
@@ -257,7 +257,7 @@ export function SortFilterBar({
 const groupLabel =
   "mb-2.5 flex items-center gap-2 text-[13.5px] font-semibold text-[var(--text-primary)] [&>svg]:text-[var(--gold)]";
 const choicePill =
-  "inline-flex h-10 items-center gap-1 rounded-full border px-3 text-[13.5px] sm:gap-1.5 sm:px-4 font-medium tabular-nums transition-colors duration-200";
+  "inline-flex h-10 items-center gap-1 rounded-full border px-3 text-[13.5px] sm:gap-1.5 sm:px-4 font-medium transition-colors duration-200";
 
 /** Rating limits laid open as star pills; real radios underneath for the keyboard. */
 function RatingChoice({

@@ -2,12 +2,20 @@
 import {
   ArrowClockwiseIcon,
   CaretDownIcon,
+  HeartBreakIcon,
+  HeartIcon,
+  MagnifyingGlassIcon,
+  NotebookIcon,
   SignInIcon,
+  StackIcon,
+  UserIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Collection, Post } from "@/types";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Em } from "@/components/ui/PageHeader";
 import { NoteRowCard } from "@/components/NoteRowCard";
 import FollowButton from "@/components/FollowButton";
 import FollowListModal from "@/components/FollowListModal";
@@ -255,36 +263,34 @@ export default function ProfilePageClient({
   const tabMeta = useMemo(() => {
     if (activeTab === "posts") {
       return {
-        label: "Notlar",
         // Search covers the loaded notes only; say so while more are left (ERR-DATA-013).
         count: normalizedProfileQuery
           ? `${filteredPosts.length} / ${posts.length} not${hasMorePosts ? " (yüklenen notlarda)" : ""}`
-          : `${user?.postCount ?? posts.length} not`,
+          : "",
         placeholder: "Not, kategori ya da etiket ara...",
       };
     }
     if (activeTab === "collections") {
       return {
-        label: "Koleksiyonlar",
-        count: `${filteredCollections.length} / ${collections.length} koleksiyon`,
+        count: normalizedProfileQuery
+          ? `${filteredCollections.length} / ${collections.length} koleksiyon`
+          : "",
         placeholder: "Koleksiyon ya da not ara...",
       };
     }
     return {
-      label: "Beğenilen Notlar",
       count: likedLoading
         ? "Yükleniyor…"
         : likedFailed
           ? "Yüklenemedi"
           : normalizedProfileQuery
             ? `${filteredLikedPosts.length} / ${likedPosts.length} beğenilen not${likedCursor ? " (yüklenen notlarda)" : ""}`
-            : `${likedPosts.length}${likedCursor ? "+" : ""} beğenilen not`,
+            : "",
       placeholder: "Beğenilen notlarda ara...",
     };
   }, [
     activeTab,
     normalizedProfileQuery,
-    user?.postCount,
     filteredPosts.length,
     posts.length,
     hasMorePosts,
@@ -362,32 +368,19 @@ export default function ProfilePageClient({
 
   if (notFound || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)]">
-            <svg
-              className="h-7 w-7 text-[var(--text-muted)]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
-          </div>
-          <p className="mb-1 font-medium text-[var(--text-secondary)]">Profil bulunamadı</p>
-          <p className="mb-4 text-xs text-[var(--text-muted)]">
-            @{username} adında bir kullanıcı yok.
-          </p>
-          <Link href="/discover" className="text-xs text-[var(--gold)] hover:underline">
-            ← Kişileri keşfet
-          </Link>
-        </div>
-      </div>
+      <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col justify-center px-4 py-10">
+        <EmptyState
+          headingLevel="h1"
+          icon={<UserIcon size={24} weight="duotone" />}
+          title={
+            <>
+              Profil <Em>Bulunamadı</Em>
+            </>
+          }
+          description={`@${username} adında bir kullanıcı yok.`}
+          primary={{ label: "Kişileri Keşfet", href: "/discover" }}
+        />
+      </main>
     );
   }
 
@@ -449,7 +442,7 @@ export default function ProfilePageClient({
                 name={user.name}
                 size={112}
                 className="h-full w-full object-cover"
-                textClassName="dn-display text-5xl italic text-[var(--gold)]"
+                textClassName="dn-display text-5xl leading-none italic text-[var(--gold)]"
               />
             </div>
             {currentUser?.id && currentUser.id !== user.id && (
@@ -466,7 +459,7 @@ export default function ProfilePageClient({
             {!currentUser?.id && (
               <Link
                 href="/login"
-                className="gap-2 inline-flex h-11 items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
               >
                 <SignInIcon size={15} weight="bold" aria-hidden />
                 Takip Etmek İçin Giriş Yap
@@ -579,7 +572,7 @@ export default function ProfilePageClient({
               role="tab"
               aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`min-h-10 shrink-0 cursor-pointer rounded-full px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors min-[380px]:px-4 min-[380px]:text-sm duration-200 ${
+              className={`min-h-10 shrink-0 cursor-pointer rounded-full px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 min-[380px]:px-4 min-[380px]:text-sm ${
                 activeTab === tab.key
                   ? "bg-accent text-[var(--text-on-accent)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -590,64 +583,56 @@ export default function ProfilePageClient({
           ))}
         </div>
 
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">{tabMeta.label}</p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">{tabMeta.count}</p>
-            <div className="relative mt-3 w-full sm:hidden">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={tabMeta.placeholder}
-                aria-label={tabMeta.placeholder}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-2.5 text-[16px] text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-hidden"
-              />
-            </div>
-          </div>
-          <div className="relative hidden w-full sm:block sm:max-w-xs">
+        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="relative w-full sm:max-w-sm">
+            <MagnifyingGlassIcon
+              size={14}
+              weight="bold"
+              aria-hidden
+              className="absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tabMeta.placeholder}
               aria-label={tabMeta.placeholder}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-2.5 text-[16px] text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-hidden sm:text-sm"
+              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-4 pl-10 text-[16px] text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-hidden sm:text-sm"
             />
           </div>
+          {/* The totals stand in the header; here only what a search or a failed load changes. */}
+          <p role="status" className="text-[12.5px] font-medium text-[var(--text-muted)]">
+            {tabMeta.count}
+          </p>
         </div>
 
         {activeTab === "posts" ? (
           posts.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-16 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10">
-                <svg
-                  className="h-5 w-5 text-[var(--gold)]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
-                  />
-                </svg>
-              </div>
-              <p className="text-sm font-medium text-[var(--text-secondary)]">Henüz not yok</p>
-              <p className="mx-auto mt-1 max-w-xs text-xs text-[var(--text-muted)]">
-                Bu kişi henüz herkese açık bir not paylaşmamış.
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={<NotebookIcon size={22} weight="duotone" />}
+              title={
+                <>
+                  Henüz Not <Em>Yok</Em>
+                </>
+              }
+              description="Paylaşılan herkese açık notlar burada görünür."
+            />
           ) : filteredPosts.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
-              <p className="text-sm text-[var(--text-muted)]">
-                {hasMorePosts
-                  ? "Yüklenen notlarda aramana uyan not yok. Daha fazla not yükleyip tekrar bakabilirsin."
-                  : "Aramana uyan not yok."}
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+              title={
+                <>
+                  Aramana Uyan Not <Em>Yok</Em>
+                </>
+              }
+              description={
+                hasMorePosts
+                  ? "Daha eski notlarda olabilir, devamını yükleyip bakabilirsin."
+                  : "Daha kısa bir kelime dene."
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredPosts.map((post, index) => (
@@ -688,33 +673,27 @@ export default function ProfilePageClient({
 
         {activeTab === "posts" ? null : activeTab === "collections" ? (
           collections.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-16 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10">
-                <svg
-                  className="h-5 w-5 text-[var(--gold)]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                  />
-                </svg>
-              </div>
-              <p className="text-sm font-medium text-[var(--text-secondary)]">
-                Henüz koleksiyon yok
-              </p>
-              <p className="mx-auto mt-1 max-w-xs text-xs text-[var(--text-muted)]">
-                Bu kişi henüz koleksiyon oluşturmamış.
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={<StackIcon size={22} weight="duotone" />}
+              title={
+                <>
+                  Henüz Koleksiyon <Em>Yok</Em>
+                </>
+              }
+              description="Oluşturulan koleksiyonlar burada görünür."
+            />
           ) : filteredCollections.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
-              <p className="text-sm text-[var(--text-muted)]">Aramana uyan koleksiyon yok.</p>
-            </div>
+            <EmptyState
+              compact
+              icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+              title={
+                <>
+                  Aramana Uyan Koleksiyon <Em>Yok</Em>
+                </>
+              }
+              description="Daha kısa bir kelime dene."
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {filteredCollections.map((collection) => (
@@ -736,44 +715,47 @@ export default function ProfilePageClient({
             ))}
           </div>
         ) : likedFailed ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
-            <p className="text-sm text-[var(--text-muted)]">Beğenilen notlar yüklenemedi.</p>
-            <button
-              type="button"
-              onClick={retryLiked}
-              className="gap-2 inline-flex items-center justify-center mt-4 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
-            >
-              <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
-              Tekrar Dene
-            </button>
-          </div>
+          <EmptyState
+            compact
+            icon={<HeartBreakIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Beğenilenler <Em>Yüklenemedi</Em>
+              </>
+            }
+            description="Bağlantını kontrol edip tekrar dene."
+            primary={{
+              label: "Tekrar Dene",
+              onClick: retryLiked,
+              icon: <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />,
+            }}
+          />
         ) : likedPosts.length === 0 ? (
-          <div className="py-16 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)]">
-              <svg
-                className="h-5 w-5 text-[var(--text-muted)]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                />
-              </svg>
-            </div>
-            <p className="text-sm text-[var(--text-muted)]">Henüz beğendiği bir not yok.</p>
-          </div>
+          <EmptyState
+            compact
+            icon={<HeartIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Henüz Beğeni <Em>Yok</Em>
+              </>
+            }
+            description="Beğenilen notlar burada toplanır."
+          />
         ) : filteredLikedPosts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
-            <p className="text-sm text-[var(--text-muted)]">
-              {likedCursor
-                ? "Yüklenen notlarda aramana uyan not yok. Daha fazla not yükleyip tekrar bakabilirsin."
-                : "Aramana uyan not yok."}
-            </p>
-          </div>
+          <EmptyState
+            compact
+            icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Aramana Uyan Not <Em>Yok</Em>
+              </>
+            }
+            description={
+              likedCursor
+                ? "Daha eski beğenilerde olabilir, devamını yükleyip bakabilirsin."
+                : "Daha kısa bir kelime dene."
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredLikedPosts.map((post, index) => (

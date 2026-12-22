@@ -44,7 +44,7 @@ export function PageHeader({
       {actions && <div className="mb-4 flex items-center justify-end gap-2">{actions}</div>}
 
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h1 className="-mr-[0.12em] max-w-[760px] overflow-hidden pr-[0.12em] pb-[0.06em] pt-[0.12em] text-[clamp(2.4rem,6vw,4.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)] [text-wrap:balance]">
+        <h1 className="-mr-[0.12em] -mb-[0.18em] max-w-[760px] overflow-hidden pt-[0.12em] pr-[0.12em] pb-[0.24em] text-[clamp(2.4rem,6vw,4.4rem)] leading-[1] font-extrabold tracking-[-0.035em] [text-wrap:balance] text-[var(--text-primary)]">
           <motion.span
             className="block"
             initial={skipEntrance ? false : { y: "105%" }}
@@ -64,7 +64,7 @@ export function PageHeader({
           >
             {visibleStats.map((s) => (
               <div key={s.label} className="flex flex-col">
-                <dd className="dn-display text-[38px] italic leading-none tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl sm:leading-none">
+                <dd className="dn-display text-[38px] leading-none tracking-[-0.02em] text-[var(--text-primary)] italic sm:text-5xl sm:leading-none">
                   {s.value}
                 </dd>
                 <dt className="order-last mt-1 text-[12px] font-medium text-[var(--text-muted)]">

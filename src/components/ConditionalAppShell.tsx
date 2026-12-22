@@ -20,9 +20,6 @@ const ALWAYS_PUBLIC = [
   "/offline",
   "/maintenance",
 ];
-// These paths are publicly accessible but get AppShell when logged in
-const SEMI_PUBLIC_PREFIXES = ["/discover", "/profile", "/collections"];
-
 export default function ConditionalAppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -53,10 +50,6 @@ export default function ConditionalAppShell({ children }: { children: React.Reac
   }, [pathname, status, router]);
 
   const isAlwaysPublic = ALWAYS_PUBLIC.includes(pathname);
-  const isSemiPublic = SEMI_PUBLIC_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
-  );
-
   if (isAlwaysPublic) {
     return (
       <>
@@ -66,20 +59,8 @@ export default function ConditionalAppShell({ children }: { children: React.Reac
     );
   }
 
-  if (isSemiPublic) {
-    if (status === "loading") return <FullScreenLoader show />;
-    if (status === "unauthenticated") {
-      return (
-        <>
-          <RouteProgressBar />
-          {children}
-        </>
-      );
-    }
-    // Signed in: fall through to the shared tree below, so AppShell keeps its position
-    // and is not remounted when moving between these pages and the rest of the app.
-  }
-
+  // Public pages (notes, profiles, tags, Keşfet) share the shell; AppShell shows a visitor
+  // without a session its guest header.
   return (
     <>
       <RouteProgressBar />

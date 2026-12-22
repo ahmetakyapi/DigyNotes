@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { CircleNotchIcon, UserCheckIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 
 interface Props {
@@ -53,7 +54,7 @@ export default function FollowButton({
     }
   };
 
-  const sizeClassName = size === "sm" ? "px-3 py-1.5 text-xs" : "px-5 py-2 text-sm";
+  const sizeClassName = size === "sm" ? "h-9 px-3.5 text-[12.5px]" : "h-11 px-5 text-sm";
 
   return (
     <button
@@ -61,36 +62,20 @@ export default function FollowButton({
       onClick={handleClick}
       disabled={loading}
       aria-busy={loading}
-      className={`cursor-pointer rounded-lg border font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-wait disabled:opacity-50 ${sizeClassName} ${
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border font-semibold transition focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden disabled:cursor-wait disabled:opacity-50 ${sizeClassName} ${
         isFollowing
           ? "border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-danger/60 hover:text-danger"
-          : "border-accent/60 bg-accent/10 text-accent hover:bg-accent/20"
+          : "border-accent bg-accent text-[var(--text-on-accent)] hover:bg-[var(--gold-light)]"
       }`}
     >
       {loading ? (
-        <span className="flex items-center gap-1.5">
-          <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-            />
-          </svg>
-          {isFollowing ? "Bırakılıyor..." : "Takip ediliyor..."}
-        </span>
+        <CircleNotchIcon size={16} weight="bold" className="animate-spin" aria-hidden />
       ) : isFollowing ? (
-        "Takipte"
+        <UserCheckIcon size={16} weight="bold" aria-hidden />
       ) : (
-        "Takip Et"
+        <UserPlusIcon size={16} weight="bold" aria-hidden />
       )}
+      {isFollowing ? "Takipte" : "Takip Et"}
     </button>
   );
 }

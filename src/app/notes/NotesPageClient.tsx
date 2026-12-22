@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { PlusIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, PlusIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Post } from "@/types";
 import { PostsList, SavedEmptyState } from "@/components/posts-list";
 import type { NotesSummary } from "@/components/posts-list";
@@ -345,49 +345,31 @@ export default function NotesPageClient({
     // Arrived via /saved with nothing at all yet: explain saving instead of onboarding.
     if (initialTab === "kaydedilenler" && !hasFilterPath && !savedError) {
       return (
-        <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-3 sm:px-6">
-          <SavedEmptyState />
+        <div className="mx-auto max-w-3xl px-3 pt-8 pb-16 sm:px-6 sm:pt-12">
+          <SavedEmptyState headingLevel="h1" />
         </div>
       );
     }
 
     if (hasFilterPath) {
       return (
-        <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)]">
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              className="text-[var(--text-muted)]"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-            </svg>
-          </div>
-          <p className="mb-2 text-base text-[var(--text-secondary)]">
-            Aradığın filtre yolunda sonuç bulunamadı.
-          </p>
-          <p className="mb-4 max-w-md text-sm text-[var(--text-muted)]">
-            Aramayı sadeleştirip tekrar deneyebilir veya yeni bir not oluşturabilirsin.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/notes"
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--gold)]"
-            >
-              Aramayı Temizle
-            </Link>
-            <Link
-              href="/new-post"
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition hover:bg-accent-dark"
-            >
-              Yeni Not Ekle
-            </Link>
-          </div>
+        <div className="mx-auto max-w-3xl px-3 pt-10 pb-16 sm:px-6 sm:pt-14">
+          <EmptyState
+            headingLevel="h1"
+            icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Aramana Uyan Not <Em>Yok</Em>
+              </>
+            }
+            description="Daha kısa bir kelime dene ya da filtreleri temizleyip bütün notlarına bak."
+            primary={{
+              label: "Aramayı Temizle",
+              href: "/notes",
+              icon: <XIcon size={16} weight="bold" aria-hidden />,
+            }}
+            secondary={{ label: "Yeni Not Ekle", href: "/new-post" }}
+          />
         </div>
       );
     }
@@ -438,9 +420,9 @@ export default function NotesPageClient({
        BOTTOM: primary pill + discover link. */
     return (
       <div className="mx-auto max-w-6xl px-3 pt-10 pb-16 sm:px-6 sm:pt-14">
-        <h2 className="mt-4 max-w-[720px] text-[clamp(2.6rem,7vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">
+        <h1 className="mt-4 max-w-[720px] text-[clamp(2.6rem,7vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">
           Henüz Hiç <span className="dn-em">Notun</span> Yok
-        </h2>
+        </h1>
         <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
           Bir kategori seç ve ilk notunu ekle. Adını yazman yeter, gerisini biz doldururuz.
         </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -376,7 +377,7 @@ export function PostComments({
                 type="button"
                 onClick={() => void submitComment(null)}
                 disabled={submitting === "root" || !commentText.trim()}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {submitting === "root" ? (
                   <CircleNotchIcon size={14} className="animate-spin" aria-hidden />
@@ -393,7 +394,7 @@ export function PostComments({
           <p className="text-sm text-[var(--text-dim)]">Yorum yapmak için giriş yap</p>
           <Link
             href="/login"
-            className="gap-2 inline-flex items-center justify-center rounded-full bg-accent/10 px-4 py-1.5 text-xs font-medium text-accent ring-1 ring-accent/20 transition-colors hover:bg-accent/20"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-accent/10 px-4 py-1.5 text-xs font-medium text-accent ring-1 ring-accent/20 transition-colors hover:bg-accent/20"
           >
             <SignInIcon size={15} weight="bold" aria-hidden />
             Giriş Yap
@@ -422,7 +423,7 @@ export function PostComments({
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="gap-2 inline-flex items-center justify-center h-8 cursor-pointer rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
           >
             <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
             Tekrar Dene
@@ -431,15 +432,19 @@ export function PostComments({
       )}
 
       {status === "ready" && threads.length === 0 && (
-        <div className="flex flex-col items-center py-12 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-strong)] ring-1 ring-[var(--surface-strong-border)]">
-            <ChatCircleIcon size={24} className="text-[var(--text-muted)]" aria-hidden />
-          </div>
-          <p className="text-sm text-[var(--text-dim)]">Henüz yorum yok</p>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            {isOwnPost ? "Diğer kullanıcıların yorumları burada görünecek" : "İlk yorumu sen bırak"}
-          </p>
-        </div>
+        <EmptyState
+          compact
+          headingLevel="h3"
+          icon={<ChatCircleIcon size={22} weight="duotone" />}
+          title={
+            <>
+              Henüz Yorum <Em>Yok</Em>
+            </>
+          }
+          description={
+            isOwnPost ? "Notunu okuyanların yorumları burada görünür." : "İlk yorumu sen bırak."
+          }
+        />
       )}
 
       {status === "ready" && threads.length > 0 && (
@@ -456,7 +461,7 @@ export function PostComments({
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loadingMore && <CircleNotchIcon size={14} className="animate-spin" aria-hidden />}
             {loadingMore ? "Yükleniyor..." : "Daha Fazla Yorum"}

@@ -70,7 +70,7 @@ function Reel({
   return (
     <span
       ref={ref}
-      className={`group/reel relative inline-block h-[0.82em] ${width} translate-y-[0.06em] -rotate-[3deg] overflow-hidden rounded-full bg-[var(--bg-raised)] align-baseline ring-[1.5px] ring-accent/45 transition-transform duration-700 ease-out-expo hover:rotate-0 hover:scale-[1.04]`}
+      className={`group/reel relative inline-block h-[0.82em] ${width} translate-y-[0.06em] -rotate-[3deg] overflow-hidden rounded-full bg-[var(--bg-raised)] align-baseline ring-[1.5px] ring-accent/45 transition-transform duration-700 ease-out-expo hover:scale-[1.04] hover:rotate-0`}
     >
       <AnimatePresence initial={false}>
         {/* Bottom-up wipe from two counter-moving transforms (GPU) instead of
@@ -104,7 +104,7 @@ function Reel({
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={item.title}
-          className="absolute inset-x-0 bottom-[0.2em] flex items-center justify-center gap-[0.35em] whitespace-nowrap text-[clamp(11px,0.075em,13px)] font-medium tracking-normal text-[#f2efe8]"
+          className="absolute inset-x-0 bottom-[0.2em] flex items-center justify-center gap-[0.35em] text-[clamp(11px,0.075em,13px)] font-medium tracking-normal whitespace-nowrap text-[#f2efe8]"
           initial={{ y: "120%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
           exit={{ y: "-120%", opacity: 0 }}
@@ -142,7 +142,7 @@ function LiveRating({ mv }: { mv: MotionValue<number> }) {
   return (
     <div className="mt-1 flex items-center gap-2">
       <StarsBar value={rating} />
-      <span className="dn-mono text-[11px] tabular-nums text-[#f2efe8]">
+      <span className="dn-mono text-[11px] text-[#f2efe8] tabular-nums">
         {rating.toFixed(1).replace(".", ",")}
       </span>
       {/* The note "saves" itself once the scroll-driven rating lands. */}
@@ -289,7 +289,7 @@ export function Hero() {
       <IntroFilm />
       <div className={`${reduce ? "relative" : "sticky top-0 h-[100svh]"} overflow-hidden`}>
         {/* ── ACT 1 ── */}
-        <div className="relative flex h-full min-h-[100svh] flex-col px-5 pb-6 pt-20 sm:px-10 sm:pb-8 sm:pt-24">
+        <div className="relative flex h-full min-h-[100svh] flex-col px-5 pt-20 pb-6 sm:px-10 sm:pt-24 sm:pb-8">
           <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
             {FLOATERS.map((f, i) => (
               <Floater key={f.src} f={f} i={i} smx={smx} smy={smy} p={p} reduce={!!reduce} />
@@ -308,7 +308,7 @@ export function Hero() {
                   }
             }
           >
-            <h1 className="text-[clamp(3.6rem,17vw,6rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[var(--text-primary)] md:text-[clamp(5rem,10.4vw,11.5rem)]">
+            <h1 className="text-[clamp(3.6rem,17vw,6rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[var(--text-primary)] md:text-[clamp(5rem,10.4vw,11.5rem)]">
               <span className="sr-only">Sana Kalan Her Şey, Burada</span>
               <span aria-hidden className="hidden md:block">
                 <motion.span className="block" style={line(l1x)}>
@@ -318,9 +318,7 @@ export function Hero() {
                 </motion.span>
                 <motion.span className="block" style={line(l2x)}>
                   <MaskLine delay={0.27} className="pl-[14vw]">
-                    <span className="dn-em">
-                      Her Şey,
-                    </span>
+                    <span className="dn-em">Her Şey,</span>
                   </MaskLine>
                 </motion.span>
                 <motion.span className="block" style={line(l3x)}>
@@ -340,9 +338,7 @@ export function Hero() {
                 </motion.span>
                 <motion.span className="block" style={line(l3x)}>
                   <MaskLine delay={0.35}>
-                    <span className="dn-em">
-                      Her Şey,
-                    </span>
+                    <span className="dn-em">Her Şey,</span>
                   </MaskLine>
                 </motion.span>
                 <motion.span className="block" style={line(l2x)}>
@@ -385,7 +381,7 @@ export function Hero() {
               <Magnetic>
                 <Link
                   href="/register"
-                  className="group relative inline-flex h-14 items-center gap-3 overflow-hidden rounded-full bg-[var(--gold)] pl-7 pr-2 text-[15px] font-semibold text-[var(--text-on-accent)] transition-transform duration-300 active:scale-95"
+                  className="group relative inline-flex h-14 items-center gap-3 overflow-hidden rounded-full bg-[var(--gold)] pr-2 pl-7 text-[15px] font-semibold text-[var(--text-on-accent)] transition-transform duration-300 active:scale-95"
                 >
                   <span className="relative">Hemen Başla</span>
                   <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[var(--text-on-accent)] text-[var(--gold)] transition-transform duration-500 ease-out-expo group-hover:rotate-45">
@@ -439,7 +435,7 @@ export function Hero() {
             >
               {/* Two pairs that never split: all four on one line when they fit,
                   otherwise "İzle Oku" / "Oyna Gez" — never a lone word on its own row. */}
-              <div className="flex flex-wrap gap-x-[0.28em] text-[clamp(3.2rem,8.6vw,9.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em] text-[#f2efe8]">
+              <div className="flex flex-wrap gap-x-[0.28em] text-[clamp(3.2rem,8.6vw,9.5rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-[#f2efe8]">
                 {[VERBS.slice(0, 2), VERBS.slice(2)].map((pair, g) => (
                   <span key={g} className="flex gap-x-[0.28em] whitespace-nowrap">
                     {pair.map((w, j) => {
@@ -462,16 +458,13 @@ export function Hero() {
               className="absolute inset-0 flex items-center justify-center px-6"
               style={{ opacity: outro, scale: outroScale }}
             >
-              <p className="text-center text-[clamp(3.4rem,11vw,11rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-[#f2efe8]">
-                Hepsini{" "}
-                <span className="dn-em text-[#b9a8ff]">
-                  Not Al
-                </span>
+              <p className="text-center text-[clamp(3.4rem,11vw,11rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#f2efe8]">
+                Hepsini <span className="dn-em whitespace-nowrap text-[#b9a8ff]">Not Al</span>
               </p>
             </motion.div>
 
             <motion.div
-              className="absolute bottom-[7%] right-[5%] w-[min(86vw,340px)] rounded-[22px] border border-white/15 bg-[rgba(19,19,17,0.62)] p-3 backdrop-blur-xl sm:bottom-[9%] sm:right-[6%]"
+              className="absolute right-[5%] bottom-[7%] w-[min(86vw,340px)] rounded-[22px] border border-white/15 bg-[rgba(19,19,17,0.62)] p-3 backdrop-blur-xl sm:right-[6%] sm:bottom-[9%]"
               style={{ y: cardY, opacity: cardOpacity }}
             >
               <div className="flex items-center gap-3">
@@ -489,7 +482,7 @@ export function Hero() {
                     <span className="text-[#b9a8ff]">Film</span>
                     <span className="text-white/50">İzlendi</span>
                   </div>
-                  <p className="dn-display text-2xl italic leading-tight text-[#f2efe8]">
+                  <p className="dn-display text-2xl leading-tight text-[#f2efe8] italic">
                     Perfect Days
                   </p>
                   <LiveRating mv={ratingMV} />
@@ -500,7 +493,7 @@ export function Hero() {
         )}
 
         {!reduce && (
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 h-[2px]">
+          <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-30 h-[2px]">
             <motion.div className="h-full origin-left bg-[var(--gold)]" style={{ scaleX: p }} />
           </div>
         )}
@@ -524,9 +517,9 @@ function Verb({
   const y = useTransform(p, range, ["60%", "0%"]);
   const rotate = useTransform(p, range, [6, 0]);
   return (
-    <span className="overflow-hidden pb-[0.06em] pt-[0.1em]">
+    <span className="overflow-hidden pt-[0.1em] pb-[0.06em]">
       <motion.span
-        className={`inline-block ${italic ? "dn-display font-normal italic tracking-[-0.03em] text-[#b9a8ff]" : ""}`}
+        className={`inline-block ${italic ? "dn-display font-normal tracking-[-0.03em] text-[#b9a8ff] italic" : ""}`}
         style={{ opacity, y, rotate }}
       >
         {word}
@@ -599,7 +592,7 @@ function Floater({
           <div className="relative aspect-[2/3] overflow-hidden rounded-[13px]">
             <Image src={f.src} alt="" fill sizes="200px" className="object-cover" />
           </div>
-          <figcaption className="flex items-center justify-between px-1.5 pb-0.5 pt-2">
+          <figcaption className="flex items-center justify-between px-1.5 pt-2 pb-0.5">
             <span className="truncate text-[11px] font-semibold text-[var(--text-primary)]">
               {f.title}
             </span>

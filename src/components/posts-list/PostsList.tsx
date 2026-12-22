@@ -310,7 +310,7 @@ export function PostsList({
           totalDrafts={draftsTotal ?? draftPosts.length}
           totalArchived={archivedTotal ?? archivedPosts.length}
           hasMoreSaved={hasMoreSavedPosts}
-          avgRating={stats.avgRating}
+          resultCount={hasSearch && !currentHasMore ? filtered.length : undefined}
           onTabChange={handleTabChange}
         />
         <PostsToolbar

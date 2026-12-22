@@ -75,7 +75,7 @@ export function MaskLine({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once, margin: "0px 0px -10% 0px" });
   const reduce = useHydratedReducedMotion();
-  const maskClass = `-mt-[0.14em] block overflow-hidden pb-[0.08em] pt-[0.14em] ${className}`;
+  const maskClass = `-mt-[0.24em] -mb-[0.14em] block overflow-hidden pb-[0.22em] pt-[0.24em] ${className}`;
   // Reduced motion is only known after hydration, when the motion span already sits at its
   // hidden start (y: 110%). Turning `initial` off then does nothing, so the line stayed
   // behind the mask for good: swap in a plain line instead (ERR-UI-012).
@@ -90,7 +90,7 @@ export function MaskLine({
     <span ref={ref} className={maskClass}>
       <motion.span
         className="block [text-wrap:balance] will-change-transform"
-        initial={{ y: "110%", rotate: 2 }}
+        initial={{ y: "125%", rotate: 2 }}
         animate={inView ? { y: "0%", rotate: 0 } : undefined}
         transition={{ duration: 1.1, ease: EASE_OUT_EXPO, delay }}
       >

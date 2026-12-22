@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -40,7 +41,7 @@ const WATCHLIST_LABEL = ORGANIZATION_SURFACES.watchlist.label;
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("tr-TR", {
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
   });
 }
@@ -236,9 +237,7 @@ export default function WatchlistPage() {
     const index = items.findIndex((item) => item.id === id);
     const removed = items[index];
     // The next card's button (or the previous one at the end) takes the focus over.
-    const buttons = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-watchlist-remove]")
-    );
+    const buttons = Array.from(document.querySelectorAll<HTMLElement>("[data-watchlist-remove]"));
     const position = buttons.findIndex((button) => button.dataset.watchlistRemove === id);
     const nextFocus = buttons[position + 1] ?? buttons[position - 1];
     setDeletingId(id);
@@ -317,14 +316,15 @@ export default function WatchlistPage() {
               aria-pressed={activeCategory === category}
               className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-200 ${
                 activeCategory === category
-                  ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-base)]"
+                  ? "border-accent bg-accent text-[var(--text-on-accent)]"
                   : "border-[var(--border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-faint)] hover:text-[var(--text-primary)]"
               }`}
             >
+              <CategoryIcon category={category} size={15} />
               {getCategoryLabel(category)}
               <span
                 className={`dn-mono text-[12px] ${
-                  activeCategory === category ? "opacity-70" : "text-[var(--text-muted)]"
+                  activeCategory === category ? "" : "text-[var(--text-muted)]"
                 }`}
               >
                 {countsByCategory[category] ?? 0}
@@ -510,7 +510,7 @@ export default function WatchlistPage() {
                   className="h-56 shrink-0"
                 >
                   {typeof item.externalRating === "number" && item.externalRating > 0 && (
-                    <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[12.5px] font-semibold text-[var(--media-text-primary)] tabular-nums">
+                    <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[12.5px] font-semibold text-[var(--media-text-primary)]">
                       <StarIcon size={11} weight="fill" className="text-[var(--media-accent)]" />
                       {item.externalRating.toFixed(1).replace(".", ",")}
                     </div>

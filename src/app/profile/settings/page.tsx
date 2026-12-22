@@ -13,6 +13,8 @@ import {
   ArrowUpRightIcon,
   CaretRightIcon,
   CheckIcon,
+  FileCodeIcon,
+  FileCsvIcon,
   LockKeyIcon,
   WarningCircleIcon,
   XIcon,
@@ -457,7 +459,7 @@ export default function ProfileSettingsPage() {
                     unoptimized
                   />
                 ) : (
-                  <span className="dn-display text-3xl text-[var(--gold)] italic">
+                  <span className="dn-display text-3xl leading-none text-[var(--gold)] italic">
                     {profile?.name.charAt(0).toLocaleUpperCase("tr-TR")}
                   </span>
                 )}
@@ -677,7 +679,10 @@ export default function ProfileSettingsPage() {
               disabled={exportingFormat !== null}
               className={rowButtonClass}
             >
-              <div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-[var(--gold)]">
+                <FileCsvIcon size={20} weight="duotone" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[var(--text-primary)]">Excel İndir</p>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                   Tablo olarak açmak için CSV dosyası
@@ -693,7 +698,10 @@ export default function ProfileSettingsPage() {
               disabled={exportingFormat !== null}
               className={rowButtonClass}
             >
-              <div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-[var(--gold)]">
+                <FileCodeIcon size={20} weight="duotone" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[var(--text-primary)]">JSON İndir</p>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                   Tüm verilerin, JSON dosyası olarak
@@ -722,48 +730,50 @@ export default function ProfileSettingsPage() {
       </div>
 
       {/* LAYOUT: floating glass pill save bar — visibility status left, İptal + Kaydet right */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:pb-6">
-        <div className="pointer-events-auto mx-auto flex max-w-xl items-center justify-between gap-4 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pr-2 pl-5 backdrop-blur-xl">
-          <p
-            role="status"
-            className="flex min-w-0 items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]"
-          >
-            <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                isDirty ? "bg-[var(--gold)]" : "bg-[var(--text-faint)]"
-              }`}
-            />
-            <span className="truncate">{isDirty ? "Kaydedilmedi" : "Kayıtlı"}</span>
-          </p>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
+      {(isDirty || saving) && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:pb-6">
+          <div className="pointer-events-auto mx-auto flex max-w-xl items-center justify-between gap-4 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pr-2 pl-5 backdrop-blur-xl">
+            <p
+              role="status"
+              className="flex min-w-0 items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]"
             >
-              <XIcon size={14} weight="bold" aria-hidden />
-              İptal
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={
-                saving ||
-                !isDirty ||
-                usernameStatus === "taken" ||
-                usernameStatus === "invalid" ||
-                usernameStatus === "checking"
-              }
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <CheckIcon size={15} weight="bold" aria-hidden />
-              {saving ? "Kaydediliyor..." : "Kaydet"}
-            </button>
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  isDirty ? "bg-[var(--gold)]" : "bg-[var(--text-faint)]"
+                }`}
+              />
+              <span className="truncate">{isDirty ? "Kaydedilmedi" : "Kayıtlı"}</span>
+            </p>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
+              >
+                <XIcon size={14} weight="bold" aria-hidden />
+                İptal
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={
+                  saving ||
+                  !isDirty ||
+                  usernameStatus === "taken" ||
+                  usernameStatus === "invalid" ||
+                  usernameStatus === "checking"
+                }
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <CheckIcon size={15} weight="bold" aria-hidden />
+                {saving ? "Kaydediliyor..." : "Kaydet"}
+              </button>
+            </div>
           </div>
+          {/* iOS safe-area spacer */}
+          <div className="sm:hidden" style={{ height: "env(safe-area-inset-bottom, 0px)" }} />
         </div>
-        {/* iOS safe-area spacer */}
-        <div className="sm:hidden" style={{ height: "env(safe-area-inset-bottom, 0px)" }} />
-      </div>
+      )}
     </main>
   );
 }

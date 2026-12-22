@@ -60,6 +60,7 @@ export function EmptyState({
   primary,
   secondary,
   compact = false,
+  headingLevel: Heading = "h2",
   children,
 }: {
   icon?: ReactNode;
@@ -68,6 +69,8 @@ export function EmptyState({
   primary?: Action;
   secondary?: Action;
   compact?: boolean;
+  /** "h1" when the state is the whole page. */
+  headingLevel?: "h1" | "h2" | "h3";
   children?: ReactNode;
 }) {
   const reduce = useReducedMotion();
@@ -109,9 +112,9 @@ export function EmptyState({
         <span className="absolute -top-1.5 left-1/2 ml-[30px] h-3 w-3 rounded-full bg-[var(--gold)] ring-4 ring-[var(--bg-card)] sm:ml-[36px]" />
       </div>
 
-      <h2 className="relative mx-auto max-w-[460px] text-2xl leading-tight font-extrabold tracking-[-0.035em] text-[var(--text-primary)] sm:text-[28px]">
+      <Heading className="relative mx-auto max-w-[460px] text-2xl leading-tight font-extrabold tracking-[-0.035em] text-[var(--text-primary)] sm:text-[28px]">
         {title}
-      </h2>
+      </Heading>
       {description && (
         <p className="relative mx-auto mt-3 max-w-[420px] text-sm leading-relaxed text-[var(--text-secondary)]">
           {description}

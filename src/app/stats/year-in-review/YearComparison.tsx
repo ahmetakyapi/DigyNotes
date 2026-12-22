@@ -106,8 +106,8 @@ export function YearComparison({ year, data }: { year: number; data: Comparison 
         </ol>
         {partial && (
           <p className="mt-4 text-[12.5px] leading-5 text-[var(--text-muted)]">
-            Soldaki sayılar iki yılın da bugüne kadarki kısmını karşılaştırır. Sütunlar{" "}
-            {previousYear} yılının tamamını gösterir.
+            Sayılar iki yılın da bugüne kadarki kısmını karşılaştırır. Sütunlar {previousYear}{" "}
+            yılının tamamını gösterir.
           </p>
         )}
       </div>

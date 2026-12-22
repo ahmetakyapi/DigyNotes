@@ -1,9 +1,25 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { ResilientImage } from "@/components/ResilientImage";
 import { normalizeFixedCategory } from "@/lib/categories";
 import { getPostImageSrc, isPosterCover } from "@/lib/post-image";
+
+/**
+ * Whether a cover stands whole as a print. Known from the category for films, series and
+ * books; game art and own photos are only known to be upright once they have loaded.
+ */
+export function useFramedCover(image?: string | null, category?: string | null) {
+  const [uprightSrc, setUprightSrc] = useState<string | null>(null);
+  const src = image?.trim() ?? "";
+  return {
+    framed: isPosterCover(image, category) || (src !== "" && uprightSrc === src),
+    onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+      const { naturalWidth, naturalHeight } = event.currentTarget;
+      if (src && naturalHeight > naturalWidth * 1.2) setUprightSrc(src);
+    },
+  };
+}
 
 interface NoteCoverProps {
   readonly image?: string | null;
@@ -35,10 +51,11 @@ export function NoteCover({
   children,
 }: NoteCoverProps) {
   const src = getPostImageSrc(image, category);
+  const { framed, onLoad } = useFramedCover(image, category);
 
   return (
     <div className={`relative w-full overflow-hidden bg-[var(--bg-raised)] ${className}`}>
-      {isPosterCover(image, category) ? (
+      {framed ? (
         <>
           <ResilientImage
             src={src}
@@ -71,6 +88,7 @@ export function NoteCover({
           responsive
           sizes="(max-width: 768px) 100vw, 420px"
           priority={priority}
+          onLoad={onLoad}
           className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.05]"
           style={{ objectPosition: imagePosition ?? "center" }}
         />
@@ -128,9 +146,14 @@ export function NotePoster({
       {!hasImage && titleClassName && (
         <span
           aria-hidden
-          className={`dn-display absolute inset-x-0 bottom-0 line-clamp-3 bg-gradient-to-t from-ink/85 to-transparent px-2.5 pt-8 pb-2.5 leading-[1.05] text-[var(--media-text-primary)] italic ${titleClassName}`}
+          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/75 to-transparent px-2.5 pt-10 pb-2.5"
         >
-          {title}
+          {/* The clamp sits on its own box: padding on a clamped one shows half of the next line. */}
+          <span
+            className={`dn-display line-clamp-2 leading-[1.1] text-[var(--media-text-primary)] italic ${titleClassName}`}
+          >
+            {title}
+          </span>
         </span>
       )}
       {children}

@@ -7,13 +7,15 @@ import {
   BookmarkSimpleIcon,
   BooksIcon,
   CaretDownIcon,
-  CompassIcon,
   ListBulletsIcon,
   MagnifyingGlassIcon,
   SquaresFourIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import type { SortFilterState } from "@/components/SortFilterBar";
 import { SortFilterBar } from "@/components/SortFilterBar";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Em } from "@/components/ui/PageHeader";
 import TagBadge from "@/components/TagBadge";
 import { OrganizationGuide } from "@/components/OrganizationGuide";
 import { FIXED_CATEGORIES, getCategoryLabel } from "@/lib/categories";
@@ -35,7 +37,7 @@ export function PostsTabSwitcher({
   totalDrafts = 0,
   totalArchived = 0,
   hasMoreSaved = false,
-  avgRating,
+  resultCount,
   onTabChange,
 }: {
   readonly activeTab: PostsTab;
@@ -45,7 +47,8 @@ export function PostsTabSwitcher({
   readonly totalArchived?: number;
   /** More saved notes exist than are loaded, so the count reads "12+". */
   readonly hasMoreSaved?: boolean;
-  readonly avgRating: number;
+  /** Matches of the current search or filter; left out while more may still load. */
+  readonly resultCount?: number;
   readonly onTabChange: (tab: PostsTab) => void;
 }) {
   const counts: Record<string, number> = {
@@ -55,7 +58,6 @@ export function PostsTabSwitcher({
     totalArchived,
   };
 
-  const activeCount = counts[TAB_CONFIG.find((t) => t.key === activeTab)?.countKey ?? ""] ?? 0;
   const activeLabel =
     activeTab === "notlar"
       ? "not"
@@ -76,14 +78,14 @@ export function PostsTabSwitcher({
 
   return (
     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-      <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:gap-1 sm:p-1">
+      <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:gap-1 sm:p-1">
         {visibleTabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => onTabChange(tab.key)}
             aria-pressed={activeTab === tab.key}
-            className={`shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-sm ${
+            className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-sm ${
               activeTab === tab.key
                 ? "bg-accent text-[var(--text-on-accent)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -100,12 +102,12 @@ export function PostsTabSwitcher({
         ))}
       </div>
 
-      <div className="hidden items-center gap-3 sm:flex">
-        <div className="h-0.5 w-8 rounded-full bg-accent/60" />
-        <span className="text-xs text-[var(--text-muted)]">
-          {activeCount} {activeLabel}
+      {/* The totals stand in the greeting and on the tabs; a count here only for a filtered list. */}
+      {resultCount !== undefined && (
+        <span role="status" className="hidden text-[12.5px] text-[var(--text-muted)] sm:inline">
+          {resultCount} {activeLabel}
         </span>
-      </div>
+      )}
     </div>
   );
 }
@@ -153,7 +155,7 @@ export function PostsToolbar({
           <div
             role="group"
             aria-label="Görünüm"
-            className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1"
+            className="inline-flex h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1"
           >
             {VIEW_MODES.map(({ key, label, Icon }) => (
               <button
@@ -162,7 +164,7 @@ export function PostsToolbar({
                 onClick={() => onViewModeChange(key)}
                 aria-label={`${label} görünümü`}
                 aria-pressed={viewMode === key}
-                className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden ${
+                className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden ${
                   viewMode === key
                     ? "bg-accent text-[var(--text-on-accent)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -266,31 +268,29 @@ export function SavedPostsGuide() {
 
 /* ── Saved tab empty state: explains how saving works ── */
 
-export function SavedEmptyState() {
+export function SavedEmptyState({ headingLevel }: { readonly headingLevel?: "h1" }) {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-accent/25 bg-accent/10 text-accent">
-        <BookmarkSimpleIcon size={20} weight="duotone" />
-      </div>
-      <h3 className="text-base font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-        Henüz Kaydettiğin Not Yok
-      </h3>
-      <p className="mt-2 max-w-sm text-sm leading-6 [text-wrap:pretty] text-[var(--text-secondary)]">
-        Bir notu okurken{" "}
-        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 align-middle text-[12px] font-medium text-[var(--text-primary)]">
-          <BookmarkSimpleIcon size={12} />
-          Kaydet
-        </span>{" "}
-        düğmesine dokun; kaydettiklerin burada toplanır. Profil menündeki Kaydettiklerim&apos;den
-        her zaman ulaşabilirsin.
-      </p>
-      <Link
-        href="/discover"
-        className="mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
-      >
-        <CompassIcon size={15} weight="bold" aria-hidden />
-        Keşfet&apos;e Göz At
-      </Link>
+    <div className="mt-6">
+      <EmptyState
+        headingLevel={headingLevel}
+        icon={<BookmarkSimpleIcon size={22} weight="duotone" />}
+        title={
+          <>
+            Henüz <Em>Kaydettiğin</Em> Not Yok
+          </>
+        }
+        description={
+          <>
+            Bir notu okurken{" "}
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 align-middle text-[12px] font-medium text-[var(--text-primary)]">
+              <BookmarkSimpleIcon size={12} aria-hidden />
+              Kaydet
+            </span>{" "}
+            düğmesine dokun, burada toplansın. Profil menüsündeki Kaydettiklerim de buraya açılır.
+          </>
+        }
+        primary={{ label: "Keşfet'e Göz At", href: "/discover" }}
+      />
     </div>
   );
 }
@@ -316,31 +316,50 @@ export function PostsEmptyState({
 }) {
   if (!hasVisiblePosts && activeTab === "kaydedilenler" && !hasMore) return <SavedEmptyState />;
 
+  const canClear = hasSearch || activeTab !== "kaydedilenler" || hasVisiblePosts;
+
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)]">
-        <MagnifyingGlassIcon size={20} className="text-[var(--text-muted)]" />
-      </div>
-      <p className="mb-3 text-sm text-[var(--text-muted)]">
-        {!hasVisiblePosts && activeTab === "kaydedilenler"
-          ? "Henüz kaydedilen not yok."
-          : "Sonuç bulunamadı."}
-      </p>
-      {(hasSearch || activeTab !== "kaydedilenler" || hasVisiblePosts) && (
-        <button onClick={onClearFilters} className="text-xs text-[var(--gold)] hover:underline">
-          Filtreleri Temizle
-        </button>
-      )}
-      {hasMore && onLoadMore && (
-        <button
-          onClick={onLoadMore}
-          disabled={isLoadingMore}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--gold)] disabled:opacity-50"
-        >
-          <CaretDownIcon size={14} weight="bold" aria-hidden />
-          {isLoadingMore ? "Yükleniyor..." : "Daha Fazla Yükle"}
-        </button>
-      )}
+    <div className="mt-6">
+      <EmptyState
+        compact
+        icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+        title={
+          canClear ? (
+            <>
+              Aramana Uyan Not <Em>Yok</Em>
+            </>
+          ) : (
+            <>
+              Bu Sayfada Not <Em>Yok</Em>
+            </>
+          )
+        }
+        description={
+          hasMore
+            ? "Daha eski notlarda olabilir, devamını yükleyip bakabilirsin."
+            : canClear
+              ? "Daha kısa bir kelime dene ya da filtreleri temizle."
+              : undefined
+        }
+        primary={
+          canClear
+            ? {
+                label: "Filtreleri Temizle",
+                onClick: onClearFilters,
+                icon: <XIcon size={16} weight="bold" aria-hidden />,
+              }
+            : undefined
+        }
+        secondary={
+          hasMore && onLoadMore
+            ? {
+                label: isLoadingMore ? "Yükleniyor..." : "Daha Fazla Yükle",
+                onClick: isLoadingMore ? undefined : onLoadMore,
+                icon: <CaretDownIcon size={16} weight="bold" aria-hidden />,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }
