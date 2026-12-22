@@ -635,7 +635,7 @@ export default function AdminPage() {
               type="button"
               onClick={() => setTab(t.key)}
               aria-current={tab === t.key ? "page" : undefined}
-              className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-300 ease-out-expo active:scale-95 ${
+              className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-300 ease-out-expo active:scale-95 ${
                 tab === t.key
                   ? "bg-accent text-[var(--text-on-accent)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -1092,7 +1092,7 @@ export default function AdminPage() {
 
           <div className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]">
             {/* Mobile card list */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <label className="flex cursor-pointer items-center gap-3 border-b border-[var(--border)] px-4 py-3">
                 <input
                   type="checkbox"
@@ -1120,7 +1120,7 @@ export default function AdminPage() {
                   {users.map((u) => (
                     <div
                       key={u.id}
-                      className={`flex items-start gap-3 p-4 transition-colors duration-200 hover:bg-[var(--bg-raised)] ${u.isBanned ? "opacity-60" : ""}`}
+                      className={`flex flex-wrap items-start gap-3 p-4 transition-colors duration-200 hover:bg-[var(--bg-raised)] sm:flex-nowrap ${u.isBanned ? "opacity-60" : ""}`}
                     >
                       <input
                         type="checkbox"
@@ -1169,8 +1169,8 @@ export default function AdminPage() {
                           </span>
                         </div>
                       </Link>
-                      <div className="flex shrink-0 flex-col items-end gap-3">
-                        <div className="flex items-center gap-3">
+                      <div className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-[var(--border)] pt-3 sm:w-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                        <div className="flex items-center gap-5 sm:gap-3">
                           <ToggleSwitch
                             label="Admin"
                             active={u.isAdmin}
@@ -1207,7 +1207,7 @@ export default function AdminPage() {
                             e.stopPropagation();
                             setConfirmDelete(u);
                           }}
-                          className="cursor-pointer rounded-full border border-danger/25 px-3 py-1 text-[11px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95"
+                          className="min-h-10 cursor-pointer rounded-full border border-danger/25 px-4 py-1 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95 sm:min-h-0 sm:px-3"
                         >
                           Sil
                         </button>
@@ -1219,7 +1219,7 @@ export default function AdminPage() {
             </div>
 
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)]">
@@ -1412,7 +1412,7 @@ export default function AdminPage() {
 
           <div className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]">
             {/* Mobile */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               {loadingPosts ? (
                 <TableSpinner />
               ) : posts.length === 0 ? (
@@ -1442,7 +1442,7 @@ export default function AdminPage() {
                           <PostStateBadges post={p} />
                         </div>
                         <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-medium text-[var(--text-muted)]">
-                          <span>{p.category}</span>
+                          <span>{getCategoryLabel(p.category)}</span>
                           {p.user && (
                             <span className="tracking-normal normal-case">{p.user.name}</span>
                           )}
@@ -1460,14 +1460,14 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => router.push(`/posts/${p.id}/edit`)}
-                          className="cursor-pointer rounded-full border border-[var(--border)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-[var(--gold)] active:scale-95"
+                          className="min-h-10 cursor-pointer rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-[var(--gold)] active:scale-95"
                         >
                           Düzenle
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeletePost(p)}
-                          className="cursor-pointer rounded-full border border-danger/25 px-3 py-1.5 text-[11px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95"
+                          className="min-h-10 cursor-pointer rounded-full border border-danger/25 px-3.5 py-1.5 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95"
                         >
                           Sil
                         </button>
@@ -1479,7 +1479,7 @@ export default function AdminPage() {
             </div>
 
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)]">
@@ -1527,7 +1527,9 @@ export default function AdminPage() {
                             <PostStateBadges post={p} />
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{p.category}</td>
+                        <td className="px-4 py-3 text-xs text-[var(--text-muted)]">
+                          {getCategoryLabel(p.category)}
+                        </td>
                         <td className="px-4 py-3">
                           {p.user ? (
                             <div className="flex items-center gap-2">
@@ -1616,7 +1618,8 @@ export default function AdminPage() {
                   <XAxis
                     dataKey="label"
                     tick={AXIS_TICK}
-                    interval={Math.max(Math.floor(chartData.length / 8) - 1, 0)}
+                    interval="preserveStartEnd"
+                    minTickGap={24}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -1672,7 +1675,7 @@ export default function AdminPage() {
           {/* Log table */}
           <div className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]">
             {/* Mobile */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               {loadingLogs ? (
                 <TableSpinner />
               ) : logs.length === 0 ? (
@@ -1734,7 +1737,7 @@ export default function AdminPage() {
             </div>
 
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)]">
@@ -1926,7 +1929,7 @@ export default function AdminPage() {
                       className="w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-base)] px-4 py-2.5 text-[16px] text-[var(--text-primary)] transition-colors duration-200 placeholder:text-[var(--text-faint)] focus:border-accent/50 focus:ring-2 focus:ring-accent/15 focus:outline-hidden sm:text-sm"
                       placeholder="Bakım mesajı..."
                     />
-                    <p className="text-[12px] text-[var(--text-faint)]">
+                    <p className="text-[12px] text-[var(--text-muted)]">
                       Odak dışına çıkınca otomatik kaydedilir.
                     </p>
                   </div>
@@ -2005,7 +2008,7 @@ const SEARCH_INPUT =
   "w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-2.5 pl-10 pr-4 text-[16px] text-[var(--text-primary)] transition-colors duration-200 placeholder:text-[var(--text-faint)] focus:border-accent/50 focus:outline-hidden focus:ring-2 focus:ring-accent/15 sm:text-sm";
 
 const FILTER_PILL =
-  "cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-200 ease-out-expo active:scale-95";
+  "min-h-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] sm:min-h-8 font-semibold transition-colors duration-200 ease-out-expo active:scale-95";
 const FILTER_PILL_ON = "bg-accent text-[var(--text-on-accent)]";
 const FILTER_PILL_OFF = "text-[var(--text-muted)] hover:text-[var(--text-primary)]";
 
@@ -2042,7 +2045,7 @@ function Switch({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`relative inline-flex shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 ease-out-expo disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`relative inline-flex shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 ease-out-expo after:absolute after:-inset-x-1.5 after:-inset-y-2.5 disabled:cursor-not-allowed disabled:opacity-50 ${
         lg ? "h-6 w-11" : "h-5 w-9"
       } ${active ? SWITCH_TRACK[tone] : "border-[var(--border)] bg-[var(--bg-raised)]"}`}
     >

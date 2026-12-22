@@ -68,7 +68,7 @@ export async function POST(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla beğeni işlemi yaptınız. Lütfen kısa bir süre sonra tekrar deneyin."
+        "Çok fazla beğeni işlemi yaptın. Kısa bir süre sonra tekrar dene."
       );
     }
 

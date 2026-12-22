@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const DEFAULTS: Record<string, string> = {
   registrationEnabled: "true",
   maintenanceMode: "false",
-  maintenanceMessage: "Site şu anda bakımda. Lütfen daha sonra tekrar deneyin.",
+  maintenanceMessage: "Site şu anda bakımda. Daha sonra tekrar dene.",
 };
 
 export async function GET() {

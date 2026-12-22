@@ -41,8 +41,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             Bir Şeyler Ters Gitti
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-            Sayfa beklenmedik bir hata ile karşılaştı. Lütfen sayfayı yenileyin veya daha sonra
-            tekrar deneyin.
+            Sayfa beklenmedik bir hata ile karşılaştı. Sayfayı yenile ya da daha sonra
+            tekrar dene.
           </p>
           <button
             onClick={this.handleReset}

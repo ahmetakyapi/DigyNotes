@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla kayıt denemesi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla kayıt denemesi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -126,6 +126,6 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    return handleApiError(error, "Hesap şu anda oluşturulamadı. Lütfen tekrar dene.");
+    return handleApiError(error, "Hesap şu anda oluşturulamadı. Tekrar dene.");
   }
 }

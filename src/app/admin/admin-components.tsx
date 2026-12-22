@@ -209,13 +209,14 @@ export function RangePills<T extends string>({
   readonly onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex flex-wrap items-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1">
+    <div className="scrollbar-hide inline-flex max-w-full items-center overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1">
       {(Object.entries(options) as [T, string][]).map(([k, label]) => (
         <button
           key={k}
           type="button"
           onClick={() => onChange(k)}
-          className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-200 ease-out-expo active:scale-95 ${
+          aria-pressed={value === k}
+          className={`min-h-10 shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors duration-200 ease-out-expo active:scale-95 sm:min-h-8 ${
             value === k
               ? "bg-accent text-[var(--text-on-accent)]"
               : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -241,7 +242,7 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
   const btn =
-    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30";
+    "inline-flex cursor-pointer items-center gap-1.5 min-h-10 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs sm:min-h-8 font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30";
   return (
     <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 sm:px-5">
       <span className="text-[12.5px] font-medium text-[var(--text-muted)]">

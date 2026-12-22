@@ -69,7 +69,6 @@ export default function ForgotPasswordPage() {
     } catch (err) {
       const message = getClientErrorMessage(err, "Bağlantı gönderilemedi.");
       setError(message);
-      toast.error(message);
       return false;
     } finally {
       setLoading(false);

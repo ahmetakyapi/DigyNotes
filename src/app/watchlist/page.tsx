@@ -27,6 +27,7 @@ import { NoteCover } from "@/components/NoteCover";
 import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { showUndoToast } from "@/components/undo-toast";
 import { WishlistItem } from "@/types";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -207,7 +208,37 @@ export default function WatchlistPage() {
     }
   };
 
+  /** Puts a removed item back at its old place; it keeps the date it was first added. */
+  const restoreItem = async (item: WishlistItem, index: number) => {
+    try {
+      const saved = await requestJson<WishlistItem>(
+        "/api/watchlist",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item),
+        },
+        `${WATCHLIST_LABEL} kaydı geri alınamadı.`
+      );
+      setItems((prev) => {
+        const next = prev.filter((other) => other.id !== saved.id);
+        next.splice(Math.min(index, next.length), 0, saved);
+        return next;
+      });
+    } catch (error) {
+      toast.error(getClientErrorMessage(error, `${WATCHLIST_LABEL} kaydı geri alınamadı.`));
+    }
+  };
+
   const removeItem = async (id: string) => {
+    const index = items.findIndex((item) => item.id === id);
+    const removed = items[index];
+    // The next card's button (or the previous one at the end) takes the focus over.
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-watchlist-remove]")
+    );
+    const position = buttons.findIndex((button) => button.dataset.watchlistRemove === id);
+    const nextFocus = buttons[position + 1] ?? buttons[position - 1];
     setDeletingId(id);
     try {
       await requestJson<{ success: boolean }>(
@@ -216,7 +247,12 @@ export default function WatchlistPage() {
         `${WATCHLIST_LABEL} kaydı silinemedi.`
       );
       setItems((prev) => prev.filter((item) => item.id !== id));
-      toast.success(`${WATCHLIST_LABEL}nden kaldırıldı`);
+      nextFocus?.focus({ preventScroll: true });
+      showUndoToast(
+        `${removed.title} listeden kaldırıldı`,
+        () => void restoreItem(removed, index),
+        `watchlist-undo-${id}`
+      );
     } catch (error) {
       toast.error(getClientErrorMessage(error, `${WATCHLIST_LABEL} kaydı silinemedi.`));
       if (isAuthenticationError(error)) {
@@ -276,7 +312,8 @@ export default function WatchlistPage() {
               key={category}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 ${
+              aria-pressed={activeCategory === category}
+              className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-200 ${
                 activeCategory === category
                   ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-base)]"
                   : "border-[var(--border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--text-faint)] hover:text-[var(--text-primary)]"
@@ -380,13 +417,15 @@ export default function WatchlistPage() {
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Ara..."
-                className="h-9 w-44 rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-3 pl-8 text-[16px] text-[var(--text-primary)] outline-hidden transition-colors focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-xs"
+                aria-label="İstek listesinde ara"
+                className="h-10 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-3 pl-8 text-[16px] text-[var(--text-primary)] outline-hidden transition-colors focus:border-accent focus:ring-3 focus:ring-accent/15 sm:w-44 sm:text-xs"
               />
             </label>
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as WatchlistSort)}
-              className="h-9 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 text-[16px] text-[var(--text-secondary)] outline-hidden transition-colors focus:border-accent/40 sm:text-xs"
+              aria-label="Sıralama"
+              className="h-10 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 text-[16px] text-[var(--text-secondary)] outline-hidden transition-colors focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-xs"
             >
               <option value="recent">Yeni</option>
               <option value="title">A-Z</option>
@@ -492,10 +531,11 @@ export default function WatchlistPage() {
                       <span>Eklendi {formatDate(item.addedAt)}</span>
                       <button
                         type="button"
+                        data-watchlist-remove={item.id}
                         onClick={() => removeItem(item.id)}
                         disabled={deletingId === item.id}
                         aria-label={`${item.title} listeden kaldır`}
-                        className="-mr-2 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-danger/10 hover:text-danger focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="-mr-2 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-danger/10 hover:text-danger focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <MinusCircleIcon size={14} weight="bold" aria-hidden />
                         {deletingId === item.id ? "Kaldırılıyor…" : "Kaldır"}

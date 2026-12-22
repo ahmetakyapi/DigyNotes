@@ -29,7 +29,7 @@ import { foldSearchText } from "@/lib/text";
 import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { confirmToast } from "@/lib/confirm-toast";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { formatNoteDate } from "@/lib/note-date";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -63,6 +63,7 @@ export default function CollectionDetailPage({
   const [description, setDescription] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [pendingPostId, setPendingPostId] = useState<string | null>(null);
   const [visibleAvailableCount, setVisibleAvailableCount] = useState(12);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
@@ -202,13 +203,6 @@ export default function CollectionDetailPage({
 
   const deleteCollection = async () => {
     if (!collection) return;
-    const sure = await confirmToast(`"${collection.title}" koleksiyonu silinsin mi?`, {
-      confirmLabel: "Sil",
-      tone: "danger",
-      id: "delete-collection",
-    });
-    if (!sure) return;
-
     setIsDeleting(true);
     try {
       await requestJson<{ success: boolean }>(
@@ -223,6 +217,7 @@ export default function CollectionDetailPage({
       if (isAuthenticationError(error)) {
         router.push("/login");
       }
+      setConfirmingDelete(false);
     } finally {
       setIsDeleting(false);
     }
@@ -287,7 +282,7 @@ export default function CollectionDetailPage({
   const ghostPill =
     "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
   const inputCls =
-    "w-full border border-[var(--border)] bg-[var(--bg-base)] text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent/50 sm:text-sm";
+    "w-full border border-[var(--border)] bg-[var(--bg-base)] text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm";
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -358,7 +353,7 @@ export default function CollectionDetailPage({
             <label className="block">
               <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
                 Başlık
-                <span className="text-[var(--text-faint)]">{title.length}/80</span>
+                <span className="text-[var(--text-muted)]">{title.length}/80</span>
               </span>
               <input
                 value={title}
@@ -370,7 +365,7 @@ export default function CollectionDetailPage({
             <label className="block">
               <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
                 Açıklama
-                <span className="text-[var(--text-faint)]">{description.length}/400</span>
+                <span className="text-[var(--text-muted)]">{description.length}/400</span>
               </span>
               <textarea
                 value={description}
@@ -384,7 +379,7 @@ export default function CollectionDetailPage({
           <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border)] pt-5">
             <button
               type="button"
-              onClick={deleteCollection}
+              onClick={() => setConfirmingDelete(true)}
               disabled={isDeleting}
               className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--danger)] transition-colors duration-200 hover:border-[var(--danger)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -654,6 +649,15 @@ export default function CollectionDetailPage({
           description="Kaydettiklerim, sonra tekrar bakmak istediğin notlar için; İstek Listesi, henüz izlemediğin ya da okumadığın şeyler için. Koleksiyonlar ise yazdığın notları bir konu altında toplar."
         />
       </section>
+
+      <ConfirmModal
+        isOpen={confirmingDelete}
+        onClose={() => setConfirmingDelete(false)}
+        onConfirm={deleteCollection}
+        isLoading={isDeleting}
+        title="Koleksiyonu Sil"
+        message={`“${collection.title}” silinecek. İçindeki notların yerinde kalır.`}
+      />
     </main>
   );
 }

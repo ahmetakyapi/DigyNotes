@@ -37,7 +37,7 @@ async function bootstrapAdmin() {
   if (!rateLimit.success) {
     return createRateLimitErrorResponse(
       rateLimit,
-      "Çok fazla admin kurulum denemesi yaptınız. Lütfen biraz sonra tekrar deneyin."
+      "Çok fazla admin kurulum denemesi yaptın. Biraz sonra tekrar dene."
     );
   }
 

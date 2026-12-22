@@ -65,7 +65,7 @@ export async function PUT(request: NextRequest) {
       windowMs: 5 * 60_000,
     });
     if (!rl.success) {
-      return createRateLimitErrorResponse(rl, "Çok fazla güncelleme denemesi. Lütfen bekleyin.");
+      return createRateLimitErrorResponse(rl, "Çok fazla güncelleme denemesi. Biraz bekle.");
     }
 
     const body = await safeParseBody<{

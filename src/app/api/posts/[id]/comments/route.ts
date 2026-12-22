@@ -70,7 +70,7 @@ export async function POST(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok hızlı yorum yapıyorsunuz. Lütfen biraz bekleyip tekrar deneyin."
+        "Çok hızlı yorum yapıyorsun. Biraz bekleyip tekrar dene."
       );
     }
 

@@ -24,9 +24,10 @@ export default function RegisterPage() {
   // Account created but auto sign-in failed: on the way to /login, without the WelcomeCover.
   const [leaving, setLeaving] = useState(false);
 
-  const publishError = (message: string) => {
+  /** The box above the button carries the message; the field to fix takes the focus. */
+  const publishError = (message: string, fieldId?: string) => {
     setError(message);
-    toast.error(message);
+    if (fieldId) document.getElementById(fieldId)?.focus();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -35,15 +36,16 @@ export default function RegisterPage() {
     setError("");
 
     if (password !== confirmPw) {
-      publishError("Şifreler eşleşmiyor.");
+      // The field already says so under itself.
+      document.getElementById("reg-confirm-password")?.focus();
       return;
     }
     if (password.length < 8) {
-      publishError("Şifre en az 8 karakter olmalı.");
+      publishError("Şifre en az 8 karakter olmalı.", "reg-password");
       return;
     }
     if (password.length > 128) {
-      publishError("Şifre en fazla 128 karakter olabilir.");
+      publishError("Şifre en fazla 128 karakter olabilir.", "reg-password");
       return;
     }
 
@@ -191,8 +193,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Şifreyi gizle" : "Şifreyi göster"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
-                tabIndex={-1}
+                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
               >
                 {showPw ? (
                   <svg
@@ -238,12 +239,14 @@ export default function RegisterPage() {
             </label>
             <input
               id="reg-confirm-password"
+              aria-invalid={Boolean(confirmPw && confirmPw !== password)}
+              aria-describedby="reg-confirm-error"
               type={showPw ? "text" : "password"}
               value={confirmPw}
               onChange={(e) => setConfirmPw(e.target.value)}
               required
               autoComplete="new-password"
-              placeholder="Şifreyi tekrar girin"
+              placeholder="Şifreyi tekrar yaz"
               className={`dn-input-auth h-12 w-full rounded-2xl border bg-[var(--bg-card)] px-4 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm ${
                 confirmPw && confirmPw !== password
                   ? "dn-input-auth-error border-danger/50"
@@ -251,7 +254,9 @@ export default function RegisterPage() {
               }`}
             />
             {confirmPw && confirmPw !== password && (
-              <p className="mt-1 text-xs text-danger">Şifreler eşleşmiyor</p>
+              <p id="reg-confirm-error" role="alert" className="mt-1 text-xs text-danger">
+                Şifreler eşleşmiyor
+              </p>
             )}
           </div>
 
@@ -262,7 +267,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading || redirecting || leaving}
-            className="dn-btn-primary-auth w-full rounded-xl py-3.5 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+            className="dn-btn-primary-auth h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">

@@ -560,7 +560,7 @@ export default function ProfilePageClient({
         <div
           role="tablist"
           aria-label="Profil bölümleri"
-          className="mb-6 inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1"
+          className="scrollbar-hide mb-6 inline-flex max-w-full overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1"
         >
           {[
             { key: "posts" as const, label: "Notlar" },
@@ -573,7 +573,7 @@ export default function ProfilePageClient({
               role="tab"
               aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+              className={`min-h-10 shrink-0 cursor-pointer rounded-full px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors min-[380px]:px-4 min-[380px]:text-sm duration-200 ${
                 activeTab === tab.key
                   ? "bg-accent text-[var(--text-on-accent)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

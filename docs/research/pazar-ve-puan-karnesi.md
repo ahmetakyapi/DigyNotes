@@ -23,10 +23,12 @@ Puan, bu turu yapan oturumun ekran görüntüsü ve test üzerinden verdiği pua
 | Alan | Önce | Sonra | Ne değişti | 10 için kalan |
 | --- | --- | --- | --- | --- |
 | Not kartları ve listeler | 6 | 9,5 | Tek kart dili, bütün afiş, üç görünüm | Gerçek kullanıcı verisiyle uzun süreli kullanım |
-| Sayfa tutarlılığı | 6,5 | 9,5 | Ortak genişlik, başlık çubuğu, düğme ve etiket biçimi | Yönetim ekranları aynı titizlikte elden geçmedi |
-| İstatistikler | 6,5 | 9 | Yarım yıldız dağılımı, eksik kategori, tekrar eden sayılar | Dönem seçimi (ay/yıl) ve yıllar arası karşılaştırma |
-| Not yazma | 6,5 | 8,5 | Yazı okunduğu yazı tipiyle yazılıyor, telefonda alt çubuk | Yardım metinleri hâlâ çok |
+| Sayfa tutarlılığı | 6,5 | 9,5 | Ortak genişlik, başlık çubuğu, düğme ve etiket biçimi; yönetim ekranları 320 ve 768 pikselde düzeltildi | Boş akış ve boş bildirim ekranlarına tek tek bakılmadı |
+| İstatistikler | 6,5 | 9,5 | Geçen yılın aynı dönemiyle karşılaştırma, Yarım yıldız dağılımı, eksik kategori, tekrar eden sayılar | İstatistik sayfasında dönem seçimi |
+| Not yazma | 6,5 | 9,5 | Yazma ve düzenleme tek parça, az yardım metni, Ctrl+Enter, kaydedilen boş şablon hatası | Gerçek kullanıcıyla sınanması |
+| Erişilebilirlik ve klavye | 6 | 9 | Menü ve arama klavyeyle kapanıyor, tek odak görünümü, okunur ikincil metin, 40 piksel dokunma alanı | Ekran okuyucuyla denenmedi |
+| Geri alınabilirlik | 5 | 9,5 | Not ve istek silmede Geri Al, tek onay penceresi | |
 | Not sayfası | 8,5 | 9,5 | Eylem düğmeleri ve meta satırı | |
 | Açılış sayfası | 8,5 | 9,5 | Azaltılmış harekette kaybolan başlıklar | |
 | Geliştirme araçları | 4 | 9 | Güncel komutlar, iki inceleme ajanı, `visual-check`, `npm run check` | Ajanların gerçek işlerde sınanması |
-| Güvenlik (bağımlılık) | 6 | 8,5 | Next yaması, `npm audit fix` | Kalan uyarılar kırıcı sürüm istiyor |
+| Güvenlik (bağımlılık) | 6 | 9,5 | Next yaması, `overrides` ile 8 uyarıdan 2'ye | Quill'in düşük önemli uyarısı (kullanmadığımız HTML dışa aktarma), yamalı sürüm yok |

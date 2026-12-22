@@ -61,7 +61,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
           <motion.div
             ref={trapRef}
-            className="relative w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-2xl"
+            className="relative w-full max-w-sm rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-2xl"
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -69,7 +69,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           >
             <h3
               id="confirm-modal-title"
-              className="mb-2 text-base font-bold text-[var(--text-primary)]"
+              className="mb-2 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]"
             >
               {title}
             </h3>
@@ -78,17 +78,19 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               <button
                 onClick={onClose}
                 disabled={isLoading}
-                className="rounded-lg px-4 py-3 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                type="button"
+                className="min-h-11 rounded-full px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {cancelLabel}
               </button>
               <button
                 onClick={onConfirm}
                 disabled={isLoading}
-                className={`rounded-md px-5 py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                type="button"
+                className={`min-h-11 rounded-full px-6 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   variant === "danger"
-                    ? "bg-[var(--danger)] hover:bg-[var(--danger-light)]"
-                    : "bg-[var(--gold)] hover:bg-[var(--gold-light)]"
+                    ? "bg-[var(--danger)] text-[var(--bg-base)] hover:bg-[var(--danger-light)]"
+                    : "bg-[var(--gold)] text-[var(--text-on-accent)] hover:bg-[var(--gold-light)]"
                 }`}
               >
                 {confirmLabel}

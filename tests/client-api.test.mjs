@@ -60,7 +60,7 @@ test("requestJson treats the proxy's login redirect as an expired session", asyn
   assert.ok(error instanceof ClientApiError);
   assert.equal(error.status, 401);
   assert.ok(isAuthenticationError(error));
-  assert.equal(error.message, "Oturumunuz sona ermiş olabilir. Lütfen tekrar giriş yapın.");
+  assert.equal(error.message, "Oturumun sona ermiş olabilir. Tekrar giriş yap.");
 });
 
 test("requestJson never resolves with an HTML or text body", async () => {
@@ -95,7 +95,7 @@ test("requestJson keeps JSON error messages and maps the English ones", async ()
   mockFetch({ status: 401, body: JSON.stringify({ error: "Unauthorized" }) });
   const unauthorized = await rejection(requestJson("/api/x"));
   assert.ok(isAuthenticationError(unauthorized));
-  assert.equal(unauthorized.message, "Oturumunuz sona ermiş olabilir. Lütfen tekrar giriş yapın.");
+  assert.equal(unauthorized.message, "Oturumun sona ermiş olabilir. Tekrar giriş yap.");
 
   mockFetch({ status: 404, body: "", contentType: null });
   assert.equal(
@@ -115,7 +115,7 @@ test("getClientErrorMessage never shows browser or internal error text", () => {
   );
   assert.equal(getClientErrorMessage(null, "Yüklenemedi."), "Yüklenemedi.");
   assert.equal(
-    getClientErrorMessage(new ClientApiError("Bu işlem için yetkiniz yok.", 403, null)),
-    "Bu işlem için yetkiniz yok."
+    getClientErrorMessage(new ClientApiError("Bu işlem için yetkin yok.", 403, null)),
+    "Bu işlem için yetkin yok."
   );
 });

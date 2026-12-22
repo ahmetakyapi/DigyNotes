@@ -49,7 +49,7 @@ function SettingsSection({
       <div>
         <p className="dn-eyebrow flex items-center gap-2">{label}</p>
         {note && (
-          <p className="mt-2 max-w-[220px] text-xs leading-5 text-[var(--text-faint)]">{note}</p>
+          <p className="mt-2 max-w-[220px] text-xs leading-5 text-[var(--text-muted)]">{note}</p>
         )}
       </div>
       <div className="min-w-0 space-y-5">{children}</div>
@@ -198,6 +198,13 @@ export default function ProfileSettingsPage() {
     },
     [profile?.username]
   );
+
+  const isDirty =
+    profile !== null &&
+    (username !== (profile.username ?? "") ||
+      bio !== (profile.bio ?? "") ||
+      avatarUrl !== (profile.avatarUrl ?? "") ||
+      isPublic !== profile.isPublic);
 
   const handleUsernameChange = (val: string) => {
     const normalized = val.toLowerCase().replace(/[^a-z0-9_]/g, "");
@@ -448,7 +455,7 @@ export default function ProfileSettingsPage() {
                     unoptimized
                   />
                 ) : (
-                  <span className="dn-display text-3xl italic text-[var(--gold)]">
+                  <span className="dn-display text-3xl text-[var(--gold)] italic">
                     {profile?.name.charAt(0).toLocaleUpperCase("tr-TR")}
                   </span>
                 )}
@@ -469,7 +476,7 @@ export default function ProfileSettingsPage() {
               Kullanıcı Adı
             </label>
             <div className="relative">
-              <span className="dn-mono absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[var(--text-muted)]">
+              <span className="dn-mono absolute top-1/2 left-4 -translate-y-1/2 text-sm text-[var(--text-muted)]">
                 @
               </span>
               <input
@@ -484,7 +491,7 @@ export default function ProfileSettingsPage() {
             </div>
             {usernameHint && <p className="mt-1.5 text-xs">{usernameHint}</p>}
             {username && (
-              <p className="dn-mono mt-1.5 text-[12.5px] tracking-[0.04em] text-[var(--text-faint)]">
+              <p className="dn-mono mt-1.5 text-[12.5px] tracking-[0.04em] text-[var(--text-muted)]">
                 /profile/{username}
               </p>
             )}
@@ -495,7 +502,7 @@ export default function ProfileSettingsPage() {
               <label htmlFor="settings-bio" className={`${labelClass} mb-0`}>
                 Hakkında
               </label>
-              <span className="dn-mono text-[12.5px] tabular-nums text-[var(--text-faint)]">
+              <span className="dn-mono text-[12.5px] text-[var(--text-muted)] tabular-nums">
                 {bio.length}/200
               </span>
             </div>
@@ -701,7 +708,7 @@ export default function ProfileSettingsPage() {
               {exportMessage.text}
             </div>
           )}
-          <p className="text-[11px] leading-5 text-[var(--text-faint)]">
+          <p className="text-[12px] leading-5 text-[var(--text-muted)]">
             İndirme başlamazsa sayfayı yenileyip tekrar dene ya da daha küçük olan CSV&apos;yi seç.
           </p>
         </SettingsSection>
@@ -709,14 +716,17 @@ export default function ProfileSettingsPage() {
 
       {/* LAYOUT: floating glass pill save bar — visibility status left, İptal + Kaydet right */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:pb-6">
-        <div className="pointer-events-auto mx-auto flex max-w-xl items-center justify-between gap-4 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pl-5 pr-2 backdrop-blur-xl">
-          <p className="flex min-w-0 items-center gap-2 truncate text-[12.5px] font-medium text-[var(--text-muted)]">
+        <div className="pointer-events-auto mx-auto flex max-w-xl items-center justify-between gap-4 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pr-2 pl-5 backdrop-blur-xl">
+          <p
+            role="status"
+            className="flex min-w-0 items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]"
+          >
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                isPublic ? "bg-[var(--gold)]" : "bg-[var(--text-faint)]"
+                isDirty ? "bg-[var(--gold)]" : "bg-[var(--text-faint)]"
               }`}
             />
-            {isPublic ? "Profilin herkese açık" : "Profilin gizli"}
+            <span className="truncate">{isDirty ? "Kaydedilmedi" : "Kayıtlı"}</span>
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
             <button
@@ -731,6 +741,7 @@ export default function ProfileSettingsPage() {
               onClick={handleSave}
               disabled={
                 saving ||
+                !isDirty ||
                 usernameStatus === "taken" ||
                 usernameStatus === "invalid" ||
                 usernameStatus === "checking"

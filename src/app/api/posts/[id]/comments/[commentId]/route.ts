@@ -30,7 +30,7 @@ export async function DELETE(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla silme işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla silme işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -45,7 +45,7 @@ export async function DELETE(
     }
 
     if (comment.userId !== userId && comment.post.userId !== userId) {
-      return NextResponse.json({ error: "Bu yorumu silme yetkiniz yok" }, { status: 403 });
+      return NextResponse.json({ error: "Bu yorumu silme yetkin yok" }, { status: 403 });
     }
 
     const branchIds = [commentId];

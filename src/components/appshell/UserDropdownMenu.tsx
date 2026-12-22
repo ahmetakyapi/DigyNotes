@@ -70,7 +70,7 @@ export function UserDropdownMenu({
             name={session.user?.name ?? ""}
             size={32}
             className="h-full w-full object-cover"
-            textClassName="text-xs font-bold text-accent-light"
+            textClassName="text-xs font-bold text-accent"
           />
         </div>
         <div className="min-w-0 flex-1">

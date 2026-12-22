@@ -180,7 +180,7 @@ export const FeedCard = memo(function FeedCard({
           href={`/posts/${post.id}#comments`}
           aria-label={`${post.commentCount} yorum`}
           title="Yorumlar"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
         >
           <ChatCircleIcon size={17} />
           <span className="dn-mono tabular-nums">{post.commentCount}</span>
@@ -189,11 +189,11 @@ export const FeedCard = memo(function FeedCard({
           postId={post.id}
           ownerId={author?.id ?? null}
           initialBookmarked={post.bookmarkedByMe}
-          className="!rounded-full"
+          className="relative after:absolute after:-inset-1.5"
         />
         <Link
           href={`/posts/${post.id}`}
-          className="group/open ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-[var(--gold)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
+          className="group/open ml-auto inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2 text-[13px] font-semibold whitespace-nowrap text-[var(--gold)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
         >
           Notu Aç
           <ArrowRightIcon

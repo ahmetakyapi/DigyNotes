@@ -23,7 +23,7 @@ export default function TagBadge({ tag, onClick, onRemove, active, href }: TagBa
 
   const content = (
     <>
-      <span className="text-accent/60">#</span>
+      <span className="text-accent">#</span>
       {tag.name}
     </>
   );

@@ -30,17 +30,10 @@ import { foldSearchText } from "@/lib/text";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 
-/** Two-digit nav-order index for fixed categories ("01" movies … "06" other), "00" otherwise. */
-function getCategoryIndex(category: string) {
-  const position = (FIXED_CATEGORIES as readonly string[]).indexOf(category);
-  return position === -1 ? "00" : String(position + 1).padStart(2, "0");
-}
-
 export default function CategoryPageClient({ params }: { params: { id: string } }) {
   const categoryName = normalizeCategory(decodeURIComponent(params.id));
   const categoryLabel = getCategoryLabel(categoryName);
   const travelCategory = isTravelCategory(categoryName);
-  const categoryIndex = getCategoryIndex(categoryName);
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -156,7 +149,6 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <PageHeader
-        index={categoryIndex}
         eyebrow="Kategori"
         title={
           <>
@@ -198,6 +190,7 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`${categoryLabel} içinde ara...`}
+            aria-label={`${categoryLabel} içinde ara`}
             className="h-9 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-8 pl-9 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition focus:border-accent/40 focus:ring-1 focus:ring-accent/10 sm:text-xs"
           />
           {searchQuery && (

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WINDOW_MS = 15 * 60_000;
-const RATE_LIMIT_MESSAGE = "Çok fazla deneme yaptın. Lütfen 15 dakika sonra tekrar dene.";
+const RATE_LIMIT_MESSAGE = "Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.";
 // Same answer whether or not the address has an account (no user enumeration).
 const SENT_MESSAGE = "Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik.";
 // Same answer time too: sending the mail takes a Resend round trip, an unknown address
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     if (!secret) {
       console.error("[forgot-password] NEXTAUTH_SECRET is not set");
       return NextResponse.json(
-        { error: "Şu anda bağlantı gönderilemiyor. Lütfen daha sonra tekrar dene." },
+        { error: "Şu anda bağlantı gönderilemiyor. Daha sonra tekrar dene." },
         { status: 500 }
       );
     }
@@ -74,6 +74,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, message: SENT_MESSAGE });
   } catch (error) {
-    return handleApiError(error, "Şu anda bağlantı gönderilemiyor. Lütfen daha sonra tekrar dene.");
+    return handleApiError(error, "Şu anda bağlantı gönderilemiyor. Daha sonra tekrar dene.");
   }
 }

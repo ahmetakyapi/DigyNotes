@@ -10,7 +10,7 @@ export class ClientApiError extends Error {
   }
 }
 
-const SESSION_EXPIRED_MESSAGE = "Oturumunuz sona ermiş olabilir. Lütfen tekrar giriş yapın.";
+const SESSION_EXPIRED_MESSAGE = "Oturumun sona ermiş olabilir. Tekrar giriş yap.";
 const NETWORK_ERROR_MESSAGE = "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.";
 
 function isStatusMatch(status: number, expected: number | number[]) {
@@ -26,11 +26,11 @@ function normalizeApiMessage(message: string, status: number, fallbackMessage: s
   }
 
   if (trimmed === "Forbidden") {
-    return "Bu işlem için yetkiniz yok.";
+    return "Bu işlem için yetkin yok.";
   }
 
   if (trimmed === "Missing required fields") {
-    return "Lütfen zorunlu alanları doldurun.";
+    return "Zorunlu alanları doldur.";
   }
 
   if (

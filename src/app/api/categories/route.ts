@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla kategori oluşturdunuz. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla kategori oluşturdun. Biraz sonra tekrar dene."
       );
     }
 

@@ -369,7 +369,7 @@ export default function CommandPalette() {
               {flatList.length === 0 ? (
                 <li className="px-4 py-12 text-center">
                   <p className="dn-display text-2xl italic text-[var(--text-secondary)]">
-                    {searching ? "Arşivde aranıyor…" : "Eşleşen bir şey yok."}
+                    {searching ? "Arşivde aranıyor…" : "Eşleşen bir şey yok"}
                   </p>
                   <p className="mt-2 text-[12px] font-medium text-[var(--text-muted)]">
                     Başlık, yönetmen, yazar ya da etiket dene

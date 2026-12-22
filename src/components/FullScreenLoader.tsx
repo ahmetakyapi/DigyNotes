@@ -10,7 +10,7 @@ interface Props {
 /* LAYOUT: Full-viewport ink curtain.
    CENTER: typographic wordmark, a hairline track with a sweeping accent segment below it,
            mono status message. Fades out over 700ms when `show` turns false. */
-export function FullScreenLoader({ show, message = "Notlarınız yükleniyor" }: Props) {
+export function FullScreenLoader({ show, message = "Notların yükleniyor" }: Props) {
   const [mounted, setMounted] = useState(show);
 
   useEffect(() => {

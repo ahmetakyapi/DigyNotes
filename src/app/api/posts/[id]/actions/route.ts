@@ -35,7 +35,7 @@ export async function POST(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla işlem yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla işlem yaptın. Biraz sonra tekrar dene."
       );
     }
 

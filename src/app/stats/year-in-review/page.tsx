@@ -34,7 +34,11 @@ import {
 } from "@/lib/stats-insights";
 import { ResilientImage } from "@/components/ResilientImage";
 import { Em } from "@/components/ui/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatRating, getIstanbulDateParts } from "@/lib/number-format";
+
+import type { YearComparison as YearComparisonData } from "@/lib/year-compare";
+import { YearComparison } from "./YearComparison";
 
 /* ── Types ── */
 interface YearData {
@@ -57,6 +61,8 @@ interface YearData {
     creator: string | null;
   }[];
   ratingDistribution: { label: string; count: number }[];
+  /** Null when there are no notes in the year before. */
+  comparison: YearComparisonData | null;
   firstPost: { id: string; title: string; category: string; createdAt: string };
   lastPost: { id: string; title: string; category: string; createdAt: string };
 }
@@ -197,31 +203,24 @@ export default function YearInReviewPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <YearHero year={year} onYearChange={setYear} max={currentYear}>
           <p className="max-w-xl text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            Bu yıl henüz not eklemedin.
+            {year === currentYear
+              ? "Bu yıl henüz not eklemedin."
+              : `${year} yılında not eklememişsin.`}
           </p>
         </YearHero>
 
-        <div className="mt-12 rounded-[28px] border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-16 text-center sm:py-20">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-accent/25 bg-accent/10">
-            <CalendarBlankIcon size={26} weight="duotone" className="text-[var(--gold)]" />
-          </div>
-          <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
-            {year} yılında henüz not eklenmemiş
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-            Not eklemeye başladığında yılın özeti burada görünecek. Ne kadar çok not, puan ve etiket
-            eklersen özetin o kadar dolu olur.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {["Düzenli Not Ekle", "Puan Ver", "Etiket Kullan"].map((tip) => (
-              <span
-                key={tip}
-                className="rounded-full border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-muted)]"
-              >
-                {tip}
-              </span>
-            ))}
-          </div>
+        <div className="mt-12">
+          <EmptyState
+            icon={<CalendarBlankIcon size={22} weight="duotone" />}
+            title={
+              <>
+                {year} İçin <Em>Notun</Em> Yok
+              </>
+            }
+            description="Bu yıla not ekledikçe özetin burada oluşur. Puan ve etiket eklersen daha dolu görünür."
+            primary={{ label: "Not Ekle", href: "/new-post" }}
+            secondary={{ label: "Tüm İstatistikler", href: "/stats" }}
+          />
         </div>
       </main>
     );
@@ -272,6 +271,16 @@ export default function YearInReviewPage() {
           <BigNumber label="En Uzun Seri" value={data.maxStreak} unit="gün" />
         </div>
       </Chapter>
+
+      {/* ═══ Chapter: Geçen Yıl ═══ */}
+      {data.comparison && (
+        <Chapter
+          kicker="Geçen Yıla Göre"
+          statement={<YearStatement comparison={data.comparison} />}
+        >
+          <YearComparison year={data.year} data={data.comparison} />
+        </Chapter>
+      )}
 
       {/* ═══ Chapter: Odak ═══ */}
       <Chapter
@@ -381,10 +390,10 @@ export default function YearInReviewPage() {
                   {/* Rank */}
                   <span
                     className={`dn-display w-10 shrink-0 text-4xl leading-none italic sm:w-14 sm:text-5xl sm:leading-none ${
-                      idx === 0 ? "text-[var(--gold)]" : "text-[var(--text-faint)]"
+                      idx === 0 ? "text-[var(--gold)]" : "text-[var(--text-muted)]"
                     }`}
                   >
-                    {String(idx + 1).padStart(2, "0")}
+                    {idx + 1}
                   </span>
 
                   {/* Poster */}
@@ -539,6 +548,24 @@ export default function YearInReviewPage() {
    Sub-Components
    ══════════════════════════════════════════════ */
 
+function YearStatement({ comparison }: { comparison: YearComparisonData }) {
+  const difference = comparison.current.totalPosts - comparison.previous.totalPosts;
+  const since = comparison.partial ? "Geçen yılın aynı döneminden" : "Bir önceki yıldan";
+  if (difference === 0) {
+    return (
+      <>
+        {comparison.partial ? "Geçen yılın aynı dönemiyle" : "Bir önceki yılla"} <Em>aynı</Em>{" "}
+        sayıda not aldın
+      </>
+    );
+  }
+  return (
+    <>
+      {since} <Em>{Math.abs(difference)}</Em> not {difference > 0 ? "fazla" : "az"} yazdın
+    </>
+  );
+}
+
 /* LAYOUT: hero — mono eyebrow + back pill, giant year, mono year pills, intro copy slot */
 function YearHero({
   year,
@@ -557,7 +584,7 @@ function YearHero({
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/stats"
-          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
+          className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
         >
           Tüm İstatistikler
           <ArrowRightIcon
@@ -614,7 +641,7 @@ function YearSelector({
           type="button"
           onClick={() => onChange(y)}
           aria-pressed={y === year}
-          className={`dn-mono cursor-pointer rounded-full border px-3.5 py-2 text-[11px] tracking-[0.12em] transition-colors duration-200 ease-out-expo active:scale-95 ${
+          className={`h-10 cursor-pointer rounded-full border px-3 text-[13.5px] font-medium tabular-nums transition-colors duration-200 ease-out-expo active:scale-95 sm:px-4 ${
             y === year
               ? "border-accent bg-accent text-[var(--text-on-accent)]"
               : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
@@ -689,7 +716,7 @@ function BigNumber({
       >
         {value}
         {unit && (
-          <span className="dn-mono ml-2 align-baseline text-[11px] tracking-[0.12em] text-[var(--text-muted)] not-italic">
+          <span className="ml-1.5 align-baseline font-sans text-[14px] tracking-normal text-[var(--text-muted)] not-italic">
             {unit}
           </span>
         )}

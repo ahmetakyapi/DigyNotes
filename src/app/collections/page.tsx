@@ -195,27 +195,27 @@ export default function CollectionsPage() {
           <label className="block">
             <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
               Başlık
-              <span className="text-[var(--text-faint)]">{title.length}/80</span>
+              <span className="text-[var(--text-muted)]">{title.length}/80</span>
             </span>
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={80}
-              placeholder="Örn. 2024'te izlediklerim"
-              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent/50 sm:text-sm"
+              placeholder="Örn. Bu yıl izlediklerim"
+              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
             />
           </label>
           <label className="block">
             <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
               Açıklama
-              <span className="text-[var(--text-faint)]">{description.length}/400</span>
+              <span className="text-[var(--text-muted)]">{description.length}/400</span>
             </span>
             <input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               maxLength={400}
               placeholder="Bu koleksiyonda neler var? Kısaca yaz"
-              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent/50 sm:text-sm"
+              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
             />
           </label>
           <button
@@ -235,13 +235,13 @@ export default function CollectionsPage() {
             <MagnifyingGlassIcon
               size={14}
               weight="bold"
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
             />
             <input
               value={collectionQuery}
               onChange={(event) => setCollectionQuery(event.target.value)}
               placeholder="Koleksiyonlarda ara..."
-              className="h-10 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pl-10 pr-4 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition-colors duration-200 focus:border-accent/50 sm:text-sm"
+              className="h-10 w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] pr-4 pl-10 text-[16px] text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm"
             />
           </label>
         </div>

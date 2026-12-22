@@ -38,7 +38,7 @@ const CLIENT_PRISMA_STATUS: Record<string, number> = { P2002: 400, P2003: 400, P
  */
 export function handleApiError(
   error: unknown,
-  fallbackMessage = "Bir hata oluştu. Lütfen tekrar deneyin."
+  fallbackMessage = "Bir hata oluştu. Tekrar dene."
 ) {
   // Next's own control-flow signals (dynamic usage during build, redirect(), notFound())
   // must reach the framework, not turn into a logged 500.

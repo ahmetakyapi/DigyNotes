@@ -37,7 +37,7 @@ export interface CommentThreadContext {
 const MAX_INDENT_DEPTH = 3;
 
 const ghostButton =
-  "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-10 cursor-pointer sm:h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function CommentItem({
   comment,
@@ -200,7 +200,7 @@ export function CommentItem({
                     <button
                       type="button"
                       onClick={() => ctx.onToggleReply(comment)}
-                      className="h-8 cursor-pointer rounded-full px-3 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                      className="h-10 cursor-pointer sm:h-8 rounded-full px-3 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
                     >
                       İptal
                     </button>
@@ -208,7 +208,7 @@ export function CommentItem({
                       type="button"
                       onClick={() => ctx.onSubmitReply(comment.id)}
                       disabled={ctx.isSubmittingReply || !ctx.replyText.trim()}
-                      className="h-8 cursor-pointer rounded-full bg-accent px-4 text-[12px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="h-10 cursor-pointer sm:h-8 rounded-full bg-accent px-4 text-[12px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {ctx.isSubmittingReply ? "Gönderiliyor..." : "Yanıtla"}
                     </button>

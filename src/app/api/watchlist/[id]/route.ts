@@ -22,7 +22,7 @@ export async function DELETE(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla işlem yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla işlem yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -35,7 +35,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Watchlist kaydı bulunamadı" }, { status: 404 });
     }
     if (item.userId !== userId) {
-      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
+      return NextResponse.json({ error: "Bu işlem için yetkin yok" }, { status: 403 });
     }
 
     await prisma.wishlist.delete({ where: { id: params.id } });

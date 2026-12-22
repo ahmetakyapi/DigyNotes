@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla kaydetme işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla kaydetme işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -169,7 +169,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (post.userId === userId) {
-      return NextResponse.json({ error: "Kendi notunuzu kaydedemezsiniz" }, { status: 400 });
+      return NextResponse.json({ error: "Kendi notunu kaydedemezsin" }, { status: 400 });
     }
 
     await prisma.bookmark.upsert({
@@ -199,7 +199,7 @@ export async function DELETE(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla işlem yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla işlem yaptın. Biraz sonra tekrar dene."
       );
     }
 

@@ -23,6 +23,7 @@ import {
   getTopItem,
 } from "@/lib/stats-insights";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatRating } from "@/lib/number-format";
 import { Reveal } from "./Reveal";
 import { NoteCalendar } from "@/components/stats/NoteCalendar";
@@ -152,22 +153,16 @@ export default function PersonalStatsPage() {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <StatsHeader />
-        <div className="rounded-[24px] border border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-16 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-accent/25 bg-accent/10">
-            <ChartBarIcon size={24} weight="duotone" className="text-[var(--gold)]" />
-          </div>
-          <p className="text-lg font-semibold text-[var(--text-primary)]">Henüz notun yok.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--text-muted)]">
-            İlk notunu eklediğinde istatistiklerin burada görünmeye başlar. Notlarına puan, durum ve
-            etiket ekledikçe burada daha çok şey göreceksin.
-          </p>
-          <Link
-            href="/new-post"
-            className="mt-6 inline-flex cursor-pointer rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-95"
-          >
-            İlk Notunu Yaz
-          </Link>
-        </div>
+        <EmptyState
+          icon={<ChartBarIcon size={22} weight="duotone" />}
+          title={
+            <>
+              Henüz <Em>Notun</Em> Yok
+            </>
+          }
+          description="İlk notunu eklediğinde istatistiklerin burada görünmeye başlar. Puan, durum ve etiket ekledikçe daha çok şey göreceksin."
+          primary={{ label: "İlk Notunu Yaz", href: "/new-post" }}
+        />
       </main>
     );
   }

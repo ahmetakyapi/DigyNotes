@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
 import { buildRatingDistribution } from "@/lib/rating-distribution";
+import { compareYears } from "@/lib/year-compare";
 import { getIstanbulDateParts, getIstanbulYearStart } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -53,30 +54,42 @@ export async function GET(request: NextRequest) {
     const startDate = getIstanbulYearStart(year);
     const endDate = getIstanbulYearStart(year + 1);
 
-    const posts = await prisma.post.findMany({
-      where: {
-        userId,
-        isDeleted: false,
-        isDraft: false,
-        createdAt: { gte: startDate, lt: endDate },
-      },
-      select: {
-        id: true,
-        title: true,
-        category: true,
-        rating: true,
-        status: true,
-        image: true,
-        creator: true,
-        createdAt: true,
-        tags: {
-          include: {
-            tag: { select: { name: true } },
+    const [posts, previousPosts] = await Promise.all([
+      prisma.post.findMany({
+        where: {
+          userId,
+          isDeleted: false,
+          isDraft: false,
+          createdAt: { gte: startDate, lt: endDate },
+        },
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          rating: true,
+          status: true,
+          image: true,
+          creator: true,
+          createdAt: true,
+          tags: {
+            include: {
+              tag: { select: { name: true } },
+            },
           },
         },
-      },
-      orderBy: { createdAt: "asc" },
-    });
+        orderBy: { createdAt: "asc" },
+      }),
+      // Only what the comparison counts.
+      prisma.post.findMany({
+        where: {
+          userId,
+          isDeleted: false,
+          isDraft: false,
+          createdAt: { gte: getIstanbulYearStart(year - 1), lt: startDate },
+        },
+        select: { createdAt: true, rating: true },
+      }),
+    ]);
 
     if (posts.length === 0) {
       return NextResponse.json({
@@ -186,6 +199,7 @@ export async function GET(request: NextRequest) {
       monthlySeries,
       topTags,
       topRated,
+      comparison: compareYears(year, posts, previousPosts),
       ratingDistribution: buildRatingDistribution(posts.map((post) => post.rating)),
       firstPost: {
         id: firstPost.id,

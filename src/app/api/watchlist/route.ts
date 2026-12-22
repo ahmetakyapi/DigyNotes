@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla izleme listesi işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla izleme listesi işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -80,6 +80,13 @@ export async function POST(req: NextRequest) {
       typeof body.externalRating === "number" && Number.isFinite(body.externalRating)
         ? body.externalRating
         : null;
+
+    // "Geri Al" sends the removed entry back with its date; anything else starts now.
+    const sentAddedAt = typeof body.addedAt === "string" ? new Date(body.addedAt) : null;
+    const addedAt =
+      sentAddedAt && sentAddedAt.getTime() > 0 && sentAddedAt.getTime() <= Date.now()
+        ? sentAddedAt
+        : undefined;
 
     if (
       !category ||
@@ -109,6 +116,7 @@ export async function POST(req: NextRequest) {
         excerpt: excerpt || null,
         externalRating,
         externalId,
+        addedAt,
       },
       update: {
         title,

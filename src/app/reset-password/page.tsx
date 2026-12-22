@@ -133,7 +133,6 @@ function ResetPasswordForm() {
 
   const publishError = (message: string) => {
     setError(message);
-    toast.error(message);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -142,7 +141,7 @@ function ResetPasswordForm() {
     setError("");
 
     if (password.length < 8) {
-      publishError("Yeni şifre en az 8 karakter olmalıdır.");
+      publishError("Yeni şifre en az 8 karakter olmalı.");
       return;
     }
     if (password.length > 128) {
@@ -213,8 +212,7 @@ function ResetPasswordForm() {
               type="button"
               onClick={() => setShowPw(!showPw)}
               aria-label={showPw ? "Şifreyi gizle" : "Şifreyi göster"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
-              tabIndex={-1}
+              className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
             >
               <EyeToggleIcon visible={showPw} />
             </button>

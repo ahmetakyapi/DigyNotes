@@ -22,7 +22,7 @@ export async function DELETE(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla kategori işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla kategori işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -37,7 +37,7 @@ export async function DELETE(
 
     // Legacy global rows (userId: null) belong to no one, so they can't be deleted here either.
     if (category.userId !== userId) {
-      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
+      return NextResponse.json({ error: "Bu işlem için yetkin yok" }, { status: 403 });
     }
 
     await prisma.category.deleteMany({ where: { id: params.id, userId } });

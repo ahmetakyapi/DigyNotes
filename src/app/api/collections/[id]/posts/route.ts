@@ -19,7 +19,7 @@ async function checkCollectionOwnership(id: string, userId: string) {
   }
 
   if (collection.userId !== userId) {
-    return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
+    return NextResponse.json({ error: "Bu işlem için yetkin yok" }, { status: 403 });
   }
 
   return null;
@@ -58,7 +58,7 @@ async function consumeCollectionPostsRateLimit(req: NextRequest, userId: string)
     ? null
     : createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla koleksiyon işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla koleksiyon işlemi yaptın. Biraz sonra tekrar dene."
       );
 }
 
@@ -100,7 +100,7 @@ export async function POST(
 
     if (!post) {
       return NextResponse.json(
-        { error: "Koleksiyona sadece kendi notlarınızı ekleyebilirsiniz" },
+        { error: "Koleksiyona sadece kendi notlarını ekleyebilirsin" },
         { status: 400 }
       );
     }

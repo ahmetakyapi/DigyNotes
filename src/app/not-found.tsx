@@ -7,7 +7,6 @@ export const metadata: Metadata = {
 };
 
 /* LAYOUT: Full-height centred editorial 404 (works standalone and inside AppShell).
-   - mono eyebrow "(404) — Sayfa Bulunamadı"
    - giant "4 [capsule] 4": the zero is an empty film frame (dashed capsule + accent dot)
    - Title Case headline with serif-italic accent, one-line copy, two pill actions
    - mono footer line
@@ -26,7 +25,7 @@ export default function NotFound() {
       >
         <span>4</span>
         <span className="relative inline-flex h-[0.74em] w-[1.25em] items-center justify-center rounded-full border-2 border-dashed border-[var(--text-faint)]">
-          <span className="text-[0.09em] font-medium text-[var(--text-muted)]">Yok</span>
+          <span className="text-[max(0.15em,18px)] font-semibold tracking-normal leading-none text-[var(--text-muted)]">Yok</span>
           <span className="absolute -right-[0.02em] -top-[0.02em] h-[0.12em] w-[0.12em] animate-pulse rounded-full bg-[var(--gold)]" />
         </span>
         <span>4</span>

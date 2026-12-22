@@ -1,9 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import { AuthShell } from "@/components/AuthShell";
 import { WelcomeCover, queueWelcome } from "@/components/intro/Welcome";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
@@ -11,6 +10,7 @@ import { getSafeCallbackPath } from "@/lib/safe-redirect";
 
 export default function LoginPage() {
   const router = useRouter();
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,7 +27,7 @@ export default function LoginPage() {
 
   const publishError = (message: string) => {
     setError(message);
-    toast.error(message);
+    passwordRef.current?.focus();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +45,7 @@ export default function LoginPage() {
 
       // Thrown by authorize() in src/lib/auth.ts when the per-address or per-IP limit is hit.
       if (result?.error === "RATE_LIMITED") {
-        publishError("Çok fazla deneme yaptın. Lütfen birkaç dakika sonra tekrar dene.");
+        publishError("Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene.");
         return;
       }
       if (result?.error) {
@@ -67,7 +67,7 @@ export default function LoginPage() {
       router.push(getSafeCallbackPath(callbackUrl, window.location.origin));
       router.refresh();
     } catch {
-      publishError("Giriş şu anda tamamlanamadı. Lütfen tekrar deneyin.");
+      publishError("Giriş şu anda tamamlanamadı. Tekrar dene.");
     } finally {
       setLoading(false);
     }
@@ -120,6 +120,7 @@ export default function LoginPage() {
             </div>
             <div className="relative">
               <input
+                ref={passwordRef}
                 id="login-password"
                 type={showPw ? "text" : "password"}
                 value={password}
@@ -133,8 +134,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Şifreyi gizle" : "Şifreyi göster"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
-                tabIndex={-1}
+                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
               >
                 {showPw ? (
                   <svg

@@ -73,7 +73,7 @@ export async function PATCH(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla koleksiyon işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla koleksiyon işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -87,7 +87,7 @@ export async function PATCH(
     }
 
     if (existing.userId !== userId) {
-      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
+      return NextResponse.json({ error: "Bu işlem için yetkin yok" }, { status: 403 });
     }
 
     const body = await safeParseBody(req);
@@ -143,7 +143,7 @@ export async function DELETE(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla koleksiyon sildiniz. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla koleksiyon sildin. Biraz sonra tekrar dene."
       );
     }
 
@@ -157,7 +157,7 @@ export async function DELETE(
     }
 
     if (existing.userId !== userId) {
-      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
+      return NextResponse.json({ error: "Bu işlem için yetkin yok" }, { status: 403 });
     }
 
     await prisma.collection.delete({ where: { id: params.id } });

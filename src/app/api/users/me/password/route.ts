@@ -26,7 +26,7 @@ export async function PUT(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla deneme yaptınız. Lütfen 15 dakika sonra tekrar deneyin."
+        "Çok fazla deneme yaptın. 15 dakika sonra tekrar dene."
       );
     }
 
@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest) {
     }
 
     if (newPassword.length < 8) {
-      return NextResponse.json({ error: "Yeni şifre en az 8 karakter olmalıdır" }, { status: 400 });
+      return NextResponse.json({ error: "Yeni şifre en az 8 karakter olmalı" }, { status: 400 });
     }
 
     if (newPassword.length > 128) {
@@ -82,6 +82,6 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    return handleApiError(error, "Şifre değiştirilemedi. Lütfen tekrar deneyin.");
+    return handleApiError(error, "Şifre değiştirilemedi. Tekrar dene.");
   }
 }

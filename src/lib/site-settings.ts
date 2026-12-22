@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 export const DEFAULT_SITE_SETTINGS = {
   registrationEnabled: "true",
   maintenanceMode: "false",
-  maintenanceMessage: "Site şu anda bakımda. Lütfen daha sonra tekrar deneyin.",
+  maintenanceMessage: "Site şu anda bakımda. Daha sonra tekrar dene.",
 } as const;
 
 type SiteSettingKey = keyof typeof DEFAULT_SITE_SETTINGS;

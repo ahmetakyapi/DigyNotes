@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MagnifyingGlassIcon, XIcon, ArrowLeftIcon, UserCircleIcon } from "@phosphor-icons/react";
 import { AvatarImage } from "@/components/AvatarImage";
@@ -30,6 +31,9 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userSearchIdRef = useRef(0);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  /** The trigger is unmounted while the search is open, so its focus is restored on return. */
+  const restoreFocusRef = useRef(false);
 
   // Only one input is visible: the mobile overlay below sm, the inline one from sm up
   const focusVisibleInput = useCallback((select = false) => {
@@ -51,6 +55,9 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
     if (open) {
       // Slight delay so the overlay renders first
       requestAnimationFrame(() => focusVisibleInput());
+    } else if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      triggerRef.current?.focus({ preventScroll: true });
     }
   }, [open, focusVisibleInput]);
 
@@ -149,6 +156,32 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
     cancelUserSearch();
   };
 
+  /** Closed without going anywhere (Escape, back arrow): the focus returns to "Ara". */
+  const dismissSearch = () => {
+    restoreFocusRef.current = true;
+    closeSearch();
+  };
+
+  const handleOverlayKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dismissSearch();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const items = overlayRef.current?.querySelectorAll<HTMLElement>("button, input, a[href]");
+    if (!items?.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   const buildNotesHref = useCallback(
     (q: string) => {
       const params =
@@ -168,8 +201,7 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
     [pathname, searchParams]
   );
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const runSearch = () => {
     const q = query.trim();
     if (q.startsWith("@")) {
       const username = q.slice(1).trim().replace(/^@+/, "");
@@ -185,6 +217,11 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
       router.push(buildNotesHref(""));
     }
     closeSearch();
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    runSearch();
   };
 
   const clear = () => {
@@ -210,6 +247,8 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
   if (!open) {
     return (
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen(true)}
         className={
           isMobileFull
@@ -228,6 +267,23 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
   /* ── Shared results content ── */
   const resultsContent = (
     <>
+      {/* Notes are searched on /notes; this row says so while typing. */}
+      {!isUserMode && query.trim() && (
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] sm:absolute sm:top-full sm:right-0 sm:left-0 sm:z-50 sm:mt-1">
+          <button
+            type="button"
+            onClick={runSearch}
+            className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-200 hover:bg-[var(--bg-raised)] focus-visible:outline-offset-[-2px]"
+          >
+            <MagnifyingGlassIcon size={15} className="shrink-0 text-[var(--gold)]" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-sm text-[var(--text-secondary)]">
+              <span className="font-semibold text-[var(--text-primary)]">{query.trim()}</span> için
+              notlarında ara
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* User results */}
       {isUserMode && query.length > 1 && (
         <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-card)] sm:absolute sm:top-full sm:right-0 sm:left-0 sm:z-50 sm:mt-1">
@@ -282,74 +338,79 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
   /* ── Desktop: inline input (as before) ── */
   return (
     <>
-      {/* ▸ Mobile fullscreen overlay */}
-      <div
-        ref={overlayRef}
-        className="fixed inset-0 z-[60] flex flex-col bg-[var(--bg-base)] sm:hidden"
-        style={{ height: "100dvh" }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Arama"
-      >
-        {/* Top bar */}
+      {/* ▸ Mobile fullscreen overlay. In a portal: the header's stacking context would keep
+          it under the bottom tab bar. */}
+      {createPortal(
         <div
-          className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-header)] px-3 pt-4 pb-3"
-          style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 1rem))" }}
+          ref={overlayRef}
+          onKeyDown={handleOverlayKeyDown}
+          className="fixed inset-0 z-[60] flex flex-col bg-[var(--bg-base)] sm:hidden"
+          style={{ height: "100dvh" }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Arama"
         >
-          <button
-            type="button"
-            onClick={closeSearch}
-            aria-label="Aramayı Kapat"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          {/* Top bar */}
+          <div
+            className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-header)] px-3 pt-4 pb-3"
+            style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 1rem))" }}
           >
-            <ArrowLeftIcon size={20} weight="bold" />
-          </button>
-          <form
-            onSubmit={submit}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2.5"
-          >
-            {isUserMode ? (
-              <UserCircleIcon size={14} className="shrink-0 text-[var(--gold)]" weight="bold" />
-            ) : (
-              <MagnifyingGlassIcon size={14} className="shrink-0 text-[var(--text-muted)]" />
-            )}
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={handleChange}
-              placeholder="Ara... veya @kullanıcı"
-              data-search-input="true"
-              className="min-w-0 flex-1 bg-transparent text-[16px] leading-tight text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden sm:text-sm sm:leading-5"
-              onKeyDown={(e) => e.key === "Escape" && closeSearch()}
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  cancelUserSearch();
-                }}
-                aria-label="Aramayı Temizle"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
-              >
-                <XIcon size={12} />
-              </button>
-            )}
-          </form>
-        </div>
+            <button
+              type="button"
+              onClick={dismissSearch}
+              aria-label="Aramayı Kapat"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeftIcon size={20} weight="bold" />
+            </button>
+            <form
+              onSubmit={submit}
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2.5"
+            >
+              {isUserMode ? (
+                <UserCircleIcon size={14} className="shrink-0 text-[var(--gold)]" weight="bold" />
+              ) : (
+                <MagnifyingGlassIcon size={14} className="shrink-0 text-[var(--text-muted)]" />
+              )}
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={handleChange}
+                placeholder="Ara... veya @kullanıcı"
+                aria-label="Notlarda ya da kullanıcılarda ara"
+                data-search-input="true"
+                className="min-w-0 flex-1 bg-transparent text-[16px] leading-tight text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden sm:text-sm sm:leading-5"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    cancelUserSearch();
+                  }}
+                  aria-label="Aramayı Temizle"
+                  className="-my-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
+                >
+                  <XIcon size={12} />
+                </button>
+              )}
+            </form>
+          </div>
 
-        {/* Results area */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
-          {!query.trim() && (
-            <div className="py-12 text-center">
-              <MagnifyingGlassIcon size={32} className="mx-auto mb-3 text-[var(--text-faint)]" />
-              <p className="text-sm text-[var(--text-muted)]">Not başlığı veya @kullanıcı ara</p>
-            </div>
-          )}
-          {resultsContent}
-        </div>
-      </div>
+          {/* Results area */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+            {!query.trim() && (
+              <div className="py-12 text-center">
+                <MagnifyingGlassIcon size={32} className="mx-auto mb-3 text-[var(--text-faint)]" />
+                <p className="text-sm text-[var(--text-muted)]">Not başlığı veya @kullanıcı ara</p>
+              </div>
+            )}
+            {resultsContent}
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* ▸ Desktop inline (unchanged behaviour) */}
       <div ref={containerRef} className="relative hidden sm:block">
@@ -370,11 +431,12 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
             value={query}
             onChange={handleChange}
             placeholder="Ara... veya @kullanıcı"
+            aria-label="Notlarda ya da kullanıcılarda ara"
             data-search-input="true"
             className={`bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-hidden ${
               isMobileFull ? "min-w-0 flex-1" : "w-52"
             }`}
-            onKeyDown={(e) => e.key === "Escape" && closeSearch()}
+            onKeyDown={(e) => e.key === "Escape" && dismissSearch()}
           />
           {query && (
             <button

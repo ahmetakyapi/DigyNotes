@@ -37,6 +37,7 @@ import { ReadingProgress } from "@/components/ReadingProgress";
 import { NoteToc } from "@/components/NoteToc";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
+import { showUndoToast } from "@/components/undo-toast";
 import toast from "react-hot-toast";
 import { formatNoteDate } from "@/lib/note-date";
 
@@ -238,6 +239,24 @@ export default function PostDetailClient({
     }, 2600);
   };
 
+  const restoreDeletedNote = async () => {
+    try {
+      await requestJson<{ success: boolean }>(
+        `/api/posts/${params.id}/actions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "restore" }),
+        },
+        "Not geri alınamadı."
+      );
+      router.push(`/posts/${params.id}`);
+      router.refresh();
+    } catch (error) {
+      toast.error(getClientErrorMessage(error, "Not geri alınamadı."));
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (isDeleting) return;
     setIsDeleting(true);
@@ -248,7 +267,10 @@ export default function PostDetailClient({
         "Not silinemedi."
       );
       setIsModalOpen(false);
-      toast.success("Not silindi");
+      // Deleting is soft: the owner can take it back from the toast. Restoring is owner-only,
+      // so an admin who deleted someone else's note gets the plain message.
+      if (isOwnPost) showUndoToast("Not silindi", () => void restoreDeletedNote(), "note-undo");
+      else toast.success("Not silindi");
       router.push("/notes");
     } catch (error) {
       toast.error(getClientErrorMessage(error, "Not silinemedi."));
@@ -465,7 +487,7 @@ export default function PostDetailClient({
               <Link href="/notes" className="transition-colors hover:text-[var(--gold)]">
                 Notlar
               </Link>
-              <span className="text-[var(--border)]">›</span>
+              <span aria-hidden>›</span>
               <Link
                 href={`/category/${encodeURIComponent(categorySlug)}`}
                 className="transition-colors hover:text-[var(--gold)]"
@@ -487,11 +509,11 @@ export default function PostDetailClient({
                   Keşfet
                 </Link>
               )}
-              <span className="text-[var(--border)]">›</span>
+              <span aria-hidden>›</span>
               <span>{categoryLabel}</span>
             </>
           )}
-          <span className="text-[var(--border)]">›</span>
+          <span aria-hidden>›</span>
           <span className="max-w-[180px] truncate text-[var(--text-secondary)] sm:max-w-xs">
             {displayTitle.length > 35 ? displayTitle.slice(0, 35) + "…" : displayTitle}
           </span>
@@ -1087,8 +1109,12 @@ export default function PostDetailClient({
         onClose={() => setIsModalOpen(false)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
-        title="Yazıyı Sil"
-        message="Bu yazıyı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+        title="Notu Sil"
+        message={
+          isOwnPost
+            ? "Bu not listelerinden ve profilinden kalkar. Vazgeçersen, silince çıkan Geri Al düğmesine bas."
+            : "Not herkes için kaldırılır."
+        }
       />
     </main>
   );

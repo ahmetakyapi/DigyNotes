@@ -44,7 +44,7 @@ export function PageHeader({
       {actions && <div className="mb-4 flex items-center justify-end gap-2">{actions}</div>}
 
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h1 className="max-w-[760px] overflow-hidden pb-[0.06em] pt-[0.12em] text-[clamp(2.4rem,6vw,4.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)] [text-wrap:balance]">
+        <h1 className="-mr-[0.12em] max-w-[760px] overflow-hidden pr-[0.12em] pb-[0.06em] pt-[0.12em] text-[clamp(2.4rem,6vw,4.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)] [text-wrap:balance]">
           <motion.span
             className="block"
             initial={skipEntrance ? false : { y: "105%" }}

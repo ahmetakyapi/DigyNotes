@@ -385,13 +385,14 @@ export default function UserDetailPage({
                   </p>
                 }
               />
-              <div className="mb-5 inline-flex flex-wrap rounded-full border border-[var(--border)] bg-[var(--bg-base)] p-1">
+              <div className="scrollbar-hide mb-5 inline-flex max-w-full overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg-base)] p-1">
                 {RANGE_OPTIONS.map((opt) => (
                   <button
                     key={opt.key}
                     type="button"
                     onClick={() => handleRangeChange(opt.key)}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-200 ease-out-expo active:scale-95 ${
+                    aria-pressed={range === opt.key}
+                    className={`min-h-10 shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] whitespace-nowrap sm:min-h-8 font-semibold transition-colors duration-200 ease-out-expo active:scale-95 ${
                       range === opt.key
                         ? "bg-accent text-[var(--text-on-accent)]"
                         : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

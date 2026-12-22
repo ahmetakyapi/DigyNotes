@@ -124,8 +124,8 @@ export function BookmarkButton({
         title={tooltipLabel}
         className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
           bookmarked
-            ? "border-accent/40 bg-accent/10 text-accent-light"
-            : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-accent/30 hover:text-accent-light"
+            ? "border-accent/40 bg-accent/10 text-accent"
+            : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-accent/30 hover:text-accent"
         } ${className}`}
       >
         <BookmarkSimpleIcon size={16} weight={bookmarked ? "fill" : "regular"} />

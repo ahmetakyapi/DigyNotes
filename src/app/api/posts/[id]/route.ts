@@ -70,7 +70,7 @@ export async function PUT(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla güncelleme yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla güncelleme yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -219,7 +219,7 @@ export async function DELETE(
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla silme işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla silme işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 

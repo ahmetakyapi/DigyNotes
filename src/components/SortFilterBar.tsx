@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { XIcon } from "@phosphor-icons/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 export type { SortOption, SortFilterState } from "@/lib/sort-filter-utils";
@@ -44,7 +45,7 @@ const MIN_RATING_OPTIONS = [
 ];
 
 const MAX_RATING_OPTIONS = [
-  { value: 0, label: "Maks. puan" },
+  { value: 0, label: "En çok puan" },
   { value: 2.5, label: "2,5" },
   { value: 3, label: "3" },
   { value: 4, label: "4" },
@@ -120,7 +121,7 @@ export function SortFilterBar({
       <div className="w-full sm:w-auto">
         <div className="flex w-full items-center gap-2 sm:w-auto">
           {filteredCount < totalCount && (
-            <span className="text-[12px] tabular-nums text-[var(--text-muted)] sm:text-[11px]">
+            <span className="text-[12px] text-[var(--text-muted)] tabular-nums sm:text-[11px]">
               {filteredCount}/{totalCount}
             </span>
           )}
@@ -167,7 +168,7 @@ export function SortFilterBar({
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
-                <div>
+                <div className="min-w-0">
                   <h3
                     id="sort-filter-title"
                     className="text-lg font-semibold text-[var(--text-primary)]"
@@ -182,10 +183,10 @@ export function SortFilterBar({
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] text-lg text-[var(--text-secondary)] transition-colors hover:border-accent/30 hover:text-[var(--text-primary)]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] text-lg text-[var(--text-secondary)] transition-colors hover:border-accent/30 hover:text-[var(--text-primary)]"
                   aria-label="Filtre panelini kapat"
                 >
-                  ×
+                  <XIcon size={16} weight="bold" aria-hidden />
                 </button>
               </div>
 

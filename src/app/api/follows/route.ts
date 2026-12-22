@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla takip işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla takip işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 
@@ -119,7 +119,7 @@ export async function DELETE(req: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla takip işlemi yaptınız. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla takip işlemi yaptın. Biraz sonra tekrar dene."
       );
     }
 

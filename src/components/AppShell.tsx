@@ -29,6 +29,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
   const [notificationCount, setNotificationCount] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   const sessionUserId = session?.user?.id;
   useEffect(() => {
@@ -64,6 +65,18 @@ export default function AppShell({ children }: { readonly children: React.ReactN
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Escape closes the user menu from anywhere and gives the focus back to the avatar.
+  useEffect(() => {
+    if (!showUserMenu) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setShowUserMenu(false);
+      userMenuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [showUserMenu]);
 
   useEffect(() => {
     if (!session?.user) {
@@ -110,7 +123,8 @@ export default function AppShell({ children }: { readonly children: React.ReactN
   const isNotifications = pathname === "/notifications";
   const isComposerRoute = pathname === "/new-post" || /^\/posts\/[^/]+\/edit$/.test(pathname);
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const hideMobileBottomTabs = isComposerRoute || isAdminRoute;
+  // Settings has its own save bar in the same place.
+  const hideMobileBottomTabs = isComposerRoute || isAdminRoute || pathname === "/profile/settings";
   const isNotes =
     pathname === "/notes" ||
     pathname.startsWith("/category/") ||
@@ -214,8 +228,17 @@ export default function AppShell({ children }: { readonly children: React.ReactN
 
               {/* Avatar */}
               {session && (
-                <div className="relative" ref={userMenuRef}>
+                <div
+                  className="relative"
+                  ref={userMenuRef}
+                  onBlur={(e) => {
+                    // Tabbing past the last item leaves the menu; a click on empty space doesn't.
+                    const next = e.relatedTarget as Node | null;
+                    if (next && !e.currentTarget.contains(next)) setShowUserMenu(false);
+                  }}
+                >
                   <button
+                    ref={userMenuButtonRef}
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     aria-label={`Kullanıcı menüsü — ${session.user?.name ?? ""}`}
                     aria-expanded={showUserMenu}
@@ -232,7 +255,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                       name={session.user?.name ?? ""}
                       size={40}
                       className="h-full w-full object-cover"
-                      textClassName="text-[12px] font-bold text-accent-light sm:text-[13px]"
+                      textClassName="text-[12px] font-bold text-accent sm:text-[13px]"
                     />
                   </button>
 

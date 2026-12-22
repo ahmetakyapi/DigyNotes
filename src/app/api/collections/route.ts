@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla koleksiyon oluşturdunuz. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla koleksiyon oluşturdun. Biraz sonra tekrar dene."
       );
     }
 
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
 
     if (ownedPosts.length !== postIds.length) {
       return NextResponse.json(
-        { error: "Koleksiyona sadece kendi notlarınızı ekleyebilirsiniz" },
+        { error: "Koleksiyona sadece kendi notlarını ekleyebilirsin" },
         { status: 400 }
       );
     }

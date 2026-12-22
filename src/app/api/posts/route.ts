@@ -215,7 +215,7 @@ export async function POST(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla not oluşturdunuz. Lütfen biraz sonra tekrar deneyin."
+        "Çok fazla not oluşturdun. Biraz sonra tekrar dene."
       );
     }
 

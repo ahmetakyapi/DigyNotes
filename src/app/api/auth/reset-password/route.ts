@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ valid: result.ok });
   } catch (error) {
-    return handleApiError(error, "Bağlantı kontrol edilemedi. Lütfen tekrar dene.");
+    return handleApiError(error, "Bağlantı kontrol edilemedi. Tekrar dene.");
   }
 }
 
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
     if (!rateLimit.success) {
       return createRateLimitErrorResponse(
         rateLimit,
-        "Çok fazla deneme yaptın. Lütfen 15 dakika sonra tekrar dene."
+        "Çok fazla deneme yaptın. 15 dakika sonra tekrar dene."
       );
     }
 
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     }
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "Yeni şifre en az 8 karakter olmalıdır." },
+        { error: "Yeni şifre en az 8 karakter olmalı." },
         { status: 400 }
       );
     }
@@ -119,6 +119,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, email: user?.email ?? null });
   } catch (error) {
-    return handleApiError(error, "Şifre şu anda güncellenemedi. Lütfen tekrar dene.");
+    return handleApiError(error, "Şifre şu anda güncellenemedi. Tekrar dene.");
   }
 }
