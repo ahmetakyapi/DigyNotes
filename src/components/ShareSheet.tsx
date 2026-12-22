@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import toast from "react-hot-toast";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useModalLayer } from "@/hooks/useModalLayer";
 import { EASE_OUT_EXPO, modalBackdrop } from "@/lib/variants";
 
 export interface SharePreview {
@@ -59,19 +60,10 @@ export default function ShareSheet({ open, onClose, title, text, url, preview }:
     setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, []);
 
+  useModalLayer(open, onClose);
+
   useEffect(() => {
-    if (!open) return;
-    setImageReady(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-    // onClose is a fresh closure every render; re-binding on it would reset the image.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) setImageReady(false);
   }, [open]);
 
   const message = `${text}\n${url}`;
@@ -272,7 +264,7 @@ export default function ShareSheet({ open, onClose, title, text, url, preview }:
               )}
             </div>
 
-            <div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-base)] py-1.5 pl-4 pr-1.5">
+            <div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-base)] py-1.5 pr-1.5 pl-4">
               <span className="dn-mono min-w-0 flex-1 truncate text-[12px] text-[var(--text-secondary)]">
                 {url.replace(/^https?:\/\//, "")}
               </span>

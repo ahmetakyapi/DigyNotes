@@ -37,3 +37,11 @@ Puan, bu turu yapan oturumun ekran görüntüsü ve test üzerinden verdiği pua
 
 Dördüncü turda bağımsız tasarım incelemesi (`digy-design-reviewer`) düzeltmelerden önce ekranlara
 ortalama 7,9 verdi; en düşük, hesapsız Keşfet (5). Bulduğu 20 madde düzeltildi, yeniden puanlanmadı.
+
+## Beşinci tur: bağımsız inceleme
+
+Tasarım inceleyicisi ekranları açıp puanladı (düzeltmelerden önce), ortalama 8,6. En düşükler: not sayfası 390/768'de
+6 (başlık kesiliyordu), koleksiyon ayrıntısı 6 (notlar formların altındaydı), Kaydettiklerim, Yıl Özeti,
+Ayarlar ve Koleksiyonlar 8. Bulduğu 19 madde düzeltildi; yeniden puanlanmadı. Kod incelemesi iki gerçek
+hata buldu: üst üste pencerede kilitlenen sayfa (ERR-UI-020) ve "Tüm Zamanlar"da yalnız son 12 aydan
+hesaplanan en yoğun ay. Yeni ayrıntı: nottan doğrudan koleksiyona ekleme.

@@ -127,11 +127,6 @@ export default function CollectionsPage() {
     [collections]
   );
 
-  const activeCollectionCount = useMemo(
-    () => collections.filter((collection) => collection.postCount > 0).length,
-    [collections]
-  );
-
   if (status === "unauthenticated") {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4">
@@ -168,7 +163,6 @@ export default function CollectionsPage() {
             : [
                 { value: collections.length, label: "Koleksiyon" },
                 { value: totalPostCount, label: "Not" },
-                { value: activeCollectionCount, label: "Notlu" },
               ]
         }
         actions={

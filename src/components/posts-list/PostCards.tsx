@@ -103,7 +103,7 @@ export const FeaturedCard = React.memo(function FeaturedCard({
               {formatDisplayName(post.creator)}
             </p>
           )}
-          <div className="flex items-center gap-3">
+          <div className={`flex items-center gap-3 ${framed ? "sm:max-w-[60%]" : ""}`}>
             <StarRating rating={post.rating} size={14} tone="onMedia" />
             {post.rating > 0 && (
               <span className="text-xs text-[var(--media-text-secondary)]">

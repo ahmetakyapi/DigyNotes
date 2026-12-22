@@ -4,7 +4,13 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
 import { buildRatingDistribution } from "@/lib/rating-distribution";
-import { getStatsMonths, isInStatsPeriod, parseStatsPeriod } from "@/lib/stats-period";
+import {
+  getStatsMonths,
+  isInStatsPeriod,
+  parseStatsPeriod,
+  summarizeMonths,
+  getBusiestWeekday,
+} from "@/lib/stats-period";
 import { getIstanbulDateKey, getIstanbulDateParts } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -86,6 +92,10 @@ export async function GET(request: NextRequest) {
       if (bucket) bucket.count += 1;
     });
 
+    const dates = posts.map((post) => post.createdAt);
+    const weekday = getBusiestWeekday(dates);
+    const months = summarizeMonths(dates, period, nowParts);
+
     // Note calendar: notes per Istanbul day over the last 53 weeks (only days with notes;
     // the client fills the gaps). `today` ends the grid, so server and client agree.
     const today = getIstanbulDateKey(new Date());
@@ -120,6 +130,29 @@ export async function GET(request: NextRequest) {
         uniqueTags,
       },
       monthlySeries: monthBuckets,
+      weekday: weekday && {
+        // 4 January 1970 was a Sunday.
+        label: new Date(Date.UTC(1970, 0, 4 + weekday.weekday)).toLocaleDateString("tr-TR", {
+          weekday: "long",
+          timeZone: "UTC",
+        }),
+        count: weekday.count,
+      },
+      months: months && {
+        active: months.active,
+        span: months.span,
+        busiest: {
+          // The year only where the period doesn't already say it.
+          label: new Date(
+            Date.UTC(months.busiest.year, months.busiest.month, 1)
+          ).toLocaleDateString("tr-TR", {
+            month: "long",
+            ...(period === "all" && { year: "numeric" as const }),
+            timeZone: "UTC",
+          }),
+          count: months.busiest.count,
+        },
+      },
       dailySeries: {
         today,
         days: Array.from(dayMap.entries()).map(([date, value]) => ({ date, value })),

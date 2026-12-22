@@ -638,10 +638,10 @@ export default function ProfileSettingsPage() {
         >
           <div className="flex items-center justify-between gap-6">
             <div>
-              <p className="text-base font-medium text-[var(--text-primary)]">
-                {theme === "dark" ? "Koyu Tema" : "Açık Tema"}
+              <p className="text-base font-medium text-[var(--text-primary)]">Koyu Tema</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                {theme === "dark" ? "Açık, ekran karanlık" : "Kapalı, ekran aydınlık"}
               </p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">Açık ya da koyu tema</p>
             </div>
             <Toggle checked={theme === "dark"} onChange={toggleTheme} label="Koyu Tema" />
           </div>

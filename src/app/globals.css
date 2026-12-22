@@ -531,8 +531,9 @@
   .dn-rise-mask {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.12em;
-    margin-bottom: -0.12em;
+    /* Room for Ü/Ö dots, descenders and the lean of the italic (ERR-UI-021). */
+    padding: 0.22em 0.1em 0.2em 0;
+    margin: -0.22em -0.1em -0.2em 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .dn-rise {
@@ -546,7 +547,7 @@
   }
   @keyframes dn-rise {
     from {
-      transform: translate3d(0, 105%, 0);
+      transform: translate3d(0, 130%, 0);
     }
     to {
       transform: none;
@@ -592,7 +593,7 @@
   }
 
   /* Long-form note: serif drop cap on the opening paragraph, credit-roll end mark. */
-  .dn-article > div > p:first-of-type::first-letter {
+  .dn-article:not(.dn-article-plain) > div > p:first-of-type::first-letter {
     float: left;
     margin: 0.06em 0.12em 0 0;
     font-family: var(--font-display), Georgia, serif;

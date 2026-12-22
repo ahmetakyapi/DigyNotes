@@ -7,11 +7,12 @@
   MIDDLE: headline (serif accent via <Em>) + one supporting line, then the body.
   BOTTOM: optional action row that stays in view while the body scrolls.
 */
-import { useEffect, useId, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { XIcon } from "@phosphor-icons/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useModalLayer } from "@/hooks/useModalLayer";
 import { useIsHydrating } from "@/hooks/useIsHydrating";
 import { modalBackdrop, modalPanel } from "@/lib/variants";
 import { ResilientImage } from "@/components/ResilientImage";
@@ -70,25 +71,7 @@ export function Dialog({
   const hydrating = useIsHydrating();
   const trapRef = useFocusTrap(open && !hydrating);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || busy) return;
-      event.preventDefault();
-      onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, busy, onClose]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  useModalLayer(open, onClose, busy);
 
   if (hydrating) return null;
 

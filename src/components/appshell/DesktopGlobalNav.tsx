@@ -39,7 +39,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 pb-[11px] pt-[10px] text-[13px] font-medium transition-colors duration-200 ${
+      className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 pt-[10px] pb-[11px] text-[13px] font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid ${
         active
           ? "border-[var(--gold)] text-[var(--text-primary)]"
           : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"

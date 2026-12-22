@@ -45,6 +45,7 @@ import { YearComparison } from "./YearComparison";
 /* ── Types ── */
 interface YearData {
   year: number;
+  years: number[];
   isEmpty: boolean;
   totalPosts: number;
   avgRating: number;
@@ -132,6 +133,8 @@ export default function YearInReviewPage() {
   // Istanbul year, like the API's buckets (and the same on server and client).
   const currentYear = getIstanbulDateParts(new Date()).year;
   const [year, setYear] = useState(currentYear);
+  // Years with notes, like the choices on /stats; kept while the next year loads.
+  const [years, setYears] = useState<number[]>([currentYear]);
   const [data, setData] = useState<YearData | null>(null);
   const [loading, setLoading] = useState(true);
   // A failed request is not "no notes this year": it gets its own state with a retry.
@@ -150,7 +153,9 @@ export default function YearInReviewPage() {
         return r.json();
       })
       .then((payload: YearData) => {
-        if (!cancelled) setData(payload);
+        if (cancelled) return;
+        setData(payload);
+        setYears(payload.years);
       })
       .catch(() => {
         if (!cancelled) {
@@ -192,7 +197,7 @@ export default function YearInReviewPage() {
   if (failed) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <YearHero year={year} onYearChange={setYear} max={currentYear}>
+        <YearHero year={year} onYearChange={setYear} years={years}>
           <p className="max-w-xl text-[15px] leading-relaxed text-[var(--text-secondary)]">
             Yılın özeti yüklenemedi. Biraz sonra tekrar dene.
           </p>
@@ -216,7 +221,7 @@ export default function YearInReviewPage() {
   if (!data || data.isEmpty) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <YearHero year={year} onYearChange={setYear} max={currentYear}>
+        <YearHero year={year} onYearChange={setYear} years={years}>
           <p className="max-w-xl text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {year === currentYear
               ? "Bu yıl henüz not eklemedin."
@@ -259,7 +264,7 @@ export default function YearInReviewPage() {
       <YearHero
         year={year}
         onYearChange={setYear}
-        max={currentYear}
+        years={years}
         covers={data.topRated.map((post) => ({
           id: post.id,
           src: getPostImageSrc(post.image, post.category),
@@ -284,8 +289,7 @@ export default function YearInReviewPage() {
           </>
         }
       >
-        <div className="grid grid-cols-2 border-y border-[var(--border)] md:grid-cols-4">
-          <BigNumber label="Toplam Not" value={data.totalPosts} accent />
+        <div className="grid grid-cols-3 border-y border-[var(--border)]">
           <BigNumber
             label="Ort. Puan"
             value={data.avgRating > 0 ? formatRating(data.avgRating) : "—"}
@@ -378,11 +382,7 @@ export default function YearInReviewPage() {
             <StatLine
               label="Not Aldığın Aylar"
               value={`${activeMonths}/12`}
-              detail={
-                data.maxStreak > 1
-                  ? `En uzun serin ${data.maxStreak} gün.`
-                  : "Henüz üst üste not aldığın bir seri yok."
-              }
+              detail="En az bir not yazdığın aylar."
             />
           </div>
         </div>
@@ -593,13 +593,13 @@ function YearStatement({ comparison }: { comparison: YearComparisonData }) {
 function YearHero({
   year,
   onYearChange,
-  max,
+  years,
   covers = [],
   children,
 }: {
   year: number;
   onYearChange: (y: number) => void;
-  max: number;
+  years: number[];
   /** Covers of the year's best rated notes, fanned beside the numerals. */
   covers?: readonly { id: string; src: string }[];
   children: ReactNode;
@@ -679,7 +679,7 @@ function YearHero({
         transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
       >
         {children}
-        <YearSelector year={year} onChange={onYearChange} max={max} />
+        <YearSelector year={year} onChange={onYearChange} years={years} />
       </motion.div>
     </header>
   );
@@ -688,13 +688,12 @@ function YearHero({
 function YearSelector({
   year,
   onChange,
-  max,
+  years,
 }: {
   year: number;
   onChange: (y: number) => void;
-  max: number;
+  years: number[];
 }) {
-  const years = Array.from({ length: 5 }, (_, i) => max - i);
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Yıl Seç">
       {years.map((y) => (
@@ -769,10 +768,10 @@ function BigNumber({
   accent?: boolean;
 }) {
   return (
-    <div className="border-[var(--border)] py-6 pr-4 md:[&:not(:last-child)]:border-r [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0 [&:nth-child(even)]:pl-4 md:[&:nth-child(n+2)]:pl-6 [&:nth-child(odd)]:border-r">
+    <div className="border-[var(--border)] py-6 pr-3 sm:pr-4 [&:not(:first-child)]:pl-3 sm:[&:not(:first-child)]:pl-6 [&:not(:last-child)]:border-r">
       <p className={monoLabel}>{label}</p>
       <p
-        className={`dn-display mt-3 text-6xl leading-[0.85] tracking-[-0.03em] italic tabular-nums sm:text-7xl sm:leading-none ${
+        className={`dn-display mt-3 text-5xl leading-[0.85] tracking-[-0.03em] italic sm:text-7xl sm:leading-none ${
           accent ? "text-[var(--gold)]" : "text-[var(--text-primary)]"
         }`}
       >

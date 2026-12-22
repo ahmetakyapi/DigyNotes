@@ -7,7 +7,7 @@
   Annotation pills with hairline leaders float around the mock on lg+.
 */
 import Image from "next/image";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Wordmark } from "@/components/Wordmark";
 import { MEDIA } from "./data";
@@ -64,7 +64,16 @@ const ROWS = [
   },
 ];
 
-export function Stars({ value, size = 10 }: { value: number; size?: number }) {
+export function Stars({
+  value,
+  size = 10,
+  color = "var(--gold)",
+}: {
+  value: number;
+  size?: number;
+  color?: string;
+}) {
+  const id = useId();
   return (
     <span className="inline-flex gap-[2px]" role="img" aria-label={`${value} / 5`}>
       {[1, 2, 3, 4, 5].map((n) => {
@@ -72,13 +81,13 @@ export function Stars({ value, size = 10 }: { value: number; size?: number }) {
         return (
           <svg key={n} viewBox="0 0 24 24" width={size} height={size} aria-hidden>
             <defs>
-              <linearGradient id={`s-${n}-${fill}`}>
-                <stop offset={`${fill * 100}%`} stopColor="var(--gold)" />
+              <linearGradient id={`${id}-${n}`}>
+                <stop offset={`${fill * 100}%`} stopColor={color} />
                 <stop offset={`${fill * 100}%`} stopColor="var(--border)" />
               </linearGradient>
             </defs>
             <path
-              fill={`url(#s-${n}-${fill})`}
+              fill={`url(#${id}-${n})`}
               d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
             />
           </svg>
@@ -128,15 +137,25 @@ function AppMock() {
       </div>
       {/* body */}
       <div className="grid gap-4 p-5 sm:p-8 md:grid-cols-[1.15fr_1fr]">
-        <div className="relative min-h-[260px] overflow-hidden rounded-[18px] border border-[var(--border)] md:min-h-[360px]">
+        <div className="relative min-h-[260px] overflow-clip rounded-[18px] border border-[var(--border)] md:min-h-[360px]">
+          {/* As in the app: the poster stands whole on its own blurred light. */}
           <Image
             src={`${MEDIA}/perfect-days.webp`}
             alt=""
             fill
-            sizes="600px"
-            className="object-cover"
+            sizes="64px"
+            className="scale-125 object-cover blur-2xl"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.95)] via-[rgb(var(--ink-rgb)/0.35)] to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.95)] via-[rgb(var(--ink-rgb)/0.55)] to-[rgb(var(--ink-rgb)/0.25)]" />
+          <div className="absolute top-5 right-5 aspect-[2/3] w-[34%] max-w-[170px] overflow-hidden rounded-[12px] border border-white/15 shadow-[var(--media-glow)]">
+            <Image
+              src={`${MEDIA}/perfect-days.webp`}
+              alt=""
+              fill
+              sizes="170px"
+              className="object-cover"
+            />
+          </div>
           <div className="absolute inset-x-0 bottom-0 p-5">
             <div className="flex gap-2 text-[11px] font-medium">
               <span className="rounded-full bg-[#b9a8ff] px-2 py-0.5 text-[#0b0b0a]">
@@ -151,7 +170,7 @@ function AppMock() {
             </p>
             <p className="mt-1 text-[12px] text-white/60">Wim Wenders</p>
             <div className="mt-3">
-              <Stars value={5} size={12} />
+              <Stars value={5} size={12} color="#b9a8ff" />
             </div>
           </div>
         </div>

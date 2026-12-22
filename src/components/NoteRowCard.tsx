@@ -21,7 +21,8 @@ export function NoteRowMeta({ post }: { readonly post: Post }) {
   const reading = post.content ? formatReadingTime(estimateReadingTime(post.content)) : "";
   return (
     <span className="text-[12px] font-medium whitespace-nowrap text-[var(--text-muted)] tabular-nums">
-      {reading ? `${reading} · ` : ""}
+      {/* Two cards a row on a tablet leave no room for it. */}
+      {reading && <span className="md:hidden lg:inline">{reading} · </span>}
       {formatNoteDate(post.date)}
     </span>
   );

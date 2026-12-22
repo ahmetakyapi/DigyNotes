@@ -85,7 +85,7 @@ export function PostsTabSwitcher({
             type="button"
             onClick={() => onTabChange(tab.key)}
             aria-pressed={activeTab === tab.key}
-            className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-sm ${
+            className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs font-semibold transition-colors sm:min-h-8 sm:px-4 sm:text-sm ${
               activeTab === tab.key
                 ? "bg-accent text-[var(--text-on-accent)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -155,7 +155,7 @@ export function PostsToolbar({
           <div
             role="group"
             aria-label="Görünüm"
-            className="inline-flex h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1"
+            className="inline-flex h-[42px] items-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1"
           >
             {VIEW_MODES.map(({ key, label, Icon }) => (
               <button
@@ -164,7 +164,7 @@ export function PostsToolbar({
                 onClick={() => onViewModeChange(key)}
                 aria-label={`${label} görünümü`}
                 aria-pressed={viewMode === key}
-                className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden ${
+                className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden ${
                   viewMode === key
                     ? "bg-accent text-[var(--text-on-accent)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

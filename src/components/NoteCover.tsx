@@ -150,9 +150,10 @@ export function NotePoster({
         >
           {/* The clamp sits on its own box: padding on a clamped one shows half of the next line. */}
           <span
-            className={`dn-display line-clamp-2 leading-[1.1] text-[var(--media-text-primary)] italic ${titleClassName}`}
+            className={`dn-display line-clamp-2 pt-[0.12em] leading-[1.15] [overflow-wrap:anywhere] text-[var(--media-text-primary)] italic ${titleClassName}`}
           >
-            {title}
+            {/* One long word ("Tutunamayanlar") steps down instead of breaking. */}
+            {/\S{12,}/.test(title) ? <span className="text-[0.72em]">{title}</span> : title}
           </span>
         </span>
       )}

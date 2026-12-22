@@ -73,7 +73,7 @@ export function SortFilterBar({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const closeAdvanced = useCallback(() => setShowAdvanced(false), []);
   const selectClass =
-    "h-9 rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40 cursor-pointer sm:h-10 sm:min-w-[112px] sm:px-2.5";
+    "h-[42px] rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40 cursor-pointer sm:h-10 sm:min-w-[112px] sm:px-2.5";
   const inputClass =
     "h-11 w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 text-[16px] sm:text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40";
   const activeFilterCount = useMemo(() => {
@@ -131,7 +131,7 @@ export function SortFilterBar({
           <button
             type="button"
             onClick={() => setShowAdvanced(true)}
-            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
+            className={`inline-flex h-[42px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
               showAdvanced || activeFilterCount > 0
                 ? "border-accent/35 bg-accent/8 text-[var(--gold)]"
                 : "border-[var(--border)] bg-[var(--surface-strong)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--text-primary)]"

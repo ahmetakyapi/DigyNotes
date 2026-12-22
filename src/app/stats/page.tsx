@@ -24,7 +24,6 @@ import {
 } from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
 import {
-  getActiveMonthCount,
   getRecentMomentum,
   getShareLabel,
   getSparseDataLabel,
@@ -208,12 +207,8 @@ function PersonalStats() {
   const ratedShare =
     data && data.kpis.totalPosts > 0 ? Math.round((ratedCount / data.kpis.totalPosts) * 100) : 0;
   const topCategory = data?.categories[0];
-  const strongestMonth =
-    data && data.monthlySeries.length > 0
-      ? data.monthlySeries.reduce((best, item) => (item.count > best.count ? item : best))
-      : null;
   const topStatus = data?.statuses[0];
-  const activeMonths = data ? getActiveMonthCount(data.monthlySeries) : 0;
+  const activeMonths = data?.months?.active ?? 0;
   const recentMomentum = data ? getRecentMomentum(data.monthlySeries) : null;
   const topTag = data ? getTopItem(data.topTags) : null;
   const sparseDataLabel = data ? getSparseDataLabel(data.kpis.totalPosts, activeMonths) : null;
@@ -310,8 +305,8 @@ function PersonalStats() {
             )}
           </p>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            {strongestMonth
-              ? `En çok not aldığın ay ${strongestMonth.monthLong ?? strongestMonth.month}: ${strongestMonth.count} not.`
+            {data.months
+              ? `En çok not aldığın ay ${data.months.busiest.label}: ${data.months.busiest.count} not.`
               : "Aylık durumu görmek için biraz daha not gerekiyor."}{" "}
             {topTag
               ? `En sık kullandığın etiket #${topTag.name}.`
@@ -322,7 +317,7 @@ function PersonalStats() {
         <div className="mt-8 grid border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-[var(--border)]">
           <InsightCell
             label="Not Aldığın Aylar"
-            value={`${activeMonths}/${data.monthlySeries.length} ay`}
+            value={`${activeMonths}/${data.months?.span ?? data.monthlySeries.length} ay`}
             detail={
               (isPastYear ? null : recentMomentum?.label) ??
               (isPastYear
@@ -331,15 +326,11 @@ function PersonalStats() {
             }
           />
           <InsightCell
-            label="En Çok"
-            value={
-              topCategory
-                ? `${getCategoryLabel(topCategory.name)} ${getShareLabel(topCategory.count, data.kpis.totalPosts)}`
-                : "-"
-            }
+            label="En Çok Yazdığın Gün"
+            value={data.weekday?.label ?? "-"}
             detail={
-              topCategory
-                ? `${topCategory.count} notla en çok yazdığın kategori.`
+              data.weekday
+                ? `${data.kpis.totalPosts} notunun ${data.weekday.count} tanesi o gün.`
                 : "Henüz yeterli not yok."
             }
           />

@@ -958,3 +958,25 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 **Root cause**: `overflow: hidden` on an ancestor makes it the scroll container.
 **Fix**: `overflow-clip` cuts the corners the same way without that. Sticky offset = header height: 59px on phones, 102px from `sm` (second header row).
 **Files**: `src/components/composer/WritingCard.tsx`, `src/styles/editor.css`
+
+---
+
+## ERR-UI-020: Page can't scroll after two dialogs; Escape closes everything at once
+
+**First seen**: 2026-12-22
+**Symptom**: Open a dialog, open the command palette over it, press Escape: both close and the page stays locked until a reload.
+**Root cause**: Each layer saved and restored `body.style.overflow` itself (the second one saved "hidden") and each had its own `keydown` listener.
+**Fix**: One stack for every modal layer: `useModalLayer(open, onEscape, busy)` holds a shared scroll lock and gives Escape to the top layer only.
+**Prevention**: Never touch `body.style.overflow` in a component; a new overlay uses `Dialog` or `useModalLayer`.
+**Files**: `src/lib/modal-stack.ts`, `src/hooks/useModalLayer.ts`, `src/components/ui/Dialog.tsx`
+
+---
+
+## ERR-UI-021: Dots of Ü/Ö and tops of capitals cut off in the big italic titles
+
+**First seen**: 2026-12-22
+**Symptom**: "Lizbon'da Üç Gün" shows "Uç" on a phone; the last letter loses its lean at 768 px.
+**Root cause**: `.dn-rise-mask` clips to a line box with `line-height` 0.9; ERR-UI-018 only made room below.
+**Fix**: Padding on all sides that need it, taken back with the same negative margin; `dn-rise` starts at 130% so the text still begins hidden.
+**Prevention**: Test display titles with "Üç Gün Şöleni" at 320, 390 and 768.
+**Files**: `src/app/globals.css`

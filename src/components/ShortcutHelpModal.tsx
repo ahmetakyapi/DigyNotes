@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import {
   BookmarkSimpleIcon,
   CompassIcon,
@@ -43,6 +44,10 @@ export default function ShortcutHelpModal() {
     return () => window.removeEventListener(SHORTCUT_HELP_EVENT, toggle);
   }, [toggle]);
 
+  // A shortcut pressed here navigates; the window doesn't follow to the next page.
+  const pathname = usePathname();
+  useEffect(() => setOpen(false), [pathname]);
+
   const close = useCallback(() => setOpen(false), []);
 
   return (
@@ -59,7 +64,7 @@ export default function ShortcutHelpModal() {
       }
       description="Bir metin alanında yazmıyorken tek tuşla git."
     >
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul data-shortcut-help className="grid gap-2 sm:grid-cols-2">
         {SHORTCUTS.map(({ key, label, icon: Icon }) => (
           <li
             key={key}

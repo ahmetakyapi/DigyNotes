@@ -7,8 +7,11 @@ import { useSession } from "next-auth/react";
 import { motion } from "motion/react";
 import {
   ArchiveIcon,
+  EyeIcon,
+  EyeSlashIcon,
   HeartIcon,
   MagnifyingGlassIcon,
+  MapPinIcon,
   PencilSimpleIcon,
   PushPinIcon,
   TrashIcon,
@@ -32,7 +35,8 @@ import { formatRating } from "@/lib/number-format";
 import { getExternalRatingMeta } from "@/lib/external-rating";
 import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { buildOpenStreetMapEmbedUrl, buildOpenStreetMapLink, formatCoordinate } from "@/lib/maps";
-import { getPostImageSrc } from "@/lib/post-image";
+import { CollectionPicker } from "@/components/CollectionPicker";
+import { getPostImageSrc, isPosterCover } from "@/lib/post-image";
 import { categorySupportsSpoiler, SPOILER_SHARE_TEXT } from "@/lib/post-config";
 import { estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import { addRecentView } from "@/components/RecentlyViewed";
@@ -97,7 +101,11 @@ export default function PostDetailClient({
   const [archived, setArchived] = useState(Boolean(initialPost?.isArchived));
   const [isUpdatingFlags, setIsUpdatingFlags] = useState(false);
   const [communityPosts, setCommunityPosts] = useState<Post[]>([]);
-  const [imgOrientation, setImgOrientation] = useState<"portrait" | "landscape" | null>(null);
+  // Film, series and book covers are known to be upright: starting there keeps the print from
+  // jumping into place after the load. Anything else waits for its real ratio.
+  const [imgOrientation, setImgOrientation] = useState<"portrait" | "landscape" | null>(() =>
+    isPosterCover(initialPost?.image, initialPost?.category) ? "portrait" : null
+  );
   const [isSpoilerRevealed, setIsSpoilerRevealed] = useState(false);
   const [hasDismissedSpoilerOverlay, setHasDismissedSpoilerOverlay] = useState(false);
 
@@ -403,7 +411,9 @@ export default function PostDetailClient({
   const categoryLabel = getCategoryLabel(post.category);
   const displayTitle = formatDisplayTitle(post.title);
   const displayCreator = formatDisplayName(post.creator);
-  const displayExcerpt = formatDisplaySentence(post.excerpt);
+  // A drop cap splits a number: "2 | 8 numaralı tramvay".
+  const firstParagraph = /<p[^>]*>([\s\S]*?)<\/p>/.exec(post.content ?? "")?.[1] ?? "";
+  const opensWithDigit = /^\d/.test(stripHtml(firstParagraph).trim());
 
   /* Share sheet preview: the same JPEG card and description line the server puts in the
      page's og:image / og:description, so the sheet shows exactly what the chat will. */
@@ -706,7 +716,7 @@ export default function PostDetailClient({
                   </span>
                 )}
               </div>
-              <h1 className="dn-display mb-4 text-[44px] leading-[0.9] tracking-[-0.02em] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none lg:text-[88px]">
+              <h1 className="dn-display mb-4 text-[44px] leading-[0.9] tracking-[-0.02em] [overflow-wrap:anywhere] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none md:text-5xl md:leading-none lg:text-[88px] lg:leading-none">
                 <span className="dn-rise-mask">
                   <span className="dn-rise block [--dn-rise-delay:120ms]">{displayTitle}</span>
                 </span>
@@ -751,7 +761,7 @@ export default function PostDetailClient({
       {/* ─── Content ─── */}
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         {/* Etiketler + Like butonu */}
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="flex flex-wrap gap-1.5">
             {post.tags &&
               post.tags.length > 0 &&
@@ -796,12 +806,24 @@ export default function PostDetailClient({
             </div>
           )}
 
-          {/* Kendi notu — sadece like sayısını göster */}
-          {isOwnPost && likeData.count > 0 && (
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--surface-strong-border)] px-3 py-1.5 text-sm text-[var(--text-dim)]">
-              <HeartIcon size={16} weight="fill" className="text-danger" aria-hidden />
-              <span>{likeData.count}</span>
-              <span className="sr-only">beğeni</span>
+          {/* Own note: likes received, collections */}
+          {isOwnPost && (
+            <div className="flex shrink-0 items-center gap-2">
+              {likeData.count > 0 && (
+                <div className="flex h-10 items-center gap-1.5 rounded-full border border-[var(--surface-strong-border)] px-3 text-sm text-[var(--text-dim)]">
+                  <HeartIcon size={16} weight="fill" className="text-danger" aria-hidden />
+                  <span>{likeData.count}</span>
+                  <span className="sr-only">beğeni</span>
+                </div>
+              )}
+              {/* The API takes published notes only. */}
+              {!post.isDraft && (
+                <CollectionPicker
+                  postId={post.id}
+                  title={displayTitle}
+                  cover={getPostImageSrc(post.image, post.category)}
+                />
+              )}
             </div>
           )}
         </div>
@@ -821,8 +843,9 @@ export default function PostDetailClient({
                 href={buildOpenStreetMapLink(post.lat, post.lng)}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)]"
               >
+                <MapPinIcon size={15} weight="bold" aria-hidden />
                 Haritada Aç
               </a>
             </div>
@@ -839,11 +862,6 @@ export default function PostDetailClient({
                 <p className="mt-3 text-[var(--text-secondary)]">
                   {formatCoordinate(post.lat)}, {formatCoordinate(post.lng)}
                 </p>
-                {post.excerpt && (
-                  <p className="mt-3 text-xs leading-6 text-[var(--text-muted)]">
-                    {displayExcerpt}
-                  </p>
-                )}
               </div>
             </div>
           </section>
@@ -866,38 +884,9 @@ export default function PostDetailClient({
                 }`}
               >
                 {shouldBlurSpoiler ? (
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
-                    />
-                  </svg>
+                  <EyeSlashIcon size={16} weight="bold" aria-hidden />
                 ) : (
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
+                  <EyeIcon size={16} weight="bold" aria-hidden />
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -921,12 +910,17 @@ export default function PostDetailClient({
                   markSpoilerOverlayDismissed();
                   setIsSpoilerRevealed((prev) => !prev);
                 }}
-                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition duration-200 active:scale-95 ${
+                className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition duration-200 active:scale-95 ${
                   shouldBlurSpoiler
                     ? "bg-[var(--gold)] text-[var(--text-on-accent)] hover:bg-[var(--gold-light)]"
                     : "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--gold)]"
                 }`}
               >
+                {shouldBlurSpoiler ? (
+                  <EyeIcon size={15} weight="bold" aria-hidden />
+                ) : (
+                  <EyeSlashIcon size={15} weight="bold" aria-hidden />
+                )}
                 {shouldBlurSpoiler ? "Spoiler'ı Göster" : "Gizle"}
               </button>
             </div>
@@ -947,7 +941,7 @@ export default function PostDetailClient({
               ref={articleRef}
               {...(shouldBlurSpoiler ? INERT_PROPS : {})}
               aria-hidden={shouldBlurSpoiler}
-              className={`dn-article prose prose-base max-w-none transition-[filter,opacity] duration-300 sm:prose-lg prose-headings:font-extrabold prose-headings:tracking-[-0.035em] prose-headings:text-[var(--text-primary)] prose-h2:mt-14 prose-p:leading-[1.85] prose-p:text-[var(--text-secondary)] prose-a:text-[var(--gold)] prose-a:no-underline prose-a:hover:underline prose-blockquote:border-l-[var(--gold)] prose-blockquote:font-[family-name:var(--font-display)] prose-blockquote:text-3xl prose-blockquote:leading-tight prose-blockquote:font-normal prose-blockquote:text-[var(--text-secondary)] prose-blockquote:italic prose-strong:text-[var(--text-primary)] prose-code:rounded-sm prose-code:bg-[var(--bg-raised)] prose-code:px-1 prose-code:text-[var(--gold)] prose-pre:border prose-pre:border-[var(--border)] prose-pre:bg-[var(--bg-raised)] prose-ol:text-[var(--text-secondary)] prose-ul:text-[var(--text-secondary)] prose-li:marker:text-[var(--gold)] ${
+              className={`dn-article ${opensWithDigit ? "dn-article-plain" : ""} prose prose-base max-w-none transition-[filter,opacity] duration-300 sm:prose-lg prose-headings:font-extrabold prose-headings:tracking-[-0.035em] prose-headings:text-[var(--text-primary)] prose-h2:mt-14 prose-p:leading-[1.85] prose-p:text-[var(--text-secondary)] prose-a:text-[var(--gold)] prose-a:no-underline prose-a:hover:underline prose-blockquote:border-l-[var(--gold)] prose-blockquote:font-[family-name:var(--font-display)] prose-blockquote:text-3xl prose-blockquote:leading-tight prose-blockquote:font-normal prose-blockquote:text-[var(--text-secondary)] prose-blockquote:italic prose-strong:text-[var(--text-primary)] prose-code:rounded-sm prose-code:bg-[var(--bg-raised)] prose-code:px-1 prose-code:text-[var(--gold)] prose-pre:border prose-pre:border-[var(--border)] prose-pre:bg-[var(--bg-raised)] prose-ol:text-[var(--text-secondary)] prose-ul:text-[var(--text-secondary)] prose-li:marker:text-[var(--gold)] ${
                 shouldBlurSpoiler ? "pointer-events-none opacity-70 blur-[14px] select-none" : ""
               }`}
             >

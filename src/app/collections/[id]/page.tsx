@@ -18,9 +18,9 @@ import {
   PlusIcon,
   StackIcon,
   TrashIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { Collection, Post } from "@/types";
-import { OrganizationGuide } from "@/components/OrganizationGuide";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import { StatusBadge } from "@/components/StatusBadge";
 import { NoteTile } from "@/components/NoteTile";
@@ -32,7 +32,7 @@ import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmModal } from "@/components/ConfirmModal";
-import { DialogCovers } from "@/components/ui/Dialog";
+import { Dialog, DialogCovers, dialogButton } from "@/components/ui/Dialog";
 import { formatNoteDate } from "@/lib/note-date";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -59,7 +59,9 @@ export default function CollectionDetailPage({
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [allPosts, setAllPosts] = useState<Post[]>([]);
+  const [allPosts, setAllPosts] = useState<Post[] | null>(null);
+  const [postsFailed, setPostsFailed] = useState(false);
+  const [postsAttempt, setPostsAttempt] = useState(0);
   const [postQuery, setPostQuery] = useState("");
   const [collectionQuery, setCollectionQuery] = useState("");
   const [title, setTitle] = useState("");
@@ -67,6 +69,7 @@ export default function CollectionDetailPage({
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [panel, setPanel] = useState<"edit" | "add" | null>(null);
   const [pendingPostId, setPendingPostId] = useState<string | null>(null);
   const [visibleAvailableCount, setVisibleAvailableCount] = useState(12);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
@@ -100,17 +103,17 @@ export default function CollectionDetailPage({
       return;
     }
 
-    fetch("/api/posts")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setAllPosts(Array.isArray(data) ? data : []))
-      .catch(() => {});
-  }, [isOwner, status]);
+    setPostsFailed(false);
+    requestJson<Post[]>("/api/posts", undefined, "Notların alınamadı.")
+      .then(setAllPosts)
+      .catch(() => setPostsFailed(true));
+  }, [isOwner, status, postsAttempt]);
 
   const availablePosts = useMemo(() => {
     const existingIds = new Set(collection?.posts.map((post) => post.id) ?? []);
     const query = foldSearchText(postQuery.trim());
 
-    return allPosts.filter((post) => {
+    return (allPosts ?? []).filter((post) => {
       if (existingIds.has(post.id)) return false;
       if (!query) return true;
 
@@ -155,10 +158,18 @@ export default function CollectionDetailPage({
 
   const syncCollection = (next: Collection | null) => {
     if (!next) return;
+    // Not the form: an answer that arrives while the edit dialog is open must not wipe it.
     setCollection(next);
-    setTitle(next.title);
-    setDescription(next.description ?? "");
   };
+
+  // The form always starts from the stored text.
+  const openEdit = () => {
+    setTitle(collection?.title ?? "");
+    setDescription(collection?.description ?? "");
+    setPanel("edit");
+  };
+
+  const closeEdit = () => setPanel(null);
 
   const saveCollection = async () => {
     if (!collection) return;
@@ -179,6 +190,7 @@ export default function CollectionDetailPage({
       );
 
       syncCollection(data);
+      setPanel(null);
       toast.success("Koleksiyon güncellendi");
     } catch (error) {
       toast.error(getClientErrorMessage(error, "Koleksiyon güncellenemedi."));
@@ -283,7 +295,7 @@ export default function CollectionDetailPage({
   }
 
   const ghostPill =
-    "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
   const inputCls =
     "w-full border border-[var(--border)] bg-[var(--bg-base)] text-[16px] text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-hidden transition-colors duration-200 focus:border-accent focus:ring-3 focus:ring-accent/15 sm:text-sm";
 
@@ -318,12 +330,31 @@ export default function CollectionDetailPage({
             </span>
           </>
         }
-        stats={[
-          { value: collection.postCount, label: "Not" },
-          ...(isOwner ? [{ value: availablePosts.length, label: "Eklenebilir" }] : []),
-        ]}
+        stats={[{ value: collection.postCount, label: "Not" }]}
         actions={
           <>
+            {isOwner && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPanel("add")}
+                  aria-haspopup="dialog"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-[var(--gold-light)] active:scale-95"
+                >
+                  <PlusIcon size={13} weight="bold" aria-hidden />
+                  Not Ekle
+                </button>
+                <button
+                  type="button"
+                  onClick={openEdit}
+                  aria-haspopup="dialog"
+                  className={ghostPill}
+                >
+                  <PencilSimpleIcon size={13} weight="bold" aria-hidden />
+                  Düzenle
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => void copyCollectionLink()}
@@ -344,16 +375,151 @@ export default function CollectionDetailPage({
         }
       />
 
-      {isOwner && (
-        /* LAYOUT: Owner edit composer — mono labels, hairline inputs, save pill + quiet danger pill on the right. */
-        <section className="rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-500 ease-out-expo focus-within:border-[var(--text-faint)] sm:p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <PencilSimpleIcon size={12} weight="bold" className="text-[var(--gold)]" />
-            <p className="text-[12.5px] font-medium text-[var(--text-muted)]">
-              Koleksiyonu Düzenle
-            </p>
+      {/* LAYOUT: Collection contents — heading + mono count left, search pill right; 1/2/3 col card grid. */}
+      <section>
+        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
+              Koleksiyondaki <Em>Notlar</Em>
+            </h2>
+            {collectionQuery.trim() && (
+              <p
+                role="status"
+                className="mt-1.5 text-[12.5px] font-medium text-[var(--text-muted)]"
+              >
+                {collection.postCount} notun {filteredCollectionPosts.length} tanesi
+              </p>
+            )}
           </div>
-          <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+          {collection.posts.length > 0 && (
+            <div className="flex w-full flex-col gap-2 lg:max-w-sm">
+              <label className="relative block">
+                <MagnifyingGlassIcon
+                  size={14}
+                  weight="bold"
+                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
+                />
+                <input
+                  value={collectionQuery}
+                  onChange={(event) => setCollectionQuery(event.target.value)}
+                  placeholder="Koleksiyon içinde ara..."
+                  className={`h-10 rounded-full pr-4 pl-10 ${inputCls}`}
+                />
+              </label>
+              {collectionQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setCollectionQuery("")}
+                  className="cursor-pointer self-end text-xs font-medium text-[var(--gold)] transition-colors duration-200 hover:text-[var(--gold-light)]"
+                >
+                  Aramayı Temizle
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {collection.posts.length === 0 ? (
+          <EmptyState
+            icon={<StackIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Bu Koleksiyon Henüz <Em>Boş</Em>
+              </>
+            }
+            description={
+              isOwner
+                ? "İlk notunu ekle, kapakları burada dizilsin."
+                : "Bu koleksiyonda henüz not yok."
+            }
+            primary={isOwner ? { label: "Not Ekle", onClick: () => setPanel("add") } : undefined}
+          />
+        ) : filteredCollectionPosts.length === 0 ? (
+          <EmptyState
+            compact
+            icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
+            title={
+              <>
+                Aramana Uyan <Em>Not</Em> Yok
+              </>
+            }
+            description="Bu koleksiyonda aramana uyan not yok."
+            primary={{ label: "Aramayı Temizle", onClick: () => setCollectionQuery("") }}
+          />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCollectionPosts.map((post, i) => (
+              <motion.div
+                key={post.id}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
+                className="h-full"
+              >
+                <NoteTile
+                  post={post}
+                  footer={
+                    <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
+                      {formatNoteDate(post.date)}
+                    </span>
+                  }
+                  action={
+                    isOwner ? (
+                      <button
+                        type="button"
+                        onClick={() => mutatePost(post.id, "DELETE")}
+                        disabled={pendingPostId === post.id}
+                        aria-label={`${formatDisplayTitle(post.title)} notunu koleksiyondan çıkar`}
+                        title="Koleksiyondan Çıkar"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-ink/70 text-[var(--media-text-primary)] transition-colors duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <MinusIcon size={14} weight="bold" aria-hidden />
+                      </button>
+                    ) : undefined
+                  }
+                />
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {isOwner && (
+        <Dialog
+          open={panel === "edit"}
+          onClose={closeEdit}
+          busy={isSaving}
+          size="md"
+          icon={<PencilSimpleIcon size={30} weight="duotone" />}
+          title={
+            <>
+              Koleksiyonu <Em>Düzenle</Em>
+            </>
+          }
+          footer={
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={closeEdit}
+                disabled={isSaving}
+                className={dialogButton.quiet}
+              >
+                <XIcon size={16} weight="bold" aria-hidden />
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={() => void saveCollection()}
+                disabled={isSaving || !hasUnsavedChanges || title.trim() === ""}
+                className={dialogButton.accent}
+              >
+                <CheckIcon size={16} weight="bold" aria-hidden />
+                {isSaving ? "Kaydediliyor..." : "Kaydet"}
+              </button>
+            </div>
+          }
+        >
+          <div className="grid gap-4">
             <label className="block">
               <span className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
                 Başlık
@@ -374,52 +540,48 @@ export default function CollectionDetailPage({
               <textarea
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                rows={2}
+                rows={4}
                 maxLength={400}
                 className={`rounded-[18px] px-4 py-2.5 ${inputCls}`}
               />
             </label>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border)] pt-5">
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              disabled={isDeleting}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--danger)] transition-colors duration-200 hover:border-[var(--danger)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <TrashIcon size={12} weight="bold" />
-              {isDeleting ? "Siliniyor..." : "Koleksiyonu Sil"}
-            </button>
-            <button
-              type="button"
-              onClick={saveCollection}
-              disabled={isSaving || !hasUnsavedChanges || title.trim() === ""}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-            >
-              <CheckIcon size={15} weight="bold" aria-hidden />
-              {isSaving
-                ? "Kaydediliyor..."
-                : hasUnsavedChanges
-                  ? "Değişiklikleri Kaydet"
-                  : "Kaydedildi"}
-            </button>
-          </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => {
+              closeEdit();
+              setConfirmingDelete(true);
+            }}
+            className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-[var(--danger)] transition-colors duration-200 hover:bg-danger/10"
+          >
+            <TrashIcon size={14} weight="bold" aria-hidden />
+            Koleksiyonu Sil
+          </button>
+        </Dialog>
       )}
 
       {isOwner && (
-        /* LAYOUT: "Add notes" shelf — mono eyebrow + heading left, search pill right; 2-col list of compact rows. */
-        <section className="mt-12">
-          <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
-                Koleksiyona <Em>Not</Em> Ekle
-              </h2>
-              <p className="mt-1 max-w-xl text-sm text-[var(--text-muted)]">
-                Bu koleksiyona yalnızca kendi notlarını ekleyebilirsin.
-              </p>
+        <Dialog
+          open={panel === "add"}
+          onClose={() => setPanel(null)}
+          size="lg"
+          icon={<NotePencilIcon size={30} weight="duotone" />}
+          title={
+            <>
+              Koleksiyona <Em>Not</Em> Ekle
+            </>
+          }
+          description="Kendi notlarından seç, eklediklerin hemen koleksiyona girer."
+          footer={
+            <div className="flex">
+              <button type="button" onClick={() => setPanel(null)} className={dialogButton.accent}>
+                <CheckIcon size={16} weight="bold" aria-hidden /> Tamam
+              </button>
             </div>
-            <div className="w-full lg:max-w-sm">
+          }
+        >
+          <div className="mb-4">
+            <div className="w-full">
               <label className="relative block">
                 <MagnifyingGlassIcon
                   size={14}
@@ -435,7 +597,7 @@ export default function CollectionDetailPage({
               </label>
               <div className="mt-2 flex items-center justify-between">
                 <p className="text-[12.5px] font-medium text-[var(--text-muted)]">
-                  {availablePosts.length} uygun not
+                  {allPosts ? `${availablePosts.length} uygun not` : ""}
                 </p>
                 {postQuery.trim() && (
                   <button
@@ -449,8 +611,31 @@ export default function CollectionDetailPage({
               </div>
             </div>
           </div>
-
-          {availablePosts.length === 0 ? (
+          {postsFailed ? (
+            <EmptyState
+              compact
+              icon={<NotePencilIcon size={22} weight="duotone" />}
+              title={
+                <>
+                  Notların <Em>Yüklenemedi</Em>
+                </>
+              }
+              description="Bağlantını kontrol edip tekrar dene."
+              primary={{
+                label: "Tekrar Dene",
+                onClick: () => setPostsAttempt((value) => value + 1),
+              }}
+            />
+          ) : !allPosts ? (
+            <div className="space-y-2.5" role="status" aria-label="Notların yükleniyor">
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-[102px] animate-pulse rounded-[22px] bg-[var(--bg-raised)]"
+                />
+              ))}
+            </div>
+          ) : availablePosts.length === 0 ? (
             <EmptyState
               compact
               icon={<NotePencilIcon size={22} weight="duotone" />}
@@ -478,11 +663,11 @@ export default function CollectionDetailPage({
             />
           ) : (
             <>
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid gap-2.5">
                 {availablePosts.slice(0, visibleAvailableCount).map((post) => (
                   <div
                     key={post.id}
-                    className="flex items-center gap-4 rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-3 transition-colors duration-300 hover:border-[var(--text-faint)]"
+                    className="flex items-center gap-4 rounded-[22px] border border-[var(--border)] bg-[var(--bg-raised)] p-2.5 transition-colors duration-300 hover:border-[var(--text-faint)]"
                   >
                     <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-[14px]">
                       <ResilientImage
@@ -541,120 +726,8 @@ export default function CollectionDetailPage({
               )}
             </>
           )}
-        </section>
+        </Dialog>
       )}
-
-      {/* LAYOUT: Collection contents — heading + mono count left, search pill right; 1/2/3 col card grid. */}
-      <section className="mt-12">
-        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
-              Koleksiyondaki <Em>Notlar</Em>
-            </h2>
-            {collectionQuery.trim() && (
-              <p
-                role="status"
-                className="mt-1.5 text-[12.5px] font-medium text-[var(--text-muted)]"
-              >
-                {collection.postCount} notun {filteredCollectionPosts.length} tanesi
-              </p>
-            )}
-          </div>
-          {collection.posts.length > 0 && (
-            <div className="flex w-full flex-col gap-2 lg:max-w-sm">
-              <label className="relative block">
-                <MagnifyingGlassIcon
-                  size={14}
-                  weight="bold"
-                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
-                />
-                <input
-                  value={collectionQuery}
-                  onChange={(event) => setCollectionQuery(event.target.value)}
-                  placeholder="Koleksiyon içinde ara..."
-                  className={`h-10 rounded-full pr-4 pl-10 ${inputCls}`}
-                />
-              </label>
-              {collectionQuery.trim() && (
-                <button
-                  type="button"
-                  onClick={() => setCollectionQuery("")}
-                  className="cursor-pointer self-end text-xs font-medium text-[var(--gold)] transition-colors duration-200 hover:text-[var(--gold-light)]"
-                >
-                  Aramayı Temizle
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {collection.posts.length === 0 ? (
-          <EmptyState
-            icon={<StackIcon size={22} weight="duotone" />}
-            title={
-              <>
-                Bu Koleksiyon Henüz <Em>Boş</Em>
-              </>
-            }
-            description="Bu koleksiyonda henüz not yok."
-          />
-        ) : filteredCollectionPosts.length === 0 ? (
-          <EmptyState
-            compact
-            icon={<MagnifyingGlassIcon size={22} weight="duotone" />}
-            title={
-              <>
-                Aramana Uyan <Em>Not</Em> Yok
-              </>
-            }
-            description="Bu koleksiyonda aramana uyan not yok."
-            primary={{ label: "Aramayı Temizle", onClick: () => setCollectionQuery("") }}
-          />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCollectionPosts.map((post, i) => (
-              <motion.div
-                key={post.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
-                className="h-full"
-              >
-                <NoteTile
-                  post={post}
-                  footer={
-                    <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
-                      {formatNoteDate(post.date)}
-                    </span>
-                  }
-                  action={
-                    isOwner ? (
-                      <button
-                        type="button"
-                        onClick={() => mutatePost(post.id, "DELETE")}
-                        disabled={pendingPostId === post.id}
-                        aria-label={`${formatDisplayTitle(post.title)} notunu koleksiyondan çıkar`}
-                        title="Koleksiyondan Çıkar"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-ink/70 text-[var(--media-text-primary)] transition-colors duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <MinusIcon size={14} weight="bold" aria-hidden />
-                      </button>
-                    ) : undefined
-                  }
-                />
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="mt-14">
-        <OrganizationGuide
-          current="collections"
-          title="Koleksiyon Ne İşe Yarar?"
-          description="Kaydettiklerim, sonra tekrar bakmak istediğin notlar için; İstek Listesi, henüz izlemediğin ya da okumadığın şeyler için. Koleksiyonlar ise yazdığın notları bir konu altında toplar."
-        />
-      </section>
 
       <ConfirmModal
         isOpen={confirmingDelete}

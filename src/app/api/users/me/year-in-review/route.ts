@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     const startDate = getIstanbulYearStart(year);
     const endDate = getIstanbulYearStart(year + 1);
 
-    const [posts, previousPosts] = await Promise.all([
+    const [posts, previousPosts, allDates] = await Promise.all([
       prisma.post.findMany({
         where: {
           userId,
@@ -89,11 +89,25 @@ export async function GET(request: NextRequest) {
         },
         select: { createdAt: true, rating: true },
       }),
+      prisma.post.findMany({
+        where: { userId, isDeleted: false, isDraft: false },
+        select: { createdAt: true },
+      }),
     ]);
+
+    // The choices the page offers: this year, the one asked for, and every year with notes.
+    const years = Array.from(
+      new Set([
+        getIstanbulDateParts(new Date()).year,
+        year,
+        ...allDates.map((post) => getIstanbulDateParts(post.createdAt).year),
+      ])
+    ).sort((a, b) => b - a);
 
     if (posts.length === 0) {
       return NextResponse.json({
         year,
+        years,
         totalPosts: 0,
         isEmpty: true,
       });
@@ -189,6 +203,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       year,
+      years,
       isEmpty: false,
       totalPosts,
       avgRating,

@@ -129,7 +129,18 @@
 /* ── Mobile editor overrides ── */
 @media (max-width: 640px) {
   .ql-toolbar.ql-snow {
-    padding: 6px 8px !important;
+    padding: 4px 6px !important;
+  }
+
+  /* A finger's width, not a cursor's. */
+  .dn-compose-editor .ql-toolbar.ql-snow button {
+    width: 36px;
+    height: 36px;
+    padding: 9px;
+  }
+  .dn-compose-editor .ql-toolbar.ql-snow .ql-picker {
+    height: 36px;
+    line-height: 36px;
   }
 
   .ql-container.ql-snow {

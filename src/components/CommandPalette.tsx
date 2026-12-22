@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useModalLayer } from "@/hooks/useModalLayer";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -274,15 +275,12 @@ export default function CommandPalette() {
     return () => window.removeEventListener("keydown", handler);
   }, [pathname, session]);
 
-  // Arrow / Enter / Esc while open
+  useModalLayer(open, close);
+
+  // Arrow / Enter while open
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        close();
-        return;
-      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setActiveIndex((i) => Math.min(i + 1, Math.max(0, flatList.length - 1)));
@@ -368,7 +366,7 @@ export default function CommandPalette() {
             <ul ref={listRef} className="max-h-[52vh] overflow-y-auto py-2">
               {flatList.length === 0 ? (
                 <li className="px-4 py-12 text-center">
-                  <p className="dn-display text-2xl italic text-[var(--text-secondary)]">
+                  <p className="dn-display text-2xl text-[var(--text-secondary)] italic">
                     {searching ? "Arşivde aranıyor…" : "Eşleşen bir şey yok"}
                   </p>
                   <p className="mt-2 text-[12px] font-medium text-[var(--text-muted)]">
@@ -381,7 +379,7 @@ export default function CommandPalette() {
                   if (sectionItems.length === 0) return null;
                   return (
                     <li key={section}>
-                      <div className="px-5 pb-1.5 pt-3 text-[12px] font-medium text-[var(--text-muted)]">
+                      <div className="px-5 pt-3 pb-1.5 text-[12px] font-medium text-[var(--text-muted)]">
                         {section}
                       </div>
                       <ul>

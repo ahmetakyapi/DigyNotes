@@ -309,11 +309,16 @@ function TravelMap() {
             <circle cx={p.x * 10} cy={p.y * 10} r="3" fill="var(--gold)" />
             <text
               x={p.x > 14 ? p.x * 10 - 6 : p.x * 10 + 6}
-              y={p.y * 10 - 5}
+              y={p.y * 10 - 6}
               textAnchor={p.x > 14 ? "end" : "start"}
-              fontSize="6"
+              fontSize="7.5"
+              fontWeight="600"
+              stroke="var(--bg-card)"
+              strokeWidth="3"
+              strokeLinejoin="round"
+              style={{ paintOrder: "stroke" }}
               fill="var(--text-secondary)"
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-sans)"
             >
               {p.l}
             </text>

@@ -12,8 +12,7 @@ const SURFACE_ORDER: OrganizationSurfaceKey[] = ["bookmarks", "watchlist", "coll
 
 /*
   LAYOUT: Calm editorial explainer — no boxed panel.
-  TOP: hairline, Title Case heading + one-paragraph description, optional "Şu an" marker
-       on the right. No kicker above the heading (owner rule).
+  TOP: hairline, Title Case heading + one-paragraph description. No kicker above the heading (owner rule).
   ROWS: one row per surface separated by hairlines —
         [short label] [label + description] [CTA link | "Buradasın" marker].
         No "(01)" indexes: the order carries no meaning.
@@ -30,23 +29,16 @@ export function OrganizationGuide({
   const surfaces: OrganizationSurfaceDefinition[] = SURFACE_ORDER.map(
     (key) => ORGANIZATION_SURFACES[key]
   );
-  const currentSurface = current ? ORGANIZATION_SURFACES[current] : null;
 
   return (
     <section className="border-t border-[var(--border)] pt-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl">
-          <h2 className="text-xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)] [text-wrap:balance] sm:text-2xl">
+          <h2 className="text-xl font-extrabold tracking-[-0.03em] [text-wrap:balance] text-[var(--text-primary)] sm:text-2xl">
             {title}
           </h2>
           <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
         </div>
-        {currentSurface && (
-          <span className="inline-flex w-fit items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />
-            Şu an: {currentSurface.label}
-          </span>
-        )}
       </div>
 
       <ul className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">

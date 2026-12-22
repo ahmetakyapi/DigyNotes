@@ -50,6 +50,9 @@ export default function KeyboardShortcuts() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // Düzenleme alanlarında yoksay
       if (isEditable(e.target)) return;
+      // Behind an open dialog the keys rest; the shortcut help is the one that offers them.
+      const modals = document.querySelectorAll('[aria-modal="true"]');
+      if (modals.length > (document.querySelector("[data-shortcut-help]") ? 1 : 0)) return;
 
       switch (e.key.toLowerCase()) {
         case "n":

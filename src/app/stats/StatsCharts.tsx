@@ -41,6 +41,9 @@ export interface StatsData {
     uniqueTags: number;
   };
   monthlySeries: { month: string; monthLong?: string; count: number }[];
+  weekday: { label: string; count: number } | null;
+  /** Over every note of the period, not only the months on the chart. */
+  months: { active: number; span: number; busiest: { label: string; count: number } } | null;
   /** Notes per Istanbul day, last 53 weeks; missing days are 0. Absent on old responses. */
   dailySeries?: { today: string; days: { date: string; value: number }[] };
   categories: { name: string; count: number }[];
@@ -107,7 +110,7 @@ export default function StatsCharts({ data }: { data: StatsData }) {
     <div className="grid gap-5 lg:grid-cols-2">
       {/* Monthly Production */}
       <Reveal order={2}>
-        <ChartCard title="Aylara Göre Notlar">
+        <ChartCard title={data.period === "all" ? "Son 12 Ayda Notlar" : "Aylara Göre Notlar"}>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
