@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { Collection, Post } from "@/types";
 import { NoteRowCard } from "@/components/NoteRowCard";
@@ -12,6 +11,7 @@ import { getCategoryLabel } from "@/lib/categories";
 import { formatRating } from "@/lib/number-format";
 import { formatFullDateTime, formatRelativeTime } from "@/lib/relative-time";
 import { foldSearchText } from "@/lib/text";
+import { ResilientImage } from "@/components/ResilientImage";
 import { AvatarImage } from "@/components/AvatarImage";
 
 interface PublicUser {
@@ -414,13 +414,14 @@ export default function ProfilePageClient({
                         key={`${row}-${i}`}
                         className="relative aspect-[2/3] w-[96px] shrink-0 overflow-hidden rounded-xl border border-white/10 sm:w-[150px]"
                       >
-                        <Image
+                        <ResilientImage
                           src={src}
                           alt=""
                           fill
-                          unoptimized
                           sizes="150px"
                           className="object-cover"
+                          variant="tall"
+                          responsive
                         />
                       </div>
                     ))}
