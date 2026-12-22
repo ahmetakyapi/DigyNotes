@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'quick-flow-solo-dev'
 description: 'quick-flow-solo-dev agent'
 ---

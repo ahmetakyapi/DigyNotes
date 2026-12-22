@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'analyst'
 description: 'analyst agent'
 ---

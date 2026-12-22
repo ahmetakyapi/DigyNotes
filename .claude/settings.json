@@ -3,6 +3,11 @@
     "allow": [
       "Bash(npm run build)",
       "Bash(npm run lint)",
+      "Bash(node scripts/shoot.mjs *)",
+      "Bash(bash scripts/check.sh)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run test)",
+      "Bash(npm test)",
       "Bash(npx prisma generate)",
       "Bash(git status)",
       "Bash(git diff*)",
@@ -16,10 +21,14 @@
     ],
     "deny": [
       "Read(.env)",
-      "Read(.env.local)",
+      "Read(.env.*)",
       "Bash(rm -rf *)",
       "Bash(git push --force*)",
-      "Bash(git reset --hard*)"
+      "Bash(git reset --hard*)",
+      "Bash(git push -f*)",
+      "Bash(*prisma db push*--accept-data-loss*)",
+      "Bash(*prisma db push*--force-reset*)",
+      "Bash(*prisma migrate reset*)"
     ]
   }
 }

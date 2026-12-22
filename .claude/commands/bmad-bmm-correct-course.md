@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'correct-course'
 description: 'Manage significant changes during sprint execution. Use when the user says "correct course" or "propose sprint change"'
 ---

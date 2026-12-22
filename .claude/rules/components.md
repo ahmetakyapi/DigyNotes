@@ -25,6 +25,15 @@ Design tokens, type, copy and owner rules: CLAUDE.md → Design System. This fil
 - Every data view handles loading (skeleton), empty (informative Turkish copy, `EmptyState`) and error.
 - Interactive elements: hover + `focus-visible` + disabled states, `transition-colors`, `cursor-pointer`; icon-only buttons get `aria-label`; images get meaningful `alt`.
 
+## Note Cards
+One card language; don't write another cover crop or note card.
+- `NotePoster` (`src/components/NoteCover.tsx`): a 2:3 print, uncropped; default covers print the title.
+- `NoteCover`: a wide slot. Films, series and books (`isPosterCover`) stand whole on their own blurred light; games and travel fill it. Never `object-cover` a poster into a wide box.
+- `NoteTile`: vertical card for grids of other people's notes (Keşfet, Öneriler, etiket, koleksiyon). `NoteRowCard`: horizontal card for archives (Notlar, kategori, profil). `FeedCard`, `CollectionCard` and the watchlist build on the same parts.
+- `/notes` has three views: Kart, Raf (posters only) and Liste (a diary grouped by Istanbul month, `posts-diary.ts`; months only in date order).
+- Creators go through `formatDisplayName`, titles through `formatDisplayTitle` (`src/lib/display-text.ts`).
+- Page shell: `mx-auto max-w-6xl px-3 sm:px-6`, same as the header.
+
 ## Specific Components
 - External images: `ResilientImage` (passthrough loader + fallback) or `next/image` with `unoptimized` (ERR-006).
 - Editor: `dynamic(() => import("react-quill-new"), { ssr: false })` plus `react-quill-new/dist/quill.snow.css` (ERR-003). `react-quill` itself does not run on React 19 (no `findDOMNode`).

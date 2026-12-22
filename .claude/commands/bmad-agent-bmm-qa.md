@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'qa'
 description: 'qa agent'
 ---

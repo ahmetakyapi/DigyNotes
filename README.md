@@ -32,7 +32,8 @@ Film, dizi, oyun ve kitap notlarını takip etmek için kişisel dijital not def
 - **Dinamik Kategoriler** — Kategori ekle, filtrele ve sil (kullanıcıya özel)
 - **Durum Etiketi** — İzlendi / İzleniyor / İzlenecek / Bırakıldı gibi durum takibi
 - **Not Düzenle / Sil** — Tam CRUD desteği
-- **Dark Premium UI** — Mavi tonlu koyu tema, gold aksan
+- **Üç Görünüm** — Kart, yalnız kapaklardan Raf ve aylara bölünmüş günlük gibi Liste
+- **Cinémathèque Arayüzü** — Sıcak koyu tema ve kemik kâğıt açık tema, lavanta/mor vurgu
 
 ### Medya Kategorileri
 

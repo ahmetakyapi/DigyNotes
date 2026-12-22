@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'bmad-master'
 description: 'bmad-master agent'
 ---

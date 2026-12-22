@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'create-product-brief'
 description: 'Create product brief through collaborative discovery. Use when the user says "lets create a product brief" or "help me create a project brief"'
 ---

@@ -1,47 +1,22 @@
 ---
-description: Guide through a Prisma schema change safely — push, generate, restart
-argument-hint: "[description of schema change]"
+description: Prisma şemasını veri kaybetmeden değiştir
+argument-hint: "[değişiklik]"
 ---
 
-Guide me through making this schema change safely: $ARGUMENTS
+Şema değişikliği: $ARGUMENTS
 
-## Step-by-Step Workflow
+**Kabuktaki `DATABASE_URL` üretim olabilir (ERR-ENV-002).** Aşağıdaki her komut yerel adresle
+başlar; üretime şemayı yalnız sahibi uygular.
 
-### 1. Edit the Schema
-Read and edit `prisma/schema.prisma` with the required changes.
+1. `prisma/schema.prisma`: `datasource`'ta `url` yok (`prisma.config.ts`'te); yeni model
+   `id String @id @default(cuid())`, `createdAt`/`updatedAt`; sorgulanan alana `@@index`.
+2. Yerelde uygula; `--accept-data-loss` kullanma, uyarı verirse değişikliği iki adıma böl:
 
-Rules for schema.prisma in this project:
-- Datasource block MUST NOT have a `url` field (it lives in `prisma.config.ts`)
-- All new models need `id String @id @default(cuid())`
-- Timestamps: `createdAt DateTime @default(now())`, `updatedAt DateTime @updatedAt`
-- Nullable optional fields: `fieldName String?`
-- Foreign keys: use `@relation(fields: [userId], references: [id])`
-
-### 2. Push the Schema
 ```bash
-npx prisma db push --accept-data-loss
+DATABASE_URL=postgresql://digynotes:digynotes_secret@localhost:5432/digynotes npx prisma db push
 ```
 
-### 3. Regenerate the Client
-```bash
-npx prisma generate
-```
-
-### 4. ⚠️ CRITICAL: Restart the Dev Server
-**The dev server MUST be restarted.** New models are undefined at runtime until restart.
-```
-Ctrl+C → npm run dev
-```
-
-### 5. Verify
-After restart, open Prisma Studio to confirm the change:
-```bash
-npx prisma studio
-```
-
-### 6. Update CLAUDE.md
-If new models or relations were added, update CLAUDE.md → Data Rules (and Code Map for new lib files).
-
-### 7. Update ERRORS.md
-If anything went wrong during this process, document it in ERRORS.md with:
-- Symptom, root cause, fix, prevention
+3. `npx prisma generate`, geliştirme sunucusunu yeniden başlat (ERR-001).
+4. Üretim için SQL'i sahibine ver: `CREATE TABLE/INDEX CONCURRENTLY IF NOT EXISTS …`, adlar
+   Prisma'nın ürettiği gibi. Kod, tablo gelmeden önce de ayakta kalmalı (ERR-DB-005).
+5. `scripts/seed-demo.mjs`'e örnek veri; CLAUDE.md → Data Rules'a yalnız kural.

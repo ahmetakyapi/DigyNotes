@@ -19,6 +19,7 @@ Bu kural sahibinin tüm repolarında geçerli (9 Ekim 2026).
 - **Check `ERRORS.md` first.** Before a task or any debugging, search it by symptom or code (ERR-…) and apply the known fix instead of re-investigating. When you solve a new error, append it right away using the template at its top.
 - There is no `MEMORY.md`: a confirmed pattern or owner decision goes into this file (or the matching `.claude/rules/*.md`).
 - **Production DB guard.** Cloud shells export a production (Neon) `DATABASE_URL` and dotenv never overrides it (ERR-ENV-002). It may not even be DigyNotes' database (2026-10-10 it pointed at another project's Neon: no `posts` table) — check the schema before trusting it; DigyNotes' own URL lives only in Vercel env. Port 5432 is closed from the cloud sandbox; Neon's HTTPS `/sql` endpoint works. Never run `prisma db push`/`migrate`, seeds or `npm run dev` against it; for local work prefix commands with `DATABASE_URL=postgresql://digynotes:digynotes_secret@localhost:5432/digynotes`. Never read `.env*`.
+- Tools: commands `/new-feature`, `/new-api`, `/new-component`, `/db-change`, `/debug`, `/review`; skill `visual-check`; agents `digy-code-reviewer` (criteria: `REVIEW.md`), `digy-design-reviewer`. The `bmad-*` commands are legacy, only run when typed.
 - Path-scoped rules load automatically: `api-routes.md` (API), `components.md` (`.tsx`), `prisma-schema.md` (Prisma), `security.md` (always).
 
 ## Stack
@@ -44,6 +45,9 @@ npm run dev        # scripts/restart-local-4300.sh: stops running DigyNotes dev 
 npm run typecheck  # prisma generate + tsc -p tsconfig.typecheck.json
 npm run lint       # eslint, --max-warnings=0
 npm test           # node:test suites in tests/*.test.mjs (pure src/lib helpers)
+npm run check      # lint + test + typecheck + build on the LOCAL db; the one command for "done"
+npm run seed:demo  # demo users/notes, refuses any host but localhost
+npm run shoot      # screenshots + overflow/console check (skill: visual-check)
 npm run format     # prettier + tailwind class sort (v4 order; not yet run repo-wide after the migration)
 npm run db:push | db:generate | db:studio
 brew services start|stop postgresql@16
@@ -88,6 +92,7 @@ Env names (values never in docs): `DATABASE_URL`, `NEXTAUTH_URL` (local `http://
 - Collections list and count only published notes (trashed ones stay linked and return on restore). List loaders and cards use `omit: { content: true }` — the note HTML only goes to the note page.
 - `externalRating` is TMDB 0–10 for films/series and Metacritic/20 (0–5) for games; display through `getExternalRatingMeta(category)` (`src/lib/external-rating.ts`).
 - Indexes added 2026-10-21 (`follows(followingId, createdAt)`, `post_tags(tagId)`, `post_likes(userId, createdAt)`, `bookmarks(userId, createdAt)` + `(postId)`, `activity_logs(createdAt)` + `(userId, createdAt)`) must be applied on Neon by the owner with `CREATE INDEX CONCURRENTLY IF NOT EXISTS …` (names as Prisma generates them); missing indexes only cost speed.
+- Rating charts use `buildRatingDistribution` (`src/lib/rating-distribution.ts`): ten half-star buckets; never round to whole stars.
 - Recommendations: `src/lib/recommendations.ts` (tested) scores other people's public notes (two candidate pools: up to 200 sharing a tag, 100 sharing only a category) by weighted tag overlap + category share, skips titles you already noted, caps 4 per author, and returns a `recommendationReason` line per note.
 
 ## Design System — "Cinémathèque" (2026-10)

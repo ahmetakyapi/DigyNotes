@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'tech-writer'
 description: 'tech-writer agent'
 ---

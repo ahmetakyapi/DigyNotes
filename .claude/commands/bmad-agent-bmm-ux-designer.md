@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: 'ux-designer'
 description: 'ux-designer agent'
 ---

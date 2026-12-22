@@ -863,3 +863,25 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 ---
 
 *Last updated: 2026-11-05*
+
+---
+
+## ERR-UI-012: Landing headings missing with reduced motion on
+
+**First seen**: 2026-12-22
+**Symptom**: With `prefers-reduced-motion: reduce` the section headings of the landing page never appear; the space is there, the text isn't.
+**Root cause**: `useHydratedReducedMotion()` is false on the first render, so `MaskLine` mounts its motion span at `y: 110%` behind the mask. When the hook flips to true, `initial={false}` no longer has any effect and the `animate`/in-view branch is off, so the line stays hidden.
+**Fix**: Return a different, plain element when `reduce` is true (`MaskLine`, `FadeUp` in `Motion.tsx`) instead of switching props on the same motion element.
+**Prevention**: Never toggle `initial` after mount. Check the page once with reduced motion (`scripts/shoot.mjs` does by default).
+**Files**: `src/components/landing/Motion.tsx`, `src/hooks/useReducedMotion.ts`
+
+---
+
+## ERR-DATA-015: 4.5-star notes counted as 5 (or 4) in the rating chart
+
+**First seen**: 2026-12-22
+**Symptom**: "Verdiğin Puanlar" shows only whole stars, although notes are rated in half steps.
+**Root cause**: The stats and year-in-review APIs bucketed with `Math.round(rating)`.
+**Fix**: `buildRatingDistribution` (`src/lib/rating-distribution.ts`, tested) with ten half-star buckets.
+**Prevention**: Use the helper for every rating chart.
+**Files**: `src/app/api/users/me/stats/route.ts`, `src/app/api/users/me/year-in-review/route.ts`

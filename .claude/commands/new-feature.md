@@ -1,51 +1,17 @@
 ---
-description: Plan and implement a new feature end-to-end for DigyNotes
-argument-hint: "[feature description]"
+description: Yeni bir özelliği uçtan uca planla ve yap
+argument-hint: "[özellik]"
 ---
 
-Plan and implement this feature: $ARGUMENTS
+Özellik: $ARGUMENTS
 
-## Phase 1: Understand the Scope
-Before writing any code:
-1. Read CLAUDE.md to understand existing patterns and conventions
-2. Read ERRORS.md to know pitfalls to avoid
-3. Read relevant existing files (similar features for reference)
-4. Identify what's needed: DB schema? API routes? Components? Pages?
-
-## Phase 2: DB Changes (if needed)
-If the feature needs schema changes, follow `/db-change` workflow:
-- Edit `prisma/schema.prisma`
-- `npx prisma db push --accept-data-loss`
-- `npx prisma generate`
-- Restart dev server
-
-## Phase 3: API Routes (if needed)
-For each new API route, follow `/new-api` conventions:
-- Auth guard with `getServerSession`
-- Try/catch with `{ error: string }` responses
-- Use `prisma` from `src/lib/prisma.ts`
-
-## Phase 4: Components (if needed)
-For each new component, follow `/new-component` conventions:
-- `"use client"` for interactive/hook-using components
-- Dark Premium design tokens
-- Turkish UI text
-
-## Phase 5: Pages (if needed)
-- Public pages: no auth check needed
-- Protected pages: add route to `src/proxy.ts` if not already covered
-- Use `ConditionalAppShell` or AppShell as needed
-
-## Phase 6: Integration Checklist
-- [ ] All new API routes return `{ error: string }` on failure
-- [ ] All client components have `"use client"`
-- [ ] External images use `unoptimized`
-- [ ] React-Quill uses `dynamic(..., { ssr: false })`
-- [ ] After schema change: dev server restarted
-- [ ] Turkish UI text throughout
-
-## Phase 7: Update Documentation
-After implementation:
-1. New private page or API → add it to the `matcher` in `src/proxy.ts`
-2. If any new errors were encountered, add to ERRORS.md
-3. Update CLAUDE.md if new architectural patterns were established (no route/component inventories)
+1. **Oku**: `ERRORS.md` (ilgili belirti), en yakın var olan sayfa ve API. Kapsamı üç satırda yaz:
+   kim, hangi ekranda, neyi bitirebiliyor.
+2. **Veri**: şema gerekiyorsa `/db-change`. Neon'a kolon/tabloyu sahibi ekler; kod o gelene
+   kadar kırılmamalı (örnek: `src/lib/comments.ts`).
+3. **Saf mantık** `src/lib/` altında ve `tests/*.test.mjs` ile; önce test.
+4. **API**: `/new-api`. **Ekran**: `/new-component`; herkese açıksa sunucuda veriyle render,
+   `buildPageMetadata`, gerekiyorsa JSON-LD ve sitemap.
+5. **Yeni özel sayfa ya da API**: `src/proxy.ts` matcher + `PROTECTED_PAGE_MATCHERS`.
+6. **Bitti** = `bash scripts/check.sh` temiz + `visual-check` ile ekrana bakıldı + `/review`.
+7. Yalnız kalıcı bir kural doğduysa CLAUDE.md'ye tek satır; envanter yazma.
