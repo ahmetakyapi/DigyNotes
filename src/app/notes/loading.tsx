@@ -1,6 +1,6 @@
 export default function NotesLoading() {
   return (
-    <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
       {/* Tab switcher skeleton */}
       <div className="mb-4 flex items-center gap-3">
         <div className="h-10 w-56 animate-pulse rounded-xl bg-[var(--bg-card)]" />

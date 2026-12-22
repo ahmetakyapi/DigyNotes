@@ -14,7 +14,9 @@ import { POSTS_VIEW_STORAGE_KEY } from "./posts-list-types";
 import { matchesQuery, postMatchesTags } from "./posts-list-utils";
 import { getCategoryVariants } from "@/lib/categories";
 import { motion, useReducedMotion } from "motion/react";
-import { FeaturedCard, PostGridCard, PostListCard } from "./PostCards";
+import { NoteRowCard } from "@/components/NoteRowCard";
+import { FeaturedCard, PostListCard, PostShelfCard } from "./PostCards";
+import { groupPostsByMonth } from "./posts-diary";
 import {
   PostsTabSwitcher,
   PostsToolbar,
@@ -131,7 +133,7 @@ export function PostsList({
 
   useEffect(() => {
     const saved = globalThis.localStorage?.getItem(POSTS_VIEW_STORAGE_KEY) ?? null;
-    if (saved === "grid" || saved === "list") setViewMode(saved);
+    if (saved === "grid" || saved === "shelf" || saved === "list") setViewMode(saved);
   }, []);
 
   useEffect(() => {
@@ -214,7 +216,15 @@ export function PostsList({
     activeCategory.trim() !== "" ||
     hasActiveSortFilters(sortFilter, defaultSortFilter) ||
     activeTags.length > 0;
-  const displayedPosts = hasSearch || viewMode === "list" ? filtered : rest;
+  const displayedPosts = hasSearch || viewMode !== "grid" ? filtered : rest;
+  // Months only make sense while the list runs in date order.
+  const inDateOrder = sortFilter.sort === "newest" || sortFilter.sort === "oldest";
+  const diary =
+    viewMode === "list" && inDateOrder && activeTab !== "kaydedilenler"
+      ? groupPostsByMonth(filtered, {
+          pinnedFirst: activeTab === "notlar" && sortFilter.sort === "newest",
+        })
+      : null;
 
   /* ── Infinite scroll observer ── */
 
@@ -289,9 +299,9 @@ export function PostsList({
   /* ── Render ── */
 
   return (
-    <div className="mx-auto max-w-5xl px-3 pt-1 pb-4 sm:px-6 sm:pt-3 sm:pb-5">
+    <div className="mx-auto max-w-6xl px-3 pt-1 pb-4 sm:px-6 sm:pt-3 sm:pb-5">
       {/* Header — mobile: stacked compact, desktop: side by side */}
-      <div className="mb-2 space-y-2 sm:mb-4 sm:flex sm:items-end sm:justify-between sm:space-y-0">
+      <div className="mb-4 space-y-2 sm:flex sm:items-end sm:justify-between sm:space-y-0">
         <PostsTabSwitcher
           activeTab={activeTab}
           totalNotes={stats.total}
@@ -316,9 +326,14 @@ export function PostsList({
         />
       </div>
 
-      {activeTab === "kaydedilenler" && <SavedPostsGuide />}
-
-      <CategoryPills activeCategory={activeCategory} onCategoryChange={handleCategoryChange} />
+      {/* The header links the categories of your own notes, but drops a search or tag filter:
+          the pills appear when there is one to narrow down. */}
+      {(activeTab !== "notlar" ||
+        activeCategory.trim() !== "" ||
+        localQuery.trim() !== "" ||
+        activeTags.length > 0) && (
+        <CategoryPills activeCategory={activeCategory} onCategoryChange={handleCategoryChange} />
+      )}
 
       <ActiveTagFilters
         activeTags={activeTags}
@@ -359,31 +374,62 @@ export function PostsList({
             </motion.div>
           )}
 
-          <div
-            className={
-              viewMode === "grid"
-                ? "grid grid-cols-1 gap-3.5 md:grid-cols-2"
-                : "flex flex-col gap-2.5"
-            }
-          >
-            {displayedPosts.map((post, index) => (
-              /* Entry motion is the card's own scroll-linked `dn-reveal` (CSS): it never
-                 hides server-rendered cards and staggers the second column. */
-              <div key={post.id} className={viewMode === "grid" ? "h-full" : undefined}>
-                {viewMode === "grid" ? (
-                  <PostGridCard
-                    post={post}
-                    index={index}
-                    showIndex={!hasSearch}
-                    activeTags={activeTags}
-                    onToggleTag={toggleTag}
-                  />
-                ) : (
-                  <PostListCard post={post} activeTags={activeTags} onToggleTag={toggleTag} />
-                )}
-              </div>
-            ))}
-          </div>
+          {/* Entry motion is each card's own scroll-linked `dn-reveal` (CSS): it never hides
+              server-rendered cards and staggers the second column. */}
+          {viewMode === "shelf" ? (
+            <div className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-6">
+              {displayedPosts.map((post, index) => (
+                <PostShelfCard key={post.id} post={post} priority={index < 6} />
+              ))}
+            </div>
+          ) : diary ? (
+            <div className="space-y-8">
+              {diary.map((group) => (
+                <section key={group.key} aria-label={group.label}>
+                  <div className="mb-2 flex items-center gap-4">
+                    <h2 className="shrink-0 text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                      {group.label}
+                    </h2>
+                    <div className="h-px flex-1 bg-[var(--border)]" />
+                  </div>
+                  {group.items.map(({ post, day }) => (
+                    <PostListCard
+                      key={post.id}
+                      post={post}
+                      day={day}
+                      diary
+                      showFlags={activeTab !== "kaydedilenler" && day !== null}
+                    />
+                  ))}
+                </section>
+              ))}
+            </div>
+          ) : viewMode === "list" ? (
+            <div>
+              {displayedPosts.map((post) => (
+                <PostListCard
+                  key={post.id}
+                  post={post}
+                  day={null}
+                  showFlags={activeTab !== "kaydedilenler"}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {displayedPosts.map((post, index) => (
+                <NoteRowCard
+                  key={post.id}
+                  post={post}
+                  index={index}
+                  activeTags={activeTags}
+                  onToggleTag={toggleTag}
+                  // Someone else's pin means nothing in your saved notes.
+                  flags={activeTab === "kaydedilenler" ? "none" : "all"}
+                />
+              ))}
+            </div>
+          )}
 
           {(currentHasMore || currentIsLoadingMore) && (
             <div ref={loadMoreRef} className="flex justify-center py-6">
@@ -402,6 +448,9 @@ export function PostsList({
           )}
         </>
       )}
+
+      {/* After the notes, like the guides on Koleksiyonlar and İstek Listesi. */}
+      {activeTab === "kaydedilenler" && <SavedPostsGuide />}
     </div>
   );
 }

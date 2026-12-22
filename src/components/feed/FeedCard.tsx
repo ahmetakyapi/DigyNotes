@@ -4,15 +4,14 @@ import { ViewTransition, memo, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, ChatCircleIcon, HeartIcon } from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
-import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
+import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { formatRelativeTime, type FeedPost } from "@/lib/feed";
-import { getPostImageSrc } from "@/lib/post-image";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { categorySupportsSpoiler } from "@/lib/post-config";
 import { AvatarImage } from "@/components/AvatarImage";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import FollowButton from "@/components/FollowButton";
-import { ResilientImage } from "@/components/ResilientImage";
+import { NotePoster } from "@/components/NoteCover";
 import StarRating from "@/components/StarRating";
 import { StatusBadge } from "@/components/StatusBadge";
 import TagBadge from "@/components/TagBadge";
@@ -41,7 +40,7 @@ export const FeedCard = memo(function FeedCard({
   onFollowChange,
 }: FeedCardProps) {
   const displayTitle = formatDisplayTitle(post.title);
-  const displayCreator = formatDisplayTitle(post.creator);
+  const displayCreator = formatDisplayName(post.creator);
   const displayExcerpt = formatDisplaySentence(post.excerpt);
   const author = post.user;
   const profileHref = author?.username ? `/profile/${author.username}` : null;
@@ -51,7 +50,7 @@ export const FeedCard = memo(function FeedCard({
   return (
     /* LAYOUT: Author strip (avatar · name · chips · follow · relative time) → cover + text
        grid (one link to the note) → action row (like · comments · bookmark · open). */
-    <article className="dn-reveal group overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]">
+    <article className="dn-reveal group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)]">
       {author && (
         <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-3.5">
           <AuthorLink
@@ -107,38 +106,36 @@ export const FeedCard = memo(function FeedCard({
         </div>
       )}
 
-      <Link href={`/posts/${post.id}`} className="block p-5 pb-4">
-        <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
+      <Link href={`/posts/${post.id}`} className="block flex-1 p-5 pb-4">
+        <div className="grid grid-cols-[104px_1fr] gap-4 sm:grid-cols-[148px_1fr] sm:gap-6">
           <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
-            <div className="relative h-52 overflow-hidden rounded-[18px] bg-[var(--bg-raised)]">
-              <ResilientImage
-                src={getPostImageSrc(post.image, post.category)}
-                alt={displayTitle}
-                fill
-                className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-                style={{ objectPosition: post.imagePosition ?? "center" }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.82)] via-transparent to-transparent" />
-              <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[rgb(var(--media-accent-rgb)/0.25)] bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--media-accent)]">
-                  {getCategoryLabel(post.category)}
-                </span>
-                {post.status && <StatusBadge status={post.status} />}
-              </div>
-            </div>
+            <NotePoster
+              image={post.image}
+              category={post.category}
+              title={displayTitle}
+              imagePosition={post.imagePosition}
+              sizes="(max-width: 640px) 104px, 148px"
+              className="w-full self-start rounded-[14px]"
+              titleClassName="text-[17px] sm:text-xl"
+            />
           </ViewTransition>
 
           <div className="min-w-0">
+            <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] font-medium text-[var(--text-muted)]">
+              <span>
+                <span className="text-[var(--gold)]">{getCategoryLabel(post.category)}</span>
+                {post.years ? ` · ${post.years}` : ""}
+              </span>
+              {post.status && <StatusBadge status={post.status} tone="surface" />}
+            </div>
             <h3 className="line-clamp-2 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)] sm:text-xl">
               {displayTitle}
             </h3>
             {post.creator && (
-              <p className="mt-2 text-[12px] font-medium text-[var(--text-muted)]">
-                {displayCreator}
-              </p>
+              <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">{displayCreator}</p>
             )}
             {post.excerpt && !(post.hasSpoiler && categorySupportsSpoiler(post.category)) && (
-              <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
+              <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)] sm:text-[15px] sm:leading-7">
                 {displayExcerpt}
               </p>
             )}

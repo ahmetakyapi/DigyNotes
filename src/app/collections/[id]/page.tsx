@@ -21,12 +21,11 @@ import { Collection, Post } from "@/types";
 import { OrganizationGuide } from "@/components/OrganizationGuide";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import { StatusBadge } from "@/components/StatusBadge";
-import StarRating from "@/components/StarRating";
+import { NoteTile } from "@/components/NoteTile";
 import { getCategoryLabel } from "@/lib/categories";
-import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
+import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { getPostImageSrc } from "@/lib/post-image";
 import { foldSearchText } from "@/lib/text";
-import { categorySupportsSpoiler } from "@/lib/post-config";
 import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -413,7 +412,7 @@ export default function CollectionDetailPage({
         <section className="mt-12">
           <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
+              <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
                 Koleksiyona <Em>Not</Em> Ekle
               </h2>
               <p className="mt-1 max-w-xl text-sm text-[var(--text-muted)]">
@@ -425,13 +424,13 @@ export default function CollectionDetailPage({
                 <MagnifyingGlassIcon
                   size={14}
                   weight="bold"
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
                 />
                 <input
                   value={postQuery}
                   onChange={(event) => setPostQuery(event.target.value)}
                   placeholder="Eklemek için not ara..."
-                  className={`h-10 rounded-full pl-10 pr-4 ${inputCls}`}
+                  className={`h-10 rounded-full pr-4 pl-10 ${inputCls}`}
                 />
               </label>
               <div className="mt-2 flex items-center justify-between">
@@ -506,7 +505,7 @@ export default function CollectionDetailPage({
                       </p>
                       {post.creator && (
                         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                          {formatDisplayTitle(post.creator)}
+                          {formatDisplayName(post.creator)}
                         </p>
                       )}
                     </div>
@@ -548,12 +547,17 @@ export default function CollectionDetailPage({
       <section className="mt-12">
         <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="dn-eyebrow">
-              {filteredCollectionPosts.length}/{collection.postCount} not
-            </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
+            <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
               Koleksiyondaki <Em>Notlar</Em>
             </h2>
+            {collectionQuery.trim() && (
+              <p
+                role="status"
+                className="mt-1.5 text-[12.5px] font-medium text-[var(--text-muted)]"
+              >
+                {collection.postCount} notun {filteredCollectionPosts.length} tanesi
+              </p>
+            )}
           </div>
           {collection.posts.length > 0 && (
             <div className="flex w-full flex-col gap-2 lg:max-w-sm">
@@ -561,13 +565,13 @@ export default function CollectionDetailPage({
                 <MagnifyingGlassIcon
                   size={14}
                   weight="bold"
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
                 />
                 <input
                   value={collectionQuery}
                   onChange={(event) => setCollectionQuery(event.target.value)}
                   placeholder="Koleksiyon içinde ara..."
-                  className={`h-10 rounded-full pl-10 pr-4 ${inputCls}`}
+                  className={`h-10 rounded-full pr-4 pl-10 ${inputCls}`}
                 />
               </label>
               {collectionQuery.trim() && (
@@ -606,72 +610,38 @@ export default function CollectionDetailPage({
             primary={{ label: "Aramayı Temizle", onClick: () => setCollectionQuery("") }}
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredCollectionPosts.map((post, i) => (
-              <motion.article
+              <motion.div
                 key={post.id}
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.05 }}
-                className="group flex flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-500 ease-out-expo hover:border-[var(--text-faint)]"
+                className="h-full"
               >
-                <Link href={`/posts/${post.id}`} className="block">
-                  <div className="relative h-52 overflow-hidden">
-                    <ResilientImage
-                      src={getPostImageSrc(post.image, post.category)}
-                      alt={formatDisplayTitle(post.title)}
-                      fill
-                      sizes="420px"
-                      className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.06]"
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--bg-card)] to-transparent" />
-                    <span className="absolute left-3 top-3 rounded-full border border-[var(--border)] bg-[var(--bg-overlay)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)] backdrop-blur-xs">
-                      {String(i + 1).padStart(2, "0")} · {getCategoryLabel(post.category)}
-                    </span>
-                  </div>
-                </Link>
-                <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1">
-                  {post.status && (
-                    <div>
-                      <StatusBadge status={post.status} tone="surface" />
-                    </div>
-                  )}
-                  <div>
-                    <Link href={`/posts/${post.id}`}>
-                      <h3 className="line-clamp-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 hover:text-[var(--gold)]">
-                        {formatDisplayTitle(post.title)}
-                      </h3>
-                    </Link>
-                    {post.creator && (
-                      <p className="mt-1 text-sm text-[var(--text-muted)]">
-                        {formatDisplayTitle(post.creator)}
-                      </p>
-                    )}
-                  </div>
-                  {!(post.hasSpoiler && categorySupportsSpoiler(post.category)) && (
-                    <p className="line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
-                      {formatDisplaySentence(post.excerpt)}
-                    </p>
-                  )}
-                  <div className="mt-auto flex items-center justify-between border-t border-[var(--border)] pt-3">
-                    <StarRating rating={post.rating} size={12} />
+                <NoteTile
+                  post={post}
+                  footer={
                     <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
                       {formatNoteDate(post.date)}
                     </span>
-                  </div>
-                  {isOwner && (
-                    <button
-                      type="button"
-                      onClick={() => mutatePost(post.id, "DELETE")}
-                      disabled={pendingPostId === post.id}
-                      className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] transition-colors duration-200 hover:border-[var(--danger)] hover:text-[var(--danger)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <MinusIcon size={12} weight="bold" />
-                      {pendingPostId === post.id ? "Çıkarılıyor..." : "Koleksiyondan Çıkar"}
-                    </button>
-                  )}
-                </div>
-              </motion.article>
+                  }
+                  action={
+                    isOwner ? (
+                      <button
+                        type="button"
+                        onClick={() => mutatePost(post.id, "DELETE")}
+                        disabled={pendingPostId === post.id}
+                        aria-label={`${formatDisplayTitle(post.title)} notunu koleksiyondan çıkar`}
+                        title="Koleksiyondan Çıkar"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-ink/70 text-[var(--media-text-primary)] transition-colors duration-200 hover:border-[var(--danger)] hover:text-[var(--danger-light)] focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <MinusIcon size={14} weight="bold" aria-hidden />
+                      </button>
+                    ) : undefined
+                  }
+                />
+              </motion.div>
             ))}
           </div>
         )}

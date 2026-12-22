@@ -26,7 +26,7 @@ import { stripHtml, truncateText } from "@/lib/text";
 import { getCategoryLabel, normalizeCategory } from "@/lib/categories";
 import { formatRating } from "@/lib/number-format";
 import { getExternalRatingMeta } from "@/lib/external-rating";
-import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
+import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
 import { buildOpenStreetMapEmbedUrl, buildOpenStreetMapLink, formatCoordinate } from "@/lib/maps";
 import { getPostImageSrc } from "@/lib/post-image";
 import { categorySupportsSpoiler, SPOILER_SHARE_TEXT } from "@/lib/post-config";
@@ -388,7 +388,7 @@ export default function PostDetailClient({
   const categorySlug = normalizeCategory(post.category);
   const categoryLabel = getCategoryLabel(post.category);
   const displayTitle = formatDisplayTitle(post.title);
-  const displayCreator = formatDisplayTitle(post.creator);
+  const displayCreator = formatDisplayName(post.creator);
   const displayExcerpt = formatDisplaySentence(post.excerpt);
 
   /* Share sheet preview: the same JPEG card and description line the server puts in the
@@ -591,7 +591,7 @@ export default function PostDetailClient({
                     }
                   >
                     <PushPinIcon
-                      size={12}
+                      size={13}
                       weight={pinned ? "fill" : "regular"}
                       className={`transition-transform duration-200 ${pinned ? "rotate-0" : "-rotate-45"}`}
                     />
@@ -624,7 +624,7 @@ export default function PostDetailClient({
                           }
                     }
                   >
-                    <ArchiveIcon size={12} weight={archived ? "fill" : "regular"} />
+                    <ArchiveIcon size={13} weight={archived ? "fill" : "regular"} />
                     <span className="hidden sm:inline">{archived ? "Arşivde" : "Arşivle"}</span>
                   </button>
                 </div>
@@ -653,7 +653,7 @@ export default function PostDetailClient({
                       color: "var(--media-control-text)",
                     }}
                   >
-                    <PencilSimpleIcon size={11} weight="fill" />{" "}
+                    <PencilSimpleIcon size={13} weight="fill" />{" "}
                     <span className="hidden sm:inline">Düzenle</span>
                   </Link>
                   <button
@@ -667,7 +667,7 @@ export default function PostDetailClient({
                       color: "var(--media-control-text)",
                     }}
                   >
-                    <TrashIcon size={10} weight="fill" />{" "}
+                    <TrashIcon size={13} weight="fill" />{" "}
                     <span className="hidden sm:inline">Sil</span>
                   </button>
                 </div>
@@ -677,8 +677,8 @@ export default function PostDetailClient({
 
           {/* Overlaid title + meta */}
           <div className="absolute right-0 bottom-0 left-0 px-5 pb-7 sm:px-10 sm:pb-10">
-            <div className="dn-hero-lift max-w-3xl md:max-w-[52%] lg:max-w-[58%]">
-              <div className="dn-fade-in mb-3 flex items-center gap-2 [--dn-rise-delay:60ms]">
+            <div className="dn-hero-lift max-w-3xl md:max-w-[52%] lg:max-w-[62%]">
+              <div className="dn-fade-in mb-4 flex flex-wrap items-center gap-2 [--dn-rise-delay:60ms]">
                 <span className="inline-block rounded-full bg-[var(--media-accent)] px-2.5 py-0.5 text-[12px] font-medium text-ink">
                   {categoryLabel}
                 </span>
@@ -697,7 +697,7 @@ export default function PostDetailClient({
               {/* Meta: every item carries its own leading dot; the row is shifted left by one
                   dot and clipped, so a line never starts or ends on a stray separator. */}
               <div className="dn-fade-in overflow-hidden text-sm text-[var(--media-text-secondary)] [--dn-rise-delay:380ms]">
-                <div className="-ml-5 flex flex-wrap items-center gap-y-2 [&>*]:inline-flex [&>*]:items-center [&>*]:before:w-5 [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:text-[var(--media-text-secondary)] [&>*]:before:opacity-50 [&>*]:before:content-['•']">
+                <div className="-ml-5 flex flex-wrap items-center gap-y-2 [&>*]:inline-flex [&>*]:items-center [&>*]:whitespace-nowrap [&>*]:before:w-5 [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:text-[var(--media-text-secondary)] [&>*]:before:opacity-50 [&>*]:before:content-['•']">
                   {post.creator && <span>{displayCreator}</span>}
                   {post.years && <span>{post.years}</span>}
                   {post.rating > 0 && (
@@ -760,7 +760,7 @@ export default function PostDetailClient({
                   disabled={isLiking || !likesLoaded}
                   aria-label={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
                   title={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
                     likeData.liked
                       ? "border-danger/40 bg-danger/10 text-danger"
                       : "border-[var(--surface-strong-border)] bg-[var(--surface-strong)] text-[var(--text-dim)] hover:border-danger/30 hover:text-danger"
@@ -781,7 +781,7 @@ export default function PostDetailClient({
 
           {/* Kendi notu — sadece like sayısını göster */}
           {isOwnPost && likeData.count > 0 && (
-            <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--surface-strong-border)] px-3 py-1.5 text-sm text-[var(--text-dim)]">
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--surface-strong-border)] px-3 py-1.5 text-sm text-[var(--text-dim)]">
               <HeartIcon size={16} weight="fill" className="text-danger" />
               <span>{likeData.count}</span>
             </div>

@@ -119,7 +119,7 @@ export default function RegisterPage() {
               Kullanıcı Adı
             </label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-medium text-[var(--text-muted)]">
+              <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-medium text-[var(--text-muted)]">
                 @
               </span>
               <input
@@ -138,7 +138,7 @@ export default function RegisterPage() {
                 placeholder="kullanici_adin"
                 minLength={3}
                 maxLength={30}
-                className="dn-input-auth w-full rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] py-3 pl-8 pr-4 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm"
+                className="dn-input-auth h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] pr-4 pl-8 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm"
               />
             </div>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
@@ -191,7 +191,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setShowPw(!showPw)}
                 aria-label={showPw ? "Şifreyi gizle" : "Şifreyi göster"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
                 tabIndex={-1}
               >
                 {showPw ? (
@@ -244,7 +244,7 @@ export default function RegisterPage() {
               required
               autoComplete="new-password"
               placeholder="Şifreyi tekrar girin"
-              className={`dn-input-auth w-full rounded-xl border bg-[var(--bg-raised)] px-4 py-3 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm ${
+              className={`dn-input-auth h-12 w-full rounded-2xl border bg-[var(--bg-card)] px-4 text-[16px] text-[var(--text-primary)] outline-hidden transition duration-200 placeholder:text-[var(--text-muted)] sm:text-sm ${
                 confirmPw && confirmPw !== password
                   ? "dn-input-auth-error border-danger/50"
                   : "border-[var(--border)]"

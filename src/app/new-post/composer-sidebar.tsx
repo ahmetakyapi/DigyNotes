@@ -10,7 +10,7 @@ import { OptionalHint } from "./composer-utils";
 
 const labelClass = "mb-2 block text-[12.5px] text-[var(--text-muted)] font-medium";
 const cardClass = "rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5";
-const helperTextClass = "mt-2 text-[11px] leading-5 text-[var(--text-muted)]";
+const helperTextClass = "mt-2 text-[12.5px] leading-5 text-[var(--text-muted)]";
 
 /* ─────────────────────── Status Sidebar ─────────────────────── */
 
@@ -59,7 +59,7 @@ export function StatusSidebar({
             </span>
           )}
         </div>
-        <p className="mt-3 text-[11px] leading-5 text-[var(--text-muted)]">
+        <p className="mt-3 text-[12.5px] leading-5 text-[var(--text-muted)]">
           {title ? "Notun şekilleniyor." : footerHint}
         </p>
 
@@ -81,7 +81,7 @@ export function StatusSidebar({
             <span
               className={
                 rating > 0
-                  ? "dn-display text-2xl italic leading-none text-[var(--text-primary)]"
+                  ? "dn-display text-2xl leading-none text-[var(--text-primary)] italic"
                   : "text-sm text-[var(--text-muted)]"
               }
             >
@@ -154,7 +154,7 @@ export function CoverSidebar({
       {image ? (
         <CoverPreview image={image} imagePosition={imagePosition} isLandscape={isLandscape} />
       ) : (
-        <p className="mt-3 text-[11px] leading-5 text-[var(--text-muted)]">
+        <p className="mt-3 text-[12.5px] leading-5 text-[var(--text-muted)]">
           Kapak olmadan da kaydedebilirsin; notun kategori görseliyle görünür. Sonradan da
           ekleyebilirsin.
         </p>
@@ -215,7 +215,7 @@ function CoverPreview({
           }}
         />
         <span
-          className="absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[12px] font-semibold backdrop-blur-md"
+          className="absolute top-3 left-3 rounded-full border px-2.5 py-1 text-[12px] font-semibold backdrop-blur-md"
           style={{
             borderColor: "var(--media-control-border)",
             background: "var(--media-control-bg)",
@@ -225,7 +225,7 @@ function CoverPreview({
           Kapak Önizleme
         </span>
         <span
-          className="absolute bottom-3 right-3 rounded-md border px-2 py-0.5 text-[12px] font-medium backdrop-blur-xs"
+          className="absolute right-3 bottom-3 rounded-md border px-2 py-0.5 text-[12px] font-medium backdrop-blur-xs"
           style={{
             borderColor: "var(--media-control-border)",
             background: "var(--media-control-bg)",

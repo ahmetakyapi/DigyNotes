@@ -75,14 +75,22 @@ export function MaskLine({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once, margin: "0px 0px -10% 0px" });
   const reduce = useHydratedReducedMotion();
+  const maskClass = `-mt-[0.14em] block overflow-hidden pb-[0.08em] pt-[0.14em] ${className}`;
+  // Reduced motion is only known after hydration, when the motion span already sits at its
+  // hidden start (y: 110%). Turning `initial` off then does nothing, so the line stayed
+  // behind the mask for good: swap in a plain line instead (ERR-UI-012).
+  if (reduce) {
+    return (
+      <span className={maskClass}>
+        <span className="block [text-wrap:balance]">{children}</span>
+      </span>
+    );
+  }
   return (
-    <span
-      ref={ref}
-      className={`-mt-[0.14em] block overflow-hidden pb-[0.08em] pt-[0.14em] ${className}`}
-    >
+    <span ref={ref} className={maskClass}>
       <motion.span
-        className="block will-change-transform [text-wrap:balance]"
-        initial={reduce ? false : { y: "110%", rotate: 2 }}
+        className="block [text-wrap:balance] will-change-transform"
+        initial={{ y: "110%", rotate: 2 }}
         animate={inView ? { y: "0%", rotate: 0 } : undefined}
         transition={{ duration: 1.1, ease: EASE_OUT_EXPO, delay }}
       >
@@ -105,10 +113,11 @@ export function FadeUp({
   y?: number;
 }) {
   const reduce = useHydratedReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
       transition={{ duration: 1, ease: EASE_OUT_EXPO, delay }}

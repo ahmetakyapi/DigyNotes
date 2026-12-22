@@ -16,8 +16,6 @@ import { Wordmark } from "@/components/Wordmark";
 import { WelcomeReveal } from "@/components/intro/Welcome";
 import { useIsHydrating } from "@/hooks/useIsHydrating";
 
-const NEW_NOTE_HINT_KEY = "dn_new_note_hint_count";
-
 export default function AppShell({ children }: { readonly children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -28,7 +26,6 @@ export default function AppShell({ children }: { readonly children: React.ReactN
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [userUsername, setUserUsername] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [showNewNoteHint, setShowNewNoteHint] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -69,20 +66,6 @@ export default function AppShell({ children }: { readonly children: React.ReactN
   }, []);
 
   useEffect(() => {
-    try {
-      const shownCount = Number(localStorage.getItem(NEW_NOTE_HINT_KEY) ?? "0");
-      if (shownCount < 2) {
-        setShowNewNoteHint(true);
-        localStorage.setItem(NEW_NOTE_HINT_KEY, String(shownCount + 1));
-        const timer = globalThis.setTimeout(() => setShowNewNoteHint(false), 5000);
-        return () => clearTimeout(timer);
-      }
-    } catch {
-      setShowNewNoteHint(false);
-    }
-  }, []);
-
-  useEffect(() => {
     if (!session?.user) {
       setNotificationCount(0);
       return;
@@ -115,15 +98,6 @@ export default function AppShell({ children }: { readonly children: React.ReactN
     };
   }, [session?.user]);
 
-  const handleNewNoteClick = () => {
-    setShowNewNoteHint(false);
-    try {
-      localStorage.setItem(NEW_NOTE_HINT_KEY, "2");
-    } catch {
-      // noop
-    }
-  };
-
   const getActiveCategory = () => {
     if (pathname === "/notes") return "all";
     const match = /^\/category\/(.+)/.exec(pathname);
@@ -153,14 +127,14 @@ export default function AppShell({ children }: { readonly children: React.ReactN
       {/* ─── SKIP LINK ─── */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-[var(--bg-card)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--gold)] focus:shadow-lg focus:ring-1 focus:ring-[var(--border)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:rounded-lg focus:bg-[var(--bg-card)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--gold)] focus:shadow-lg focus:ring-1 focus:ring-[var(--border)]"
       >
         Ana İçeriğe Geç
       </a>
 
       {/* ─── HEADER ─── */}
       <header className="sticky top-0 z-40 border-b border-[var(--border-header)] bg-[var(--header-glass)] backdrop-blur-md">
-        <div className="mx-auto max-w-5xl pl-0 pr-2.5 sm:px-6">
+        <div className="mx-auto max-w-6xl pr-2.5 pl-0 sm:px-6">
           {/* ══ TOP ROW ══ */}
           <div className="flex h-[58px] items-center justify-between sm:h-[60px]">
             {/* Logo */}
@@ -176,7 +150,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
             </Link>
 
             {/* Actions */}
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-1.5">
               {/* Search */}
               <Suspense>
                 <SearchBar />
@@ -191,16 +165,15 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                     : "Bildirimler"
                 }
                 aria-current={isNotifications ? "page" : undefined}
-                className={`relative hidden h-10 w-10 items-center justify-center rounded-lg border-transparent bg-transparent text-[var(--text-secondary)] shadow-none transition-colors duration-200 hover:text-accent-light sm:flex ${
-                  isNotifications ? "text-accent-light" : ""
+                className={`relative hidden h-10 w-10 items-center justify-center rounded-full border border-transparent bg-transparent text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden sm:flex ${
+                  isNotifications
+                    ? "!border-[var(--border)] !bg-[var(--bg-card)] !text-[var(--gold)]"
+                    : ""
                 }`}
               >
-                <BellIcon
-                  size={16}
-                  weight={notificationCount > 0 || isNotifications ? "fill" : "regular"}
-                />
+                <BellIcon size={18} weight={isNotifications ? "fill" : "regular"} />
                 {notificationCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex min-w-[18px] items-center justify-center rounded-full border border-[var(--bg-header)] bg-accent px-1 text-[12px] font-bold leading-[18px] text-[var(--text-on-accent)]">
+                  <span className="absolute -top-0.5 -right-0.5 flex min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--bg-base)] bg-accent px-1 text-[11px] leading-[16px] font-bold text-[var(--text-on-accent)]">
                     {notificationCount > 9 ? "9+" : notificationCount}
                   </span>
                 )}
@@ -211,29 +184,18 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                 onClick={toggleTheme}
                 title={theme === "dark" ? "Açık Temaya Geç" : "Koyu Temaya Geç"}
                 aria-label={theme === "dark" ? "Açık Temaya Geç" : "Koyu Temaya Geç"}
-                className="hidden h-10 w-10 items-center justify-center rounded-lg border-transparent bg-transparent text-[var(--text-secondary)] shadow-none transition-colors duration-200 hover:text-accent-light sm:flex"
+                className="hidden h-10 w-10 items-center justify-center rounded-full border border-transparent bg-transparent text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden sm:flex"
               >
-                {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+                {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
               </button>
 
               {/* + Yeni Not */}
-              <div className="relative">
-                {showNewNoteHint && (
-                  <div
-                    id="new-note-mobile-hint"
-                    className="absolute right-0 top-full z-50 mt-2 w-[196px] rounded-lg border border-accent/40 bg-[color-mix(in_srgb,var(--bg-card)_95%,transparent)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--text-secondary)] shadow-[0_10px_28px_rgb(var(--ink-rgb)/0.4)] backdrop-blur-md sm:hidden"
-                  >
-                    Yeni not eklemek için + düğmesine dokun.
-                    <div className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-accent/40 bg-[color-mix(in_srgb,var(--bg-card)_95%,transparent)]" />
-                  </div>
-                )}
+              <div className="relative sm:mx-1.5">
                 <Link
                   href="/new-post"
-                  onClick={handleNewNoteClick}
                   aria-label="Yeni Not Ekle"
-                  aria-describedby={showNewNoteHint ? "new-note-mobile-hint" : undefined}
                   title="Yeni Not Ekle"
-                  className="dn-new-note-soft-glow group flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-px hover:bg-[var(--gold-light)] active:scale-[0.96] sm:h-9 sm:px-4 sm:text-[13px] sm:font-semibold"
+                  className="dn-new-note-soft-glow group flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-px hover:bg-[var(--gold-light)] active:scale-[0.96] sm:px-4 sm:text-[13px] sm:font-semibold"
                 >
                   {/* Plus icon */}
                   <span className="flex items-center justify-center">
@@ -258,7 +220,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                     aria-label={`Kullanıcı menüsü — ${session.user?.name ?? ""}`}
                     aria-expanded={showUserMenu}
                     aria-haspopup="true"
-                    className={`flex h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-full transition duration-150 sm:h-10 sm:w-10 sm:shadow-none ${
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full transition duration-150 select-none sm:h-10 sm:w-10 sm:shadow-none ${
                       showUserMenu
                         ? "bg-[var(--bg-raised)] shadow-[0_0_0_2px_var(--gold),0_8px_20px_rgb(var(--ink-rgb)/0.28)]"
                         : "bg-[var(--bg-raised)] shadow-[0_0_0_1px_var(--border),0_6px_18px_rgb(var(--ink-rgb)/0.24)] hover:shadow-[0_0_0_1px_var(--gold),0_8px_20px_rgb(var(--ink-rgb)/0.28)]"
@@ -296,13 +258,13 @@ export default function AppShell({ children }: { readonly children: React.ReactN
 
           {/* ── Mobile: yatay kategori chipleri ── */}
           {(pathname === "/notes" || pathname.startsWith("/category/")) && (
-            <div className="pb-3 pt-2.5 sm:hidden">
+            <div className="pt-2.5 pb-3 sm:hidden">
               <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto px-2 py-0.5">
                 {/* Real links: prefetched, open in a new tab, announced as the current page. */}
                 <Link
                   href="/notes"
                   aria-current={activeCategory === "all" ? "page" : undefined}
-                  className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-4 text-[13px] font-medium transition duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
+                  className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-4 text-[13px] font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid active:scale-95 ${
                     activeCategory === "all"
                       ? "bg-accent text-[var(--text-on-accent)]"
                       : "bg-[var(--bg-card)] text-[var(--text-secondary)] ring-1 ring-[var(--border)]"
@@ -317,7 +279,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
                       key={cat}
                       href={`/category/${encodeURIComponent(cat)}`}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] active:scale-95 ${
+                      className={`flex h-9 shrink-0 snap-start items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid active:scale-95 ${
                         isActive
                           ? "bg-accent text-[var(--text-on-accent)]"
                           : "bg-[var(--bg-card)] text-[var(--text-secondary)] ring-1 ring-[var(--border)]"
@@ -405,7 +367,7 @@ function NavTab({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex shrink-0 cursor-pointer items-baseline gap-1.5 whitespace-nowrap rounded-xs px-3 pb-[12px] pt-[9px] text-[13px] font-medium transition-colors duration-200 first:pl-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--gold)] ${
+      className={`group relative flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-xs px-3 pt-[9px] pb-[12px] text-[13px] font-medium whitespace-nowrap transition-colors duration-200 first:pl-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--gold)] focus-visible:outline-solid ${
         active
           ? "text-[var(--text-primary)]"
           : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

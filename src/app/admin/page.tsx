@@ -1,5 +1,6 @@
 "use client";
 
+import { getCategoryLabel } from "@/lib/categories";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -610,7 +611,7 @@ export default function AdminPage() {
        - settings: two hairline setting cards with token-coloured switches
   */
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+    <main className="mx-auto min-h-screen max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
       <PageHeader
         index="16"
         eyebrow="Yönetim"
@@ -628,21 +629,18 @@ export default function AdminPage() {
           aria-label="Admin sekmeleri"
           className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1"
         >
-          {TABS.map((t, i) => (
+          {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
               aria-current={tab === t.key ? "page" : undefined}
-              className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-semibold transition-colors duration-300 ease-out-expo active:scale-95 ${
+              className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-300 ease-out-expo active:scale-95 ${
                 tab === t.key
                   ? "bg-accent text-[var(--text-on-accent)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <span className="dn-mono text-[12px] opacity-60">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               {t.icon}
               {t.label}
             </button>
@@ -671,12 +669,12 @@ export default function AdminPage() {
           ) : stats ? (
             <>
               <KpiStrip>
-                <KpiCard index="01" value={stats.kpi.totalUsers} label="Kullanıcı" />
-                <KpiCard index="02" value={stats.kpi.totalPosts} label="Not" />
-                <KpiCard index="03" value={stats.kpi.totalCategories} label="Kategori" />
-                <KpiCard index="04" value={stats.kpi.totalTags} label="Etiket" />
-                <KpiCard index="05" value={stats.kpi.totalFollows} label="Takip" />
-                <KpiCard index="06" value={stats.kpi.todayActivity} label="Bugün" />
+                <KpiCard value={stats.kpi.totalUsers} label="Kullanıcı" />
+                <KpiCard value={stats.kpi.totalPosts} label="Not" />
+                <KpiCard value={stats.kpi.totalCategories} label="Kategori" />
+                <KpiCard value={stats.kpi.totalTags} label="Etiket" />
+                <KpiCard value={stats.kpi.totalFollows} label="Takip" />
+                <KpiCard value={stats.kpi.todayActivity} label="Bugün" />
               </KpiStrip>
 
               {/* Series range */}
@@ -694,7 +692,7 @@ export default function AdminPage() {
 
               {/* Charts row 1 */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <Card index="A" title={`Not Aktivitesi — Son ${SERIES_LABELS[seriesRange]}`}>
+                <Card title={`Not Aktivitesi — Son ${SERIES_LABELS[seriesRange]}`}>
                   <ResponsiveContainer width="100%" height={200}>
                     <AreaChart
                       data={stats.dailySeries}
@@ -740,7 +738,7 @@ export default function AdminPage() {
                   </ResponsiveContainer>
                 </Card>
 
-                <Card index="B" title={`Yeni Kullanıcı — Son ${SERIES_LABELS[seriesRange]}`}>
+                <Card title={`Yeni Kullanıcı — Son ${SERIES_LABELS[seriesRange]}`}>
                   <ResponsiveContainer width="100%" height={200}>
                     <AreaChart
                       data={stats.dailySeries}
@@ -790,7 +788,7 @@ export default function AdminPage() {
               {/* Charts row 2 */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
                 <div className="lg:col-span-2">
-                  <Card index="C" title="Durum Dağılımı">
+                  <Card title="Durum Dağılımı">
                     <div className="flex items-center gap-4">
                       <ResponsiveContainer width={140} height={140}>
                         <PieChart>
@@ -841,10 +839,10 @@ export default function AdminPage() {
                               <span className="flex-1 truncate text-[12px] text-[var(--text-secondary)]">
                                 {s.status}
                               </span>
-                              <span className="text-[12px] font-semibold tabular-nums text-[var(--text-primary)]">
+                              <span className="text-[12px] font-semibold text-[var(--text-primary)] tabular-nums">
                                 {s.count}
                               </span>
-                              <span className="dn-mono w-9 text-right text-[12px] tabular-nums text-[var(--text-muted)]">
+                              <span className="dn-mono w-9 text-right text-[12px] text-[var(--text-muted)] tabular-nums">
                                 {total ? Math.round((s.count / total) * 100) : 0}%
                               </span>
                             </div>
@@ -856,7 +854,7 @@ export default function AdminPage() {
                 </div>
 
                 <div className="lg:col-span-3">
-                  <Card index="D" title="Kategorilere Göre Not (İlk 10)">
+                  <Card title="Kategorilere Göre Not (İlk 10)">
                     <ResponsiveContainer width="100%" height={200}>
                       <BarChart
                         data={stats.postsPerCategory}
@@ -878,6 +876,7 @@ export default function AdminPage() {
                         <YAxis
                           type="category"
                           dataKey="category"
+                          tickFormatter={(name: string) => getCategoryLabel(name)}
                           tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                           width={68}
                           axisLine={false}
@@ -899,7 +898,7 @@ export default function AdminPage() {
 
               {/* Top users + Rating */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <Card index="E" title="En Aktif Kullanıcılar">
+                <Card title="En Aktif Kullanıcılar">
                   <div className="divide-y divide-[var(--border)]">
                     {stats.topUsers.map((u, i) => {
                       const maxPosts = stats.topUsers[0]?.postCount ?? 1;
@@ -912,7 +911,7 @@ export default function AdminPage() {
                           onClick={() => router.push(`/admin/users/${u.id}`)}
                         >
                           <span
-                            className={`dn-display w-6 shrink-0 text-center text-xl italic leading-none ${
+                            className={`dn-display w-6 shrink-0 text-center text-xl leading-none italic ${
                               i === 0 ? "text-[var(--gold)]" : "text-[var(--text-muted)]"
                             }`}
                           >
@@ -932,7 +931,7 @@ export default function AdminPage() {
                               style={{ width: `${pct}%` }}
                             />
                           </span>
-                          <span className="w-7 shrink-0 text-right text-[13px] font-semibold tabular-nums text-[var(--text-primary)]">
+                          <span className="w-7 shrink-0 text-right text-[13px] font-semibold text-[var(--text-primary)] tabular-nums">
                             {u.postCount}
                           </span>
                         </button>
@@ -941,7 +940,7 @@ export default function AdminPage() {
                   </div>
                 </Card>
 
-                <Card index="F" title="Puan Dağılımı">
+                <Card title="Puan Dağılımı">
                   <ResponsiveContainer width="100%" height={200}>
                     <BarChart
                       data={stats.ratingDistribution}
@@ -989,7 +988,7 @@ export default function AdminPage() {
               </div>
 
               {/* Tag cloud */}
-              <Card index="G" title="Popüler Etiketler">
+              <Card title="Popüler Etiketler">
                 <div className="flex flex-wrap gap-2">
                   {stats.topTags.map((tag) => {
                     const max = stats.topTags[0]?.count ?? 1;
@@ -1028,7 +1027,7 @@ export default function AdminPage() {
               <MagnifyingGlassIcon
                 size={14}
                 weight="bold"
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                className="absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
               />
               <input
                 type="text"
@@ -1042,7 +1041,7 @@ export default function AdminPage() {
               />
             </div>
             <p className="flex items-baseline gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-              <span className="dn-display text-2xl normal-case italic tabular-nums tracking-normal text-[var(--text-primary)]">
+              <span className="dn-display text-2xl tracking-normal text-[var(--text-primary)] normal-case italic tabular-nums">
                 {usersTotal}
               </span>
               Kullanıcı
@@ -1134,7 +1133,7 @@ export default function AdminPage() {
                       </Link>
                       <Link
                         href={`/admin/users/${u.id}`}
-                        className="block min-w-0 flex-1 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                        className="block min-w-0 flex-1 rounded-lg focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
                       >
                         <div className="flex flex-wrap items-center gap-1.5">
                           <p className="font-medium text-[var(--text-primary)]">{u.name}</p>
@@ -1150,13 +1149,13 @@ export default function AdminPage() {
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] font-medium text-[var(--text-muted)]">
                           <span>
-                            <span className="tabular-nums text-[var(--text-primary)]">
+                            <span className="text-[var(--text-primary)] tabular-nums">
                               {u.postCount}
                             </span>{" "}
                             Not
                           </span>
                           <span>
-                            <span className="tabular-nums text-[var(--text-primary)]">
+                            <span className="text-[var(--text-primary)] tabular-nums">
                               {u.followerCount}
                             </span>{" "}
                             Takipçi
@@ -1286,7 +1285,7 @@ export default function AdminPage() {
                         <td className="px-4 py-3">
                           <Link
                             href={`/admin/users/${u.id}`}
-                            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                            className="flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
                           >
                             <Avatar name={u.name} size="sm" />
                             <div className="min-w-0">
@@ -1305,13 +1304,13 @@ export default function AdminPage() {
                           </Link>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{u.email}</td>
-                        <td className="px-4 py-3 text-center text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                        <td className="px-4 py-3 text-center text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                           {u.postCount}
                         </td>
-                        <td className="px-4 py-3 text-center text-sm tabular-nums text-[var(--text-muted)]">
+                        <td className="px-4 py-3 text-center text-sm text-[var(--text-muted)] tabular-nums">
                           {u.followerCount}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-center text-[12.5px] font-medium text-[var(--text-muted)]">
+                        <td className="px-4 py-3 text-center text-[12.5px] font-medium whitespace-nowrap text-[var(--text-muted)]">
                           {new Date(u.createdAt).toLocaleDateString("tr-TR", {
                             day: "numeric",
                             month: "short",
@@ -1390,7 +1389,7 @@ export default function AdminPage() {
               <MagnifyingGlassIcon
                 size={14}
                 weight="bold"
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                className="absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]"
               />
               <input
                 type="text"
@@ -1404,7 +1403,7 @@ export default function AdminPage() {
               />
             </div>
             <p className="flex items-baseline gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-              <span className="dn-display text-2xl normal-case italic tabular-nums tracking-normal text-[var(--text-primary)]">
+              <span className="dn-display text-2xl tracking-normal text-[var(--text-primary)] normal-case italic tabular-nums">
                 {postsTotal}
               </span>
               Not
@@ -1436,7 +1435,7 @@ export default function AdminPage() {
                         <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                           <Link
                             href={`/posts/${p.id}`}
-                            className="rounded-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:text-[var(--gold)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                            className="rounded-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:text-[var(--gold)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
                           >
                             {p.title}
                           </Link>
@@ -1445,7 +1444,7 @@ export default function AdminPage() {
                         <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-medium text-[var(--text-muted)]">
                           <span>{p.category}</span>
                           {p.user && (
-                            <span className="normal-case tracking-normal">{p.user.name}</span>
+                            <span className="tracking-normal normal-case">{p.user.name}</span>
                           )}
                           <span>{fmtShortDate(p.createdAt)}</span>
                           {p.rating > 0 && (
@@ -1519,7 +1518,7 @@ export default function AdminPage() {
                           <div className="flex items-center gap-1.5">
                             <Link
                               href={`/posts/${p.id}`}
-                              className="block min-w-0 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                              className="block min-w-0 rounded-sm focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
                             >
                               <p className="max-w-[200px] truncate font-medium text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)]">
                                 {p.title}
@@ -1541,13 +1540,13 @@ export default function AdminPage() {
                             <span className="text-xs text-[var(--text-muted)]">—</span>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[12.5px] font-medium text-[var(--text-muted)]">
+                        <td className="px-4 py-3 text-[12.5px] font-medium whitespace-nowrap text-[var(--text-muted)]">
                           {fmtShortDate(p.createdAt)}
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge status={p.status} />
                         </td>
-                        <td className="dn-display px-4 py-3 text-center text-lg italic tabular-nums text-[var(--text-primary)]">
+                        <td className="dn-display px-4 py-3 text-center text-lg text-[var(--text-primary)] italic tabular-nums">
                           {p.rating > 0 ? p.rating.toFixed(1).replace(".", ",") : "—"}
                         </td>
                         <td className="px-4 py-3">
@@ -1605,7 +1604,7 @@ export default function AdminPage() {
             />
           </div>
 
-          <Card index="A" title={`Aktivite — ${RANGE_LABELS[activityRange]}`}>
+          <Card title={`Aktivite — ${RANGE_LABELS[activityRange]}`}>
             {loadingLogs ? (
               <div className="flex h-32 items-center justify-center">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border)] border-t-accent" />
@@ -1663,7 +1662,7 @@ export default function AdminPage() {
               </div>
             </div>
             <p className="flex items-baseline gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-              <span className="dn-display text-2xl normal-case italic tabular-nums tracking-normal text-[var(--text-primary)]">
+              <span className="dn-display text-2xl tracking-normal text-[var(--text-primary)] normal-case italic tabular-nums">
                 {logsTotal}
               </span>
               Kayıt
@@ -1777,7 +1776,7 @@ export default function AdminPage() {
                           key={log.id}
                           className="transition-colors duration-200 hover:bg-[var(--bg-raised)]"
                         >
-                          <td className="whitespace-nowrap px-4 py-3 text-[12.5px] font-medium text-[var(--text-muted)]">
+                          <td className="px-4 py-3 text-[12.5px] font-medium whitespace-nowrap text-[var(--text-muted)]">
                             {fmtTime(log.createdAt)}
                           </td>
                           <td className="px-4 py-3">
@@ -1839,7 +1838,6 @@ export default function AdminPage() {
                     <UserPlusIcon size={17} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-medium text-[var(--gold)]">(01)</p>
                     <h3 className="mt-1 text-base font-semibold text-[var(--text-primary)]">
                       Yeni Kayıt
                     </h3>
@@ -1878,7 +1876,6 @@ export default function AdminPage() {
                     <WrenchIcon size={17} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-medium text-[var(--gold)]">(02)</p>
                     <h3 className="mt-1 text-base font-semibold text-[var(--text-primary)]">
                       Bakım Modu
                     </h3>
@@ -1926,7 +1923,7 @@ export default function AdminPage() {
                           saveSettings({ maintenanceMessage: e.target.value });
                         }
                       }}
-                      className="w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-base)] px-4 py-2.5 text-[16px] text-[var(--text-primary)] transition-colors duration-200 placeholder:text-[var(--text-faint)] focus:border-accent/50 focus:outline-hidden focus:ring-2 focus:ring-accent/15 sm:text-sm"
+                      className="w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-base)] px-4 py-2.5 text-[16px] text-[var(--text-primary)] transition-colors duration-200 placeholder:text-[var(--text-faint)] focus:border-accent/50 focus:ring-2 focus:ring-accent/15 focus:outline-hidden sm:text-sm"
                       placeholder="Bakım mesajı..."
                     />
                     <p className="text-[12px] text-[var(--text-faint)]">

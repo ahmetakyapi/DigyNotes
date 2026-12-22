@@ -319,7 +319,7 @@ export default function FeedPageClient() {
     .slice(0, PREVIEW_COUNT);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10">
+    <main className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-10">
       {/* LAYOUT: Editorial masthead → tab bar (+ own-notes chip) → state block (skeleton /
           error / empty / list with load-more) → popular preview under a thin following list. */}
       {/* No header stats: an infinite feed has no total, and counting the loaded
@@ -365,22 +365,25 @@ export default function FeedPageClient() {
       ) : current.items.length === 0 ? (
         <EmptyTab tab={activeTab} onSwitch={changeTab} />
       ) : (
-        <section className="space-y-4">
-          {/* LAYOUT: Single-column stack of feed cards, staggered entrance. */}
-          {current.items.map((post, i) => (
-            <motion.div
-              key={post.id}
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.7,
-                ease: EASE,
-                delay: Math.min(i % FEED_DEFAULT_LIMIT, 8) * 0.05,
-              }}
-            >
-              {renderCard(post, activeTab)}
-            </motion.div>
-          ))}
+        <section>
+          {/* LAYOUT: Feed cards, one column on phones and two equal-height columns from lg. */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            {current.items.map((post, i) => (
+              <motion.div
+                key={post.id}
+                className="min-w-0"
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.7,
+                  ease: EASE,
+                  delay: Math.min(i % FEED_DEFAULT_LIMIT, 8) * 0.05,
+                }}
+              >
+                {renderCard(post, activeTab)}
+              </motion.div>
+            ))}
+          </div>
 
           {current.nextCursor && (
             <div ref={sentinelRef} className="flex flex-col items-center gap-2 pt-4">
@@ -393,7 +396,7 @@ export default function FeedPageClient() {
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={current.loadingMore}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-6 text-sm font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-6 text-sm font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {current.loadingMore ? (
                   <>
@@ -431,7 +434,7 @@ export default function FeedPageClient() {
               <button
                 type="button"
                 onClick={() => changeTab("popular")}
-                className="group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
+                className="group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
               >
                 Tümünü Gör
                 <ArrowRightIcon
@@ -444,9 +447,11 @@ export default function FeedPageClient() {
             {tabs.popular.status === "loading" ? (
               <FeedSkeleton count={2} />
             ) : (
-              <div className="space-y-4">
+              <div className="grid gap-4 lg:grid-cols-2">
                 {previewItems.map((post) => (
-                  <div key={post.id}>{renderCard(post, "popular")}</div>
+                  <div key={post.id} className="min-w-0">
+                    {renderCard(post, "popular")}
+                  </div>
                 ))}
               </div>
             )}

@@ -297,7 +297,7 @@ export default function NotesPageClient({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
         <div className="mb-5 h-11 animate-pulse rounded-xl bg-[var(--bg-card)]" />
         <div className="space-y-4">
           {[1, 2, 3].map((item) => (
@@ -327,7 +327,7 @@ export default function NotesPageClient({
     // A failed request leaves the lists empty: say so instead of onboarding an empty archive.
     if (postsError || savedError) {
       return (
-        <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-3 sm:px-6">
+        <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-3 sm:px-6">
           <EmptyState
             icon={<WarningCircleIcon size={22} weight="duotone" />}
             title={
@@ -345,7 +345,7 @@ export default function NotesPageClient({
     // Arrived via /saved with nothing at all yet: explain saving instead of onboarding.
     if (initialTab === "kaydedilenler" && !hasFilterPath && !savedError) {
       return (
-        <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-3 sm:px-6">
+        <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-3 sm:px-6">
           <SavedEmptyState />
         </div>
       );
@@ -437,9 +437,9 @@ export default function NotesPageClient({
              straightens and lifts on hover, with index number, name and verb.
        BOTTOM: primary pill + discover link. */
     return (
-      <div className="mx-auto max-w-5xl px-3 pb-16 pt-10 sm:px-6 sm:pt-14">
-        <h2 className="mt-4 max-w-[720px] text-[clamp(2.6rem,7vw,5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[var(--text-primary)]">
-          Henüz Hiç <span className="dn-display font-normal italic tracking-[-0.02em]">Notun</span>{" "}
+      <div className="mx-auto max-w-6xl px-3 pt-10 pb-16 sm:px-6 sm:pt-14">
+        <h2 className="mt-4 max-w-[720px] text-[clamp(2.6rem,7vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">
+          Henüz Hiç <span className="dn-display font-normal tracking-[-0.02em] italic">Notun</span>{" "}
           Yok
         </h2>
         <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
@@ -465,7 +465,7 @@ export default function NotesPageClient({
                   sizes="(min-width:1024px) 150px, 30vw"
                   className="object-cover opacity-70 grayscale-[35%] transition duration-700 ease-out-expo group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                 />
-                <span className="dn-mono absolute left-2 top-2 rounded-full bg-[rgb(var(--ink-rgb)/0.7)] px-2 py-0.5 text-[11px] text-[#f2efe8]">
+                <span className="dn-mono absolute top-2 left-2 rounded-full bg-[rgb(var(--ink-rgb)/0.7)] px-2 py-0.5 text-[11px] text-[#f2efe8]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </div>
@@ -477,7 +477,7 @@ export default function NotesPageClient({
                   +
                 </span>
               </span>
-              <span className="dn-display text-sm italic text-[var(--text-muted)]">{cat.hint}</span>
+              <span className="dn-display text-sm text-[var(--text-muted)] italic">{cat.hint}</span>
             </Link>
           ))}
         </div>
@@ -508,7 +508,7 @@ export default function NotesPageClient({
   return (
     <>
       {(postsError || savedError) && (
-        <div className="mx-auto mb-4 max-w-5xl px-3 pt-6 sm:px-6 sm:pt-8">
+        <div className="mx-auto mb-4 max-w-6xl px-3 pt-6 sm:px-6 sm:pt-8">
           <div className="rounded-2xl border border-accent/20 bg-accent/8 px-4 py-3 text-sm text-[var(--text-secondary)]">
             {[postsError, savedError].filter(Boolean).join(" ")}
           </div>
@@ -517,7 +517,7 @@ export default function NotesPageClient({
 
       <WelcomeHeader posts={posts} summary={hasFilter || postsRefreshing ? null : notesSummary} />
 
-      <div className="mx-auto max-w-5xl px-3 pt-2 sm:px-6 sm:pt-4">
+      <div className="mx-auto max-w-6xl px-3 pt-2 sm:px-6 sm:pt-4">
         <RecentlyViewed />
       </div>
 

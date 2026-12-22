@@ -575,7 +575,7 @@ export default function NewPostPage() {
 
   return (
     <main className="min-h-[calc(100dvh-3.75rem)] pb-32 sm:pb-32">
-      <div className="mx-auto max-w-[1280px] px-3.5 sm:px-5 lg:px-6">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
         {/* LAYOUT: shared editorial masthead — draft/autofill badges + back link in the action slot */}
         <PageHeader
           index="+"
@@ -710,21 +710,19 @@ export default function NewPostPage() {
 
       {/* LAYOUT: floating glass pill action bar — context left, draft/cancel/save right */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pl-5 pr-2 backdrop-blur-xl">
-          <div className="min-w-0">
+        <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] p-2 backdrop-blur-xl sm:pl-5">
+          <div className="hidden min-w-0 sm:block">
             <p className="dn-eyebrow">Yeni Not · {categoryLabel}</p>
             {title ? (
-              <p className="max-w-[110px] truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">
-                {title}
-              </p>
+              <p className="truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">{title}</p>
             ) : (
-              <p className="max-w-[110px] truncate text-sm italic text-[var(--text-muted)] sm:max-w-xs">
+              <p className="truncate text-sm text-[var(--text-muted)] italic sm:max-w-xs">
                 {footerHint}
               </p>
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="flex w-full shrink-0 items-center gap-1 sm:w-auto sm:gap-1.5">
             {lastSavedAt && (
               <span className="mr-1 hidden text-[12px] font-medium text-[var(--text-muted)] md:inline">
                 Taslak kaydedildi
@@ -752,7 +750,7 @@ export default function NewPostPage() {
               type="button"
               onClick={doSubmit}
               disabled={isSubmitting}
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
+              className="ml-auto flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
             >
               {isSubmitting ? (
                 <>

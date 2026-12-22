@@ -40,7 +40,8 @@ export interface PostsListProps {
   readonly onLoadMoreArchived?: () => void | Promise<void>;
 }
 
-export type PostsViewMode = "grid" | "list";
+/** Kart (default), Raf (cover shelf) and Liste (diary, grouped by month). */
+export type PostsViewMode = "grid" | "shelf" | "list";
 
 /* ── Sort/filter context passed to sub-components ── */
 

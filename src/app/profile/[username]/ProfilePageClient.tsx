@@ -3,23 +3,16 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
-import { Collection, Post, Tag } from "@/types";
-import StarRating from "@/components/StarRating";
-import { StatusBadge } from "@/components/StatusBadge";
-import TagBadge from "@/components/TagBadge";
+import { Collection, Post } from "@/types";
+import { NoteRowCard } from "@/components/NoteRowCard";
 import FollowButton from "@/components/FollowButton";
 import FollowListModal from "@/components/FollowListModal";
 import CollectionCard from "@/components/CollectionCard";
 import { getCategoryLabel } from "@/lib/categories";
-import { formatDisplayTitle } from "@/lib/display-text";
 import { formatRating } from "@/lib/number-format";
 import { formatFullDateTime, formatRelativeTime } from "@/lib/relative-time";
 import { foldSearchText } from "@/lib/text";
-import { getPostImageSrc } from "@/lib/post-image";
-import { ResilientImage } from "@/components/ResilientImage";
 import { AvatarImage } from "@/components/AvatarImage";
-import { PushPin } from "@phosphor-icons/react";
-import { formatNoteDate } from "@/lib/note-date";
 
 interface PublicUser {
   id: string;
@@ -302,7 +295,7 @@ export default function ProfilePageClient({
   if (loading) {
     return (
       <div className="min-h-screen py-10">
-        <div className="mx-auto max-w-4xl space-y-6 px-4">
+        <div className="mx-auto max-w-6xl space-y-6 px-4">
           <div className="flex items-center gap-4">
             <div className="h-20 w-20 animate-pulse rounded-full bg-[var(--bg-card)]" />
             <div className="space-y-2">
@@ -310,7 +303,7 @@ export default function ProfilePageClient({
               <div className="h-3 w-24 animate-pulse rounded-sm bg-[var(--bg-card)]" />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
@@ -441,7 +434,7 @@ export default function ProfilePageClient({
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--ink-rgb)/0.35)_0%,rgb(var(--ink-rgb)/0.55)_55%,var(--bg-base)_100%)]" />
         </div>
 
-        <div className="relative mx-auto -mt-20 max-w-4xl px-4 pb-8 sm:-mt-24 sm:px-6">
+        <div className="relative mx-auto -mt-20 max-w-6xl px-4 pb-8 sm:-mt-24 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-card)] ring-[6px] ring-[var(--bg-base)] sm:h-28 sm:w-28">
               <AvatarImage
@@ -514,7 +507,7 @@ export default function ProfilePageClient({
             {user.avgRating > 0 && (
               <ProfileStat value={formatRating(user.avgRating)} label="Ort. Puan" accent />
             )}
-            <div className="ml-auto flex flex-col gap-1 text-right text-[12.5px] font-medium text-[var(--text-muted)]">
+            <div className="flex w-full flex-wrap gap-x-5 gap-y-1 text-[12.5px] font-medium text-[var(--text-muted)] md:ml-auto md:w-auto md:flex-col md:text-right">
               <span suppressHydrationWarning>Katıldı · {joinedDate}</span>
               {user.lastNoteAt && (
                 <span suppressHydrationWarning title={formatFullDateTime(user.lastNoteAt)}>
@@ -524,19 +517,13 @@ export default function ProfilePageClient({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[var(--border)] px-3 py-1 text-[12.5px] font-medium text-[var(--text-muted)]">
-              {user.postCount} Herkese Açık Not
-            </span>
-            <span className="rounded-full border border-[var(--border)] px-3 py-1 text-[12.5px] font-medium text-[var(--text-muted)]">
-              {collections.length} Koleksiyon
-            </span>
-            {currentUser?.id && currentUser.id !== user.id && isFollowingProfile && (
+          {currentUser?.id && currentUser.id !== user.id && isFollowingProfile && (
+            <p className="mt-5">
               <span className="rounded-full bg-accent/12 px-3 py-1 text-[12.5px] font-medium text-[var(--gold)]">
                 Takip Ediyorsun
               </span>
-            )}
-          </div>
+            </p>
+          )}
         </div>
       </section>
 
@@ -567,7 +554,7 @@ export default function ProfilePageClient({
       )}
 
       {/* Tabs */}
-      <div className="mx-auto max-w-4xl px-4 pb-10 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
         {/* ── Tab bar ── */}
         <div
           role="tablist"
@@ -655,75 +642,14 @@ export default function ProfilePageClient({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredPosts.map((post, index) => (
-                <Link
+                <NoteRowCard
                   key={post.id}
-                  href={`/posts/${post.id}`}
-                  className={`group dn-reveal block rounded-xl focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
-                >
-                  <article
-                    className={`relative flex h-full flex-row overflow-hidden rounded-xl border bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)] ${post.isPinned ? "border-accent/20" : "border-[var(--border)]"}`}
-                  >
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
-                    />
-                    {/* Cover */}
-                    <div className="relative w-[36%] shrink-0" style={{ minHeight: "160px" }}>
-                      <ResilientImage
-                        src={getPostImageSrc(post.image, post.category)}
-                        alt={formatDisplayTitle(post.title)}
-                        fill
-                        variant="wide"
-                        sizes="200px"
-                        className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--image-edge-fade)] to-transparent sm:inset-y-0 sm:right-0 sm:left-auto sm:h-auto sm:w-8 sm:bg-gradient-to-l" />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex min-w-0 flex-1 flex-col justify-between p-4">
-                      <div>
-                        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-full border border-accent/30 px-2 py-0.5 text-[11.5px] font-semibold text-accent">
-                            {getCategoryLabel(post.category)}
-                          </span>
-                          {post.isPinned && (
-                            <span className="flex shrink-0 items-center gap-1 rounded-xs border border-accent/25 bg-accent/8 px-1.5 py-0.5 text-[11px] font-semibold text-accent">
-                              <PushPin size={9} weight="fill" /> Sabit
-                            </span>
-                          )}
-                          {post.status && <StatusBadge status={post.status} tone="surface" />}
-                        </div>
-                        <h2 className="mb-1 line-clamp-2 text-sm leading-snug font-bold text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
-                          {formatDisplayTitle(post.title)}
-                        </h2>
-                        {post.creator && (
-                          <p className="mb-1.5 text-xs text-[var(--text-muted)]">
-                            {formatDisplayTitle(post.creator)}
-                          </p>
-                        )}
-                        {post.tags && post.tags.length > 0 && (
-                          <div className="mb-1.5 flex flex-wrap gap-1">
-                            {(post.tags as Tag[]).slice(0, 2).map((tag) => (
-                              <TagBadge key={tag.id} tag={tag} />
-                            ))}
-                            {post.tags.length > 2 && (
-                              <span className="self-center text-[12px] text-[var(--text-muted)]">
-                                +{post.tags.length - 2}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
-                        <StarRating rating={post.rating} size={11} />
-                        <span className="text-[12px] text-[var(--text-muted)]">{formatNoteDate(post.date)}</span>
-                      </div>
-                    </div>
-                  </article>
-                </Link>
+                  post={post}
+                  index={index}
+                  flags={currentUser?.id && currentUser.id === user?.id ? "all" : "pin"}
+                />
               ))}
             </div>
           )
@@ -793,7 +719,7 @@ export default function ProfilePageClient({
             </div>
           )
         ) : /* ── Beğenilenler tab ── */ likedLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
@@ -840,87 +766,9 @@ export default function ProfilePageClient({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredLikedPosts.map((post, index) => (
-              /* Stretched link: the whole card opens the note, the author chip stays its own
-                 link (a link inside a link was invalid HTML and broke hydration). */
-              <div
-                key={post.id}
-                className={`group dn-reveal relative block ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
-              >
-                <article className="flex h-full flex-row overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[var(--shadow-card)]">
-                  {/* Cover */}
-                  <div className="relative w-[36%] shrink-0" style={{ minHeight: "160px" }}>
-                    <ResilientImage
-                      src={getPostImageSrc(post.image, post.category)}
-                      alt={formatDisplayTitle(post.title)}
-                      fill
-                      variant="wide"
-                      sizes="200px"
-                      className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-                    />
-                    <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--image-edge-fade)] to-transparent" />
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex min-w-0 flex-1 flex-col justify-between p-4">
-                    <div>
-                      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-full border border-accent/30 px-2 py-0.5 text-[11.5px] font-semibold text-accent">
-                          {getCategoryLabel(post.category)}
-                        </span>
-                        {post.status && <StatusBadge status={post.status} tone="surface" />}
-                        {/* Beğenilen postun sahibini göster */}
-                        {post.user && (
-                          <Link
-                            href={`/profile/${post.user.username}`}
-                            className="relative z-10 ml-auto flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-raised)] px-2 py-0.5 text-[12px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-                          >
-                            <AvatarImage
-                              src={post.user.avatarUrl}
-                              alt={post.user.name}
-                              name={post.user.name}
-                              size={14}
-                              className="rounded-full"
-                              textClassName="text-[6px]"
-                            />
-                            <span>{post.user.name}</span>
-                          </Link>
-                        )}
-                      </div>
-                      <h2 className="mb-1 line-clamp-2 text-sm leading-snug font-bold text-[var(--text-primary)] transition-colors duration-200 group-hover:text-accent">
-                        <Link
-                          href={`/posts/${post.id}`}
-                          className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-[var(--gold)]"
-                        >
-                          {formatDisplayTitle(post.title)}
-                        </Link>
-                      </h2>
-                      {post.creator && (
-                        <p className="mb-1.5 text-xs text-[var(--text-muted)]">
-                          {formatDisplayTitle(post.creator)}
-                        </p>
-                      )}
-                      {post.tags && post.tags.length > 0 && (
-                        <div className="mb-1.5 flex flex-wrap gap-1">
-                          {(post.tags as Tag[]).slice(0, 2).map((tag) => (
-                            <TagBadge key={tag.id} tag={tag} />
-                          ))}
-                          {post.tags.length > 2 && (
-                            <span className="self-center text-[12px] text-[var(--text-muted)]">
-                              +{post.tags.length - 2}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
-                      <StarRating rating={post.rating} size={11} />
-                      <span className="text-[12px] text-[var(--text-muted)]">{formatNoteDate(post.date)}</span>
-                    </div>
-                  </div>
-                </article>
-              </div>
+              <NoteRowCard key={post.id} post={post} index={index} showAuthor flags="none" />
             ))}
           </div>
         )}

@@ -3,14 +3,36 @@
 const LETTER_REGEX = new RegExp("\\p{L}", "u");
 const LOWER_REGEX = new RegExp("\\p{Ll}", "u");
 const UPPER_REGEX = new RegExp("\\p{Lu}", "u");
+const LEADING_NUMBER_REGEX = new RegExp("^[^\\p{L}]*\\d", "u");
 
 /**
  * Connectors that stay lowercase inside a Title Case heading (owner rule: "ve, ile, da/de,
  * ki stay lowercase"), plus the English ones so "A Knight of the Seven Kingdoms" reads right.
  */
 const MINOR_WORDS = new Set([
-  "ve", "ile", "da", "de", "ki", "ya", "veya", "mi", "mı", "mu", "mü",
-  "a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to",
+  "ve",
+  "ile",
+  "da",
+  "de",
+  "ki",
+  "ya",
+  "veya",
+  "mi",
+  "mı",
+  "mu",
+  "mü",
+  "a",
+  "an",
+  "and",
+  "at",
+  "by",
+  "for",
+  "in",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
 ]);
 
 /**
@@ -80,12 +102,26 @@ export function formatDisplayTitle(value?: string | null) {
     .map((part) => {
       if (/^\s+$/.test(part)) return part;
       const isFirst = wordIndex++ === 0;
+      // "Joon-ho", "Spider-man": the author already cased this compound, so keep it.
+      if (part.includes("-") && UPPER_REGEX.test(part[0]) && LOWER_REGEX.test(part)) return part;
       return part
         .split("-")
         .map((segment, i) => formatTitleWord(segment, isFirst || i > 0, textHasLowercase))
         .join("-");
     })
     .join("");
+}
+
+/**
+ * A person or studio name. Whatever the author typed with capitals stays exactly so ("Baran
+ * bo Odar", "Bong Joon-ho"); only all-lowercase input is
+ * title-cased.
+ */
+export function formatDisplayName(value?: string | null) {
+  const normalized = normalizeWhitespace(value);
+  if (!normalized) return "";
+  if (UPPER_REGEX.test(normalized) && LOWER_REGEX.test(normalized)) return normalized;
+  return formatDisplayTitle(normalized);
 }
 
 /**
@@ -102,7 +138,8 @@ export function formatDisplaySentence(value?: string | null) {
     .map((part) => (/^\s+$/.test(part) ? part : calmWord(part, textHasLowercase)))
     .join("");
 
-  let shouldCapitalize = true;
+  // A text that opens with a number ("28 numaralı", "6 bölümde") has no first letter to raise.
+  let shouldCapitalize = !LEADING_NUMBER_REGEX.test(calmed);
   let result = "";
 
   for (const char of calmed) {

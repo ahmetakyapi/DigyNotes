@@ -1,7 +1,7 @@
-/* LAYOUT: Placeholder feed cards — author strip, cover + text grid, action row. */
+/* LAYOUT: Placeholder feed cards — author strip, 2:3 poster + text, action row. */
 export function FeedSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
   return (
-    <div className="space-y-4" aria-hidden>
+    <div className="grid gap-4 lg:grid-cols-2" aria-hidden>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
@@ -15,8 +15,8 @@ export function FeedSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
             </div>
             <div className="ml-auto h-3 w-16 rounded-sm bg-[var(--bg-raised)]" />
           </div>
-          <div className="grid gap-5 p-5 lg:grid-cols-[240px_1fr]">
-            <div className="h-52 rounded-[18px] bg-[var(--bg-raised)]" />
+          <div className="grid grid-cols-[104px_1fr] gap-4 p-5 sm:grid-cols-[148px_1fr] sm:gap-6">
+            <div className="aspect-[2/3] rounded-[14px] bg-[var(--bg-raised)]" />
             <div className="space-y-3 pt-1">
               <div className="h-5 w-3/4 rounded-sm bg-[var(--bg-raised)]" />
               <div className="h-3 w-1/3 rounded-sm bg-[var(--bg-raised)]" />

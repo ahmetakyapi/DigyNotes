@@ -5,28 +5,16 @@ import Link from "next/link";
 import type { Post } from "@/types";
 import StarRating from "@/components/StarRating";
 import { StatusBadge } from "@/components/StatusBadge";
-import TagBadge from "@/components/TagBadge";
 import { ResilientImage } from "@/components/ResilientImage";
-import { PushPin } from "@phosphor-icons/react";
+import { NotePoster } from "@/components/NoteCover";
+import { NoteFlags, NoteRowMeta } from "@/components/NoteRowCard";
+import { PushPinIcon, StarIcon } from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatRating } from "@/lib/number-format";
-import { formatDisplaySentence, formatDisplayTitle } from "@/lib/display-text";
-import { getPostImageSrc } from "@/lib/post-image";
-import { estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
-import { shouldHideExcerpt } from "./posts-list-utils";
+import { formatDisplayName, formatDisplayTitle } from "@/lib/display-text";
+import { getPostImageSrc, isPosterCover } from "@/lib/post-image";
 import { noteCoverTransitionName } from "@/lib/view-transitions";
 import { formatNoteDate } from "@/lib/note-date";
-
-/* ── Shared date + reading-time display ── */
-
-function PostMeta({ post }: { readonly post: Post }) {
-  const rt = formatReadingTime(estimateReadingTime(post.content));
-  return (
-    <span className="text-[12px] font-medium whitespace-nowrap text-[var(--text-muted)] tabular-nums">
-      {rt ? `${rt} · ${formatNoteDate(post.date)}` : formatNoteDate(post.date)}
-    </span>
-  );
-}
 
 /* ── Featured card (hero, grid-only, no search) ── */
 
@@ -37,20 +25,39 @@ export const FeaturedCard = React.memo(function FeaturedCard({
   readonly post: Post;
   readonly activeTab: string;
 }) {
+  const framed = isPosterCover(post.image, post.category);
   return (
     <Link href={`/posts/${post.id}`} className="group mb-4 block">
-      <article className="dn-hero-scope relative h-[300px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] transition-colors duration-500 hover:border-[var(--text-faint)] sm:h-[380px] lg:h-[460px]">
+      <article className="dn-hero-scope relative h-[300px] overflow-hidden rounded-[28px] border border-[var(--border)] bg-ink transition-colors duration-500 hover:border-[var(--text-faint)] sm:h-[380px] lg:h-[440px]">
         {/* The picture sinks and dims as the card scrolls out (CSS view timeline). */}
         <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
           <div className="dn-hero-sink absolute inset-0 origin-top">
             <ResilientImage
               src={getPostImageSrc(post.image, post.category)}
-              alt={post.title}
+              alt={framed ? "" : post.title}
               fill
-              sizes="(max-width: 768px) 100vw, 1024px"
-              className="object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.05]"
+              sizes="(max-width: 768px) 100vw, 1104px"
+              className={
+                framed
+                  ? "scale-125 object-cover opacity-75 blur-3xl saturate-150"
+                  : "object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.05]"
+              }
               priority
             />
+            {/* An upright poster stands whole on its own light, as on the note page. */}
+            {framed && (
+              <div className="absolute top-5 right-5 aspect-[2/3] h-[46%] overflow-hidden rounded-[14px] border border-white/15 shadow-[var(--media-glow)] transition-transform duration-[900ms] ease-out-expo group-hover:scale-[1.025] sm:top-1/2 sm:right-[7%] sm:h-[78%] sm:-translate-y-1/2 sm:rounded-[18px]">
+                <ResilientImage
+                  src={getPostImageSrc(post.image, post.category)}
+                  alt={post.title}
+                  fill
+                  variant="tall"
+                  sizes="(max-width: 640px) 120px, 260px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            )}
           </div>
         </ViewTransition>
         <div
@@ -76,13 +83,15 @@ export const FeaturedCard = React.memo(function FeaturedCard({
         </div>
 
         <div className="dn-hero-lift absolute right-0 bottom-0 left-0 p-4 sm:p-7 lg:p-9">
-          <div className="dn-fade-in mb-3 flex items-center gap-2.5 [--dn-rise-delay:80ms]">
+          <div className="dn-fade-in mb-4 flex items-center gap-2.5 [--dn-rise-delay:80ms]">
             <span className="rounded-full border border-white/25 bg-ink/35 px-2.5 py-1 text-[12px] font-medium text-white/85">
               {getCategoryLabel(post.category)}
               {post.years ? ` · ${post.years}` : ""}
             </span>
           </div>
-          <h2 className="dn-display mb-2 max-w-[80%] text-[40px] leading-[0.92] tracking-[-0.02em] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none lg:text-7xl lg:leading-none">
+          <h2
+            className={`dn-display mb-2 ${framed ? "sm:max-w-[60%]" : "max-w-[80%]"} text-[40px] leading-[0.92] tracking-[-0.02em] text-[var(--media-text-primary)] italic sm:text-6xl sm:leading-none lg:text-7xl lg:leading-none`}
+          >
             <span className="dn-rise-mask">
               <span className="dn-rise block [--dn-rise-delay:140ms]">
                 {formatDisplayTitle(post.title)}
@@ -91,7 +100,7 @@ export const FeaturedCard = React.memo(function FeaturedCard({
           </h2>
           {post.creator && (
             <p className="mb-4 text-sm text-[var(--media-text-secondary)]">
-              {formatDisplayTitle(post.creator)}
+              {formatDisplayName(post.creator)}
             </p>
           )}
           <div className="flex items-center gap-3">
@@ -101,10 +110,14 @@ export const FeaturedCard = React.memo(function FeaturedCard({
                 {formatRating(post.rating)}/5
               </span>
             )}
-            <span className="ml-auto hidden text-[12.5px] font-medium text-[var(--media-text-secondary)] sm:inline">
+            <span
+              className={`hidden text-[12.5px] font-medium text-[var(--media-text-secondary)] sm:inline ${framed ? "" : "ml-auto"}`}
+            >
               {formatNoteDate(post.date)}
             </span>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2efe8] text-[#0b0b0a] transition-transform duration-700 ease-out-expo group-hover:rotate-45 sm:ml-4">
+            <span
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2efe8] text-[#0b0b0a] transition-transform duration-700 ease-out-expo group-hover:rotate-45 ${framed ? "ml-auto" : "ml-auto sm:ml-4"}`}
+            >
               <svg
                 viewBox="0 0 24 24"
                 className="h-4 w-4"
@@ -123,196 +136,146 @@ export const FeaturedCard = React.memo(function FeaturedCard({
   );
 });
 
-/* ── Grid card ── */
+/* ── Shelf ("Raf"): the covers themselves, one line of caption ── */
 
-export const PostGridCard = React.memo(function PostGridCard({
+export const PostShelfCard = React.memo(function PostShelfCard({
   post,
-  index,
-  showIndex,
-  activeTags,
-  onToggleTag,
+  priority = false,
 }: {
   readonly post: Post;
-  readonly index: number;
-  readonly showIndex: boolean;
-  readonly activeTags: readonly string[];
-  readonly onToggleTag: (name: string) => void;
+  readonly priority?: boolean;
 }) {
-  const displayTitle = formatDisplayTitle(post.title);
-  const displayCreator = formatDisplayTitle(post.creator);
-  const displayExcerpt = formatDisplaySentence(post.excerpt);
-
+  const title = formatDisplayTitle(post.title);
+  const year = /\d{4}/.exec(post.years ?? "")?.[0] ?? null;
   return (
     <Link
       href={`/posts/${post.id}`}
-      className={`group dn-reveal block rounded-[22px] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none ${index % 2 === 1 ? "dn-reveal-late" : ""}`}
+      className="group dn-reveal block rounded-[14px] outline-hidden [--dn-reveal-y:18px] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-base)]"
     >
-      <article className="relative flex h-full flex-row overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-soft)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)]">
-        {/* Hover detail: a hairline of accent light draws along the bottom edge. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
-        />
-        {showIndex && (
-          <div className="hidden w-9 shrink-0 items-center justify-center border-r border-[var(--border)] sm:flex">
-            <span className="dn-mono text-[12px] text-[var(--text-faint)] tabular-nums transition-colors duration-300 group-hover:text-[var(--gold)]">
-              {String(index + 2).padStart(2, "0")}
+      <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
+        <NotePoster
+          image={post.image}
+          category={post.category}
+          title={title}
+          sizes="(max-width: 640px) 32vw, (max-width: 1024px) 22vw, 170px"
+          priority={priority}
+          className="w-full rounded-[14px] shadow-[var(--shadow-soft)] transition-[transform,box-shadow] duration-500 ease-out-expo group-hover:-translate-y-1.5 group-hover:shadow-[var(--shadow-card)]"
+        >
+          {post.isPinned && (
+            <span
+              title="Sabit"
+              className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink/75 text-[var(--media-accent)]"
+            >
+              <PushPinIcon size={11} weight="fill" aria-hidden />
+              <span className="sr-only">Sabitlenmiş not</span>
             </span>
-          </div>
+          )}
+        </NotePoster>
+      </ViewTransition>
+      <h2 className="mt-2.5 line-clamp-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)] sm:text-[14px]">
+        {title}
+      </h2>
+      <div className="mt-1 flex min-h-[18px] items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)]">
+        {post.rating > 0 ? (
+          <>
+            <StarIcon size={12} weight="fill" className="shrink-0 text-accent" aria-hidden />
+            <span className="font-semibold text-[var(--text-secondary)] tabular-nums">
+              <span className="sr-only">Puan </span>
+              {formatRating(post.rating)}
+            </span>
+          </>
+        ) : (
+          <span>{getCategoryLabel(post.category)}</span>
         )}
-
-        <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
-          <div className="relative min-h-[172px] w-[36%] shrink-0 overflow-hidden sm:min-h-[160px] sm:w-[34%]">
-            <ResilientImage
-              src={getPostImageSrc(post.image, post.category)}
-              alt={displayTitle}
-              fill
-              variant="wide"
-              responsive
-              sizes="(max-width: 768px) 36vw, 200px"
-              className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/15"
-            />
-            <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--image-edge-fade)] to-transparent" />
-          </div>
-        </ViewTransition>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-between p-3.5 sm:p-5">
-          <div>
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="shrink-0 text-[11px] font-medium text-[var(--gold)]">
-                {getCategoryLabel(post.category)}
-              </span>
-              {post.isPinned && (
-                <span className="flex shrink-0 items-center gap-1 rounded-xs border border-accent/25 bg-accent/8 px-1.5 py-0.5 text-[11px] font-semibold text-accent">
-                  <PushPin size={9} weight="fill" /> Sabit
-                </span>
-              )}
-              {post.isDraft && (
-                <span className="shrink-0 rounded-xs border border-[#f59e0b]/25 bg-[#f59e0b]/8 px-1.5 py-0.5 text-[11px] font-bold text-[#f59e0b]">
-                  Taslak
-                </span>
-              )}
-              {post.isArchived && (
-                <span className="shrink-0 rounded-xs border border-[color-mix(in_srgb,var(--text-muted)_25%,transparent)] bg-[color-mix(in_srgb,var(--text-muted)_8%,transparent)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)]">
-                  Arşiv
-                </span>
-              )}
-              {post.years && (
-                <span className="dn-mono text-[12px] text-[var(--text-muted)]">{post.years}</span>
-              )}
-              {post.status && <StatusBadge status={post.status} tone="surface" />}
-            </div>
-
-            <h2 className="mb-1 line-clamp-2 text-[17px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:text-lg sm:leading-7">
-              {displayTitle}
-            </h2>
-
-            {post.creator && (
-              <p className="mb-1.5 text-xs text-[var(--text-muted)]">{displayCreator}</p>
-            )}
-
-            {post.tags && post.tags.length > 0 && (
-              <div
-                className="mb-1.5 flex flex-wrap gap-1"
-                data-no-route-progress
-                onClick={(e) => e.preventDefault()}
-              >
-                {post.tags.slice(0, 3).map((tag) => (
-                  <TagBadge
-                    key={tag.id}
-                    tag={tag}
-                    active={activeTags.includes(tag.name)}
-                    onClick={onToggleTag}
-                  />
-                ))}
-                {post.tags.length > 3 && (
-                  <span className="self-center text-[12px] text-[var(--text-muted)]">
-                    +{post.tags.length - 3}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {!shouldHideExcerpt(post) && (
-              <p className="hidden text-xs leading-relaxed text-[var(--text-muted)] sm:line-clamp-2">
-                {displayExcerpt}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-dashed border-[var(--border)] pt-3">
-            <StarRating rating={post.rating} size={11} />
-            <PostMeta post={post} />
-          </div>
-        </div>
-      </article>
+        {/* "2022 - Devam" keeps its first year: a caption has room for one. */}
+        {year && <span className="truncate">· {year}</span>}
+      </div>
     </Link>
   );
 });
 
-/* ── List card ── */
+/* ── Diary row ("Liste"): day on the left, one compact line per note ── */
 
 export const PostListCard = React.memo(function PostListCard({
   post,
-  activeTags,
-  onToggleTag,
+  day,
+  diary = false,
+  showFlags = true,
 }: {
   readonly post: Post;
-  readonly activeTags: readonly string[];
-  readonly onToggleTag: (name: string) => void;
+  /** Day of the month inside a month group; null for the pinned group. */
+  readonly day: number | null;
+  /** Grouped by month: the day column shows. Otherwise the full date closes the row. */
+  readonly diary?: boolean;
+  readonly showFlags?: boolean;
 }) {
-  const displayTitle = formatDisplayTitle(post.title);
-  const displayCreator = formatDisplayTitle(post.creator);
-  const displayExcerpt = formatDisplaySentence(post.excerpt);
+  const title = formatDisplayTitle(post.title);
+  const line = [
+    getCategoryLabel(post.category),
+    post.years,
+    formatDisplayName(post.creator),
+  ].filter(Boolean);
 
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="group dn-reveal block rounded-[20px] [--dn-reveal-y:16px] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none"
+      className="group dn-reveal block rounded-[16px] outline-hidden [--dn-reveal-y:16px] focus-visible:ring-2 focus-visible:ring-accent/50"
     >
-      <article className="flex items-center gap-4 overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 transition-[border-color,background-color] duration-500 ease-out-expo hover:border-[var(--text-faint)] hover:bg-[var(--bg-raised)] sm:px-4">
-        <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--border)]">
-          <ResilientImage
-            src={getPostImageSrc(post.image, post.category)}
-            alt={displayTitle}
-            fill
-            variant="tall"
-            responsive
-            sizes="64px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-        </div>
-
+      <article className="flex items-center gap-3.5 rounded-[16px] px-2 py-2.5 transition-colors duration-300 group-hover:bg-[var(--bg-card)] sm:gap-5 sm:px-3">
+        {diary && (
+          <span className="dn-display w-8 shrink-0 text-center text-[26px] leading-none text-[var(--text-muted)] italic tabular-nums transition-colors duration-300 group-hover:text-[var(--gold)] sm:w-10 sm:text-[32px]">
+            {day ?? <PushPinIcon size={16} weight="fill" className="mx-auto" aria-hidden />}
+          </span>
+        )}
+        <NotePoster
+          image={post.image}
+          category={post.category}
+          title={title}
+          sizes="48px"
+          className="w-11 rounded-lg sm:w-12"
+          titleClassName=""
+        />
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[var(--gold)]">
-              {getCategoryLabel(post.category)}
+          <div className="flex items-center gap-2">
+            <h2 className="truncate text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)] sm:text-[17px]">
+              {title}
+            </h2>
+            <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
+              {showFlags && <NoteFlags post={post} />}
             </span>
-            {post.years && (
-              <span className="dn-mono text-[12px] text-[var(--text-muted)]">{post.years}</span>
+          </div>
+          <p className="mt-0.5 truncate text-[12.5px] font-medium text-[var(--text-muted)]">
+            {line.join(" · ")}
+          </p>
+          {/* What the wide row keeps in columns wraps under the title on small screens. */}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 empty:hidden md:hidden">
+            {post.rating > 0 && (
+              <span className="sm:hidden">
+                <StarRating rating={post.rating} size={11} />
+              </span>
             )}
             {post.status && <StatusBadge status={post.status} tone="surface" />}
+            <span className="flex items-center gap-1.5 empty:hidden sm:hidden">
+              {showFlags && <NoteFlags post={post} />}
+            </span>
           </div>
-
-          <h2 className="line-clamp-1 text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-base">
-            {displayTitle}
-          </h2>
-
-          <p className="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">
-            {[displayCreator, shouldHideExcerpt(post) ? null : displayExcerpt]
-              .filter(Boolean)
-              .join(" • ")}
-          </p>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <StarRating rating={post.rating} size={10} />
-            <PostMeta post={post} />
-          </div>
+          {!diary && (
+            <div className="mt-1.5 lg:hidden">
+              <NoteRowMeta post={post} />
+            </div>
+          )}
         </div>
+        <div className="hidden w-32 shrink-0 md:block">
+          {post.status && <StatusBadge status={post.status} tone="surface" />}
+        </div>
+        <div className="hidden w-[76px] shrink-0 sm:block">
+          {post.rating > 0 && <StarRating rating={post.rating} size={13} />}
+        </div>
+        {!diary && (
+          <span className="hidden w-44 shrink-0 text-right lg:block">
+            <NoteRowMeta post={post} />
+          </span>
+        )}
       </article>
     </Link>
   );

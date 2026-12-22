@@ -5,7 +5,7 @@
   ROW 1: Rating playground (4) · Auto-fill search (2)
   ROW 2: Follow & feed (2) · Collections fan (2) · Travel map (2)
   ROW 3: Year-in-review strip (6) — animated bars + big counters
-  Each tile: mono index, title with a serif-italic accent word, live mini-visual.
+  Each tile: title with a serif-italic accent word, live mini-visual.
 */
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -15,12 +15,10 @@ import { MEDIA } from "./data";
 import { EASE_OUT_EXPO, FadeUp, MaskLine, useHydratedReducedMotion } from "./Motion";
 
 function Tile({
-  index,
   title,
   children,
   className = "",
 }: {
-  index: string;
   title: ReactNode;
   children: ReactNode;
   className?: string;
@@ -28,10 +26,7 @@ function Tile({
   return (
     <FadeUp className={className}>
       <div className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] p-6 transition-colors duration-500 hover:border-[var(--text-faint)] sm:p-8">
-        <div className="text-[12.5px] font-medium text-[var(--text-muted)]">
-          <span className="text-[var(--gold)]">{index}</span>
-        </div>
-        <h3 className="mt-3 text-2xl font-bold leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)] sm:text-[28px]">
+        <h3 className="text-2xl leading-[1.05] font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-[28px]">
           {title}
         </h3>
         <div className="relative mt-5 flex-1">{children}</div>
@@ -41,7 +36,7 @@ function Tile({
 }
 
 const em = (s: string) => (
-  <span className="dn-display font-normal italic tracking-[-0.01em]">{s}</span>
+  <span className="dn-display font-normal tracking-[-0.01em] italic">{s}</span>
 );
 
 /* A — rating playground */
@@ -110,7 +105,7 @@ function RatingPlayground() {
         </p>
       </div>
       <div className="text-right">
-        <span className="dn-display block text-[clamp(6rem,14vw,11rem)] italic tabular-nums leading-[0.8] tracking-[-0.04em] text-[var(--text-primary)]">
+        <span className="dn-display block text-[clamp(6rem,14vw,11rem)] leading-[0.8] tracking-[-0.04em] text-[var(--text-primary)] italic tabular-nums">
           {shown.toFixed(1).replace(".", ",")}
         </span>
         <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
@@ -364,7 +359,7 @@ function YearStrip() {
           ["Tem", "En Dolu Ay"],
         ].map(([n, l]) => (
           <div key={l}>
-            <span className="dn-display block text-5xl italic leading-none text-[var(--text-primary)] sm:text-6xl sm:leading-none">
+            <span className="dn-display block text-5xl leading-none text-[var(--text-primary)] italic sm:text-6xl sm:leading-none">
               {n}
             </span>
             <span className="text-[12px] font-medium text-[var(--text-muted)]">{l}</span>
@@ -381,50 +376,30 @@ export function Features() {
       id="ozellikler"
       className="mx-auto max-w-[1600px] scroll-mt-20 px-5 py-16 sm:px-10 md:py-24"
     >
-      <h2 className="mt-4 text-[clamp(2.6rem,6vw,6rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)]">
+      <h2 className="mt-4 text-[clamp(2.6rem,6vw,6rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-[var(--text-primary)]">
         <MaskLine>
           Küçük Ayrıntılar,{" "}
-          <span className="dn-display font-normal italic tracking-[-0.02em]">Büyük Fark</span>
+          <span className="dn-display font-normal tracking-[-0.02em] italic">Büyük Fark</span>
         </MaskLine>
       </h2>
 
       <div className="mt-10 grid gap-3 md:grid-cols-6 md:gap-4">
-        <Tile
-          index="A — Puan"
-          title={<>Yarım Yıldız {em("Bile")} Önemli</>}
-          className="md:col-span-4"
-        >
+        <Tile title={<>Yarım Yıldız {em("Bile")} Önemli</>} className="md:col-span-4">
           <RatingPlayground />
         </Tile>
-        <Tile
-          index="B — Otomatik"
-          title={<>Adını Yaz, {em("Gerisi")} Gelsin</>}
-          className="md:col-span-2"
-        >
+        <Tile title={<>Adını Yaz, {em("Gerisi")} Gelsin</>} className="md:col-span-2">
           <SearchTyping />
         </Tile>
-        <Tile
-          index="C — Sosyal"
-          title={<>Arkadaşlarını {em("Takip")} Et</>}
-          className="md:col-span-2"
-        >
+        <Tile title={<>Arkadaşlarını {em("Takip")} Et</>} className="md:col-span-2">
           <FeedVisual />
         </Tile>
-        <Tile
-          index="D — Koleksiyon"
-          title={<>Kendi {em("Listelerini")} Oluştur</>}
-          className="md:col-span-2"
-        >
+        <Tile title={<>Kendi {em("Listelerini")} Oluştur</>} className="md:col-span-2">
           <CollectionFan />
         </Tile>
-        <Tile index="E — Harita" title={<>Gezilerin {em("Haritada")}</>} className="md:col-span-2">
+        <Tile title={<>Gezilerin {em("Haritada")}</>} className="md:col-span-2">
           <TravelMap />
         </Tile>
-        <Tile
-          index="F — Yıl Özeti"
-          title={<>Yılın {em("Özeti,")} Tek Ekranda</>}
-          className="md:col-span-6"
-        >
+        <Tile title={<>Yılın {em("Özeti,")} Tek Ekranda</>} className="md:col-span-6">
           <YearStrip />
         </Tile>
       </div>

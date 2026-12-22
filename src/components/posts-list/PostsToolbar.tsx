@@ -2,7 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { BookmarkSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import {
+  BookmarkSimpleIcon,
+  BooksIcon,
+  ListBulletsIcon,
+  MagnifyingGlassIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react";
 import type { SortFilterState } from "@/components/SortFilterBar";
 import { SortFilterBar } from "@/components/SortFilterBar";
 import TagBadge from "@/components/TagBadge";
@@ -103,6 +109,12 @@ export function PostsTabSwitcher({
 
 /* ── View toggle + Sort/filter bar ── */
 
+const VIEW_MODES = [
+  { key: "grid", label: "Kart", Icon: SquaresFourIcon },
+  { key: "shelf", label: "Raf", Icon: BooksIcon },
+  { key: "list", label: "Liste", Icon: ListBulletsIcon },
+] as const satisfies readonly { key: PostsViewMode; label: string; Icon: unknown }[];
+
 export function PostsToolbar({
   sortFilter,
   onSortFilterChange,
@@ -135,33 +147,28 @@ export function PostsToolbar({
         defaultValue={defaultSortFilter}
         onAdvancedOpenChange={onAdvancedOpenChange}
         inlineContent={
-          <div className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1">
-            <button
-              type="button"
-              onClick={() => onViewModeChange("grid")}
-              aria-label="Tablo görünümü"
-              aria-pressed={viewMode === "grid"}
-              className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${
-                viewMode === "grid"
-                  ? "bg-accent text-[var(--text-on-accent)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              Tablo
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange("list")}
-              aria-label="Liste görünümü"
-              aria-pressed={viewMode === "list"}
-              className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${
-                viewMode === "list"
-                  ? "bg-accent text-[var(--text-on-accent)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              Liste
-            </button>
+          <div
+            role="group"
+            aria-label="Görünüm"
+            className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] p-0.5 sm:h-10 sm:p-1"
+          >
+            {VIEW_MODES.map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onViewModeChange(key)}
+                aria-label={`${label} görünümü`}
+                aria-pressed={viewMode === key}
+                className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden ${
+                  viewMode === key
+                    ? "bg-accent text-[var(--text-on-accent)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Icon size={15} weight={viewMode === key ? "fill" : "regular"} aria-hidden />
+                <span className="hidden lg:inline">{label}</span>
+              </button>
+            ))}
           </div>
         }
       />
@@ -243,7 +250,7 @@ export function ActiveTagFilters({
 
 export function SavedPostsGuide() {
   return (
-    <div className="mb-4">
+    <div className="mt-12">
       <OrganizationGuide
         current="bookmarks"
         title="Kaydettiklerim Ne İçin Var?"
@@ -264,7 +271,7 @@ export function SavedEmptyState() {
       <h3 className="text-base font-bold tracking-[-0.02em] text-[var(--text-primary)]">
         Henüz Kaydettiğin Not Yok
       </h3>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--text-secondary)] [text-wrap:pretty]">
+      <p className="mt-2 max-w-sm text-sm leading-6 [text-wrap:pretty] text-[var(--text-secondary)]">
         Bir notu okurken{" "}
         <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 align-middle text-[12px] font-medium text-[var(--text-primary)]">
           <BookmarkSimpleIcon size={12} />
@@ -275,7 +282,7 @@ export function SavedEmptyState() {
       </p>
       <Link
         href="/discover"
-        className="mt-5 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+        className="mt-5 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
       >
         Keşfet&apos;e Göz At
       </Link>

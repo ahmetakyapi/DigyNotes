@@ -214,11 +214,12 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
         className={
           isMobileFull
             ? "flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-3 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--gold)]"
-            : "flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-[0_6px_18px_rgb(var(--ink-rgb)/0.24)] transition-colors duration-200 hover:text-[var(--gold)] sm:h-10 sm:w-auto sm:rounded-lg sm:border-[var(--border)] sm:bg-[var(--bg-card)] sm:px-3 "
+            : "flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
         }
         title="Ara"
+        aria-label="Ara"
       >
-        <MagnifyingGlassIcon size={16} />
+        <MagnifyingGlassIcon size={18} />
         {isMobileFull && <span className="text-xs font-medium">Ara</span>}
       </button>
     );
@@ -229,7 +230,7 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
     <>
       {/* User results */}
       {isUserMode && query.length > 1 && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-card)] sm:absolute sm:left-0 sm:right-0 sm:top-full sm:z-50 sm:mt-1">
+        <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-card)] sm:absolute sm:top-full sm:right-0 sm:left-0 sm:z-50 sm:mt-1">
           {loadingUsers ? (
             <div className="px-4 py-3 text-sm text-[var(--text-muted)]">Aranıyor...</div>
           ) : userResults.length === 0 ? (
@@ -270,7 +271,7 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
 
       {/* Hint when @ typed but no username yet */}
       {query === "@" && (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 sm:absolute sm:left-0 sm:right-0 sm:top-full sm:z-50 sm:mt-1">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 sm:absolute sm:top-full sm:right-0 sm:left-0 sm:z-50 sm:mt-1">
           <p className="text-xs text-[var(--text-muted)]">Kullanıcı adı yazmaya başla...</p>
         </div>
       )}
@@ -292,7 +293,7 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
       >
         {/* Top bar */}
         <div
-          className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-header)] px-3 pb-3 pt-4"
+          className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-header)] px-3 pt-4 pb-3"
           style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 1rem))" }}
         >
           <button
@@ -308,11 +309,7 @@ export function SearchBar({ mobileMode = "compact" }: SearchBarProps) {
             className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2.5"
           >
             {isUserMode ? (
-              <UserCircleIcon
-                size={14}
-                className="shrink-0 text-[var(--gold)]"
-                weight="bold"
-              />
+              <UserCircleIcon size={14} className="shrink-0 text-[var(--gold)]" weight="bold" />
             ) : (
               <MagnifyingGlassIcon size={14} className="shrink-0 text-[var(--text-muted)]" />
             )}

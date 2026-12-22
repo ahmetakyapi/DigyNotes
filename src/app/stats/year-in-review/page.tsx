@@ -10,6 +10,7 @@
   MOTION: hero animates on mount (re-keys per year); every chapter reveals on scroll (once),
           all disabled with reduced motion.
 */
+import { formatDisplayName, formatDisplayTitle } from "@/lib/display-text";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -181,7 +182,7 @@ export default function YearInReviewPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+            className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
           >
             Tekrar Dene
           </button>
@@ -297,7 +298,7 @@ export default function YearInReviewPage() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
           <div>
             <p className={monoLabel}>En Çok Not Aldığın Kategori</p>
-            <p className="dn-display mt-3 text-[clamp(3.5rem,9vw,6.5rem)] italic leading-[0.85] tracking-[-0.03em] text-[var(--gold)]">
+            <p className="dn-display mt-3 text-[clamp(3.5rem,9vw,6.5rem)] leading-[0.85] tracking-[-0.03em] text-[var(--gold)] italic">
               {favoriteCategory ? getShareLabel(favoriteCategory.count, data.totalPosts) : "-"}
             </p>
             <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--text-secondary)]">
@@ -379,7 +380,7 @@ export default function YearInReviewPage() {
                 >
                   {/* Rank */}
                   <span
-                    className={`dn-display w-10 shrink-0 text-4xl italic leading-none sm:w-14 sm:text-5xl sm:leading-none ${
+                    className={`dn-display w-10 shrink-0 text-4xl leading-none italic sm:w-14 sm:text-5xl sm:leading-none ${
                       idx === 0 ? "text-[var(--gold)]" : "text-[var(--text-faint)]"
                     }`}
                   >
@@ -390,7 +391,7 @@ export default function YearInReviewPage() {
                   <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-xl border border-[var(--border)]">
                     <ResilientImage
                       src={getPostImageSrc(post.image, post.category)}
-                      alt={post.title}
+                      alt={formatDisplayTitle(post.title)}
                       fill
                       variant="tall"
                       className="object-cover transition-transform duration-500 ease-out-expo group-hover/item:scale-105"
@@ -401,18 +402,18 @@ export default function YearInReviewPage() {
                   {/* Info */}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover/item:text-[var(--gold)] sm:text-xl">
-                      {post.title}
+                      {formatDisplayTitle(post.title)}
                     </p>
                     <p className="mt-1 truncate text-[12.5px] font-medium text-[var(--text-muted)]">
                       {getCategoryLabel(post.category)}
-                      {post.creator ? ` · ${post.creator}` : ""}
+                      {post.creator ? ` · ${formatDisplayName(post.creator)}` : ""}
                     </p>
                   </div>
 
                   {/* Rating */}
                   <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/10 px-3 py-1">
                     <StarIcon size={12} weight="fill" className="text-[var(--accent-2)]" />
-                    <span className="text-sm font-bold tabular-nums text-[var(--accent-2)]">
+                    <span className="text-sm font-bold text-[var(--accent-2)] tabular-nums">
                       {formatRating(post.rating)}
                     </span>
                   </div>
@@ -459,7 +460,7 @@ export default function YearInReviewPage() {
                 >
                   <HashIcon size={12} weight="bold" />
                   {tag.name}
-                  <span className="dn-mono ml-0.5 text-[12.5px] tabular-nums text-[var(--text-muted)]">
+                  <span className="dn-mono ml-0.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
                     ({tag.count})
                   </span>
                 </Link>
@@ -570,10 +571,10 @@ function YearHero({
       {/* The size sits on the h1 too, so its em padding scales with the numerals: at
           leading 0.8 the italic digits rise ~0.11em above the line box, and the old
           0.1em of a 16px h1 (1.6px) cut their tops off. */}
-      <h1 className="mt-6 overflow-hidden pb-[0.02em] pt-[0.15em] text-[clamp(7rem,22vw,18rem)] leading-[0.8]">
+      <h1 className="mt-6 overflow-hidden pt-[0.15em] pb-[0.02em] text-[clamp(7rem,22vw,18rem)] leading-[0.8]">
         <motion.span
           key={year}
-          className="dn-display block text-[clamp(7rem,22vw,18rem)] italic leading-[0.8] tracking-[-0.035em] text-[var(--text-primary)]"
+          className="dn-display block text-[clamp(7rem,22vw,18rem)] leading-[0.8] tracking-[-0.035em] text-[var(--text-primary)] italic"
           initial={reduce ? false : { y: "100%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
           transition={{ duration: 1.1, ease: EASE }}
@@ -682,13 +683,13 @@ function BigNumber({
     <div className="border-[var(--border)] py-6 pr-4 md:[&:not(:last-child)]:border-r [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0 [&:nth-child(even)]:pl-4 md:[&:nth-child(n+2)]:pl-6 [&:nth-child(odd)]:border-r">
       <p className={monoLabel}>{label}</p>
       <p
-        className={`dn-display mt-3 text-6xl italic tabular-nums leading-[0.85] tracking-[-0.03em] sm:text-7xl sm:leading-none ${
+        className={`dn-display mt-3 text-6xl leading-[0.85] tracking-[-0.03em] italic tabular-nums sm:text-7xl sm:leading-none ${
           accent ? "text-[var(--gold)]" : "text-[var(--text-primary)]"
         }`}
       >
         {value}
         {unit && (
-          <span className="dn-mono ml-2 align-baseline text-[11px] not-italic tracking-[0.12em] text-[var(--text-muted)]">
+          <span className="dn-mono ml-2 align-baseline text-[11px] tracking-[0.12em] text-[var(--text-muted)] not-italic">
             {unit}
           </span>
         )}
@@ -701,7 +702,7 @@ function StatLine({ label, value, detail }: { label: string; value: string; deta
   return (
     <div className="py-5">
       <p className={monoLabel}>{label}</p>
-      <p className="dn-display mt-2 text-5xl italic leading-none tracking-[-0.02em] text-[var(--text-primary)]">
+      <p className="dn-display mt-2 text-5xl leading-none tracking-[-0.02em] text-[var(--text-primary)] italic">
         {value}
       </p>
       {detail && <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">{detail}</p>}
@@ -728,7 +729,7 @@ function TimelineCard({
         <p className={monoLabel}>{label}</p>
       </div>
       <p className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover/link:text-[var(--gold)]">
-        {post.title}
+        {formatDisplayTitle(post.title)}
       </p>
       <p className="mt-2 text-[12.5px] font-medium text-[var(--text-muted)]">
         {getCategoryLabel(post.category)} · {formatDate(post.createdAt)}

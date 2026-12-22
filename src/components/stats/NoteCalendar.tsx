@@ -215,7 +215,7 @@ export function NoteCalendar({
         </table>
       </div>
 
-      <div className="flex gap-1.5 [--cell:12px] sm:[--cell:15px]">
+      <div className="flex gap-1.5 [--cell:12px] sm:[--cell:15px] lg:[--cell:16px]">
         {/* Gün etiketleri kaydırmanın DIŞINDA: kare boyu sabit, satırlar aynı şablonla hizalı */}
         <div
           aria-hidden

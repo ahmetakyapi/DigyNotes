@@ -366,7 +366,7 @@ export default function EditPostPage({
   if (loading) {
     return (
       <div className="min-h-[calc(100dvh-3.75rem)] py-4 sm:py-6 lg:py-8">
-        <div className="mx-auto max-w-[1280px] space-y-3.5 px-3.5 sm:space-y-4 sm:px-5 lg:px-6">
+        <div className="mx-auto max-w-6xl space-y-3.5 px-3 sm:space-y-4 sm:px-6">
           <div className="mb-8 h-10 w-56 animate-pulse rounded-full bg-[var(--bg-raised)]" />
           <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.42fr)_minmax(320px,0.95fr)]">
             <div className="space-y-3.5 sm:space-y-4">
@@ -425,8 +425,8 @@ export default function EditPostPage({
   }
 
   return (
-    <main className="min-h-[calc(100dvh-3.75rem)] py-4 pb-36 sm:py-6 sm:pb-32 lg:pb-28 lg:pt-8">
-      <div className="mx-auto max-w-[1280px] px-3.5 sm:px-5 lg:px-6">
+    <main className="min-h-[calc(100dvh-3.75rem)] py-4 pb-36 sm:py-6 sm:pb-32 lg:pt-8 lg:pb-28">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
         {/* LAYOUT: shared editorial masthead — status badges + back link live in the action slot */}
         <PageHeader
           index="✎"
@@ -451,7 +451,7 @@ export default function EditPostPage({
               <button
                 type="button"
                 onClick={() => router.push(`/category/${encodeURIComponent(originalCategory)}`)}
-                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] active:scale-95"
               >
                 <ArrowLeftIcon size={12} weight="bold" />
                 {originalCategory ? getCategoryLabel(originalCategory) : "Geri"}
@@ -656,7 +656,7 @@ export default function EditPostPage({
                 </div>
                 <div className="min-w-0 bg-[var(--bg-raised)] px-3 py-3">
                   <dt className="text-[11px] font-medium text-[var(--text-muted)]">Puan</dt>
-                  <dd className="dn-display mt-0.5 text-xl italic leading-tight text-[var(--text-primary)]">
+                  <dd className="dn-display mt-0.5 text-xl leading-tight text-[var(--text-primary)] italic">
                     {rating > 0 ? `${formatRating(rating)} / 5` : "Yok"}
                   </dd>
                 </div>
@@ -721,10 +721,10 @@ export default function EditPostPage({
                           "linear-gradient(180deg, var(--media-overlay-soft) 0%, var(--media-overlay-mid) 60%, var(--media-overlay-strong) 100%)",
                       }}
                     />
-                    <span className="absolute left-3 top-3 rounded-full border border-accent/30 bg-[var(--bg-overlay)] px-2.5 py-1 text-[11px] font-medium text-[var(--gold)] backdrop-blur-md">
+                    <span className="absolute top-3 left-3 rounded-full border border-accent/30 bg-[var(--bg-overlay)] px-2.5 py-1 text-[11px] font-medium text-[var(--gold)] backdrop-blur-md">
                       Kapak Önizleme
                     </span>
-                    <span className="absolute bottom-3 right-3 rounded-full border border-[var(--media-control-border)] bg-[var(--media-control-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--media-control-text)] backdrop-blur-xs">
+                    <span className="absolute right-3 bottom-3 rounded-full border border-[var(--media-control-border)] bg-[var(--media-control-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--media-control-text)] backdrop-blur-xs">
                       {isLandscape ? "Yatay Görsel" : "Dikey Görsel"}
                     </span>
                   </div>
@@ -858,8 +858,8 @@ export default function EditPostPage({
 
       {/* LAYOUT: floating glass pill action bar (matches /new-post) — context left, cancel/save right */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] py-2 pl-5 pr-2 backdrop-blur-xl">
-          <div className="min-w-0">
+        <div className="pointer-events-auto mx-auto flex max-w-[1080px] items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--header-glass)] p-2 backdrop-blur-xl sm:pl-5">
+          <div className="hidden min-w-0 sm:block">
             <p className="dn-eyebrow flex items-center gap-1.5">
               Düzenleniyor
               {isDirty && (
@@ -870,14 +870,12 @@ export default function EditPostPage({
               )}
             </p>
             {title ? (
-              <p className="max-w-[130px] truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">
-                {title}
-              </p>
+              <p className="truncate text-sm text-[var(--text-secondary)] sm:max-w-xs">{title}</p>
             ) : (
-              <p className="text-sm italic text-[var(--text-muted)]">—</p>
+              <p className="text-sm text-[var(--text-muted)] italic">—</p>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="flex w-full shrink-0 items-center gap-1 sm:w-auto sm:gap-1.5">
             <button
               type="button"
               onClick={goBack}
@@ -889,7 +887,7 @@ export default function EditPostPage({
               type="button"
               onClick={doSubmit}
               disabled={isSubmitting}
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
+              className="ml-auto flex cursor-pointer items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
             >
               {isSubmitting ? (
                 <>

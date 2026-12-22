@@ -38,7 +38,9 @@
   border-top: none !important;
   border-radius: 0 0 8px 8px !important;
   color: var(--text-primary) !important;
-  font-size: 1rem;
+  /* Quill ships Helvetica/Arial: write in the face the note is read in. */
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 1.0625rem;
   min-height: 280px;
 }
 
@@ -55,6 +57,50 @@
 
 .ql-editor p {
   color: var(--text-primary);
+}
+
+/* Write in the shape the note is read in: paragraphs breathe, headings are bold, a quote is
+   the serif italic of the note page. Quill's own sheet is unlayered, hence the .ql-snow. */
+.ql-snow .ql-editor p + p {
+  margin-top: 0.85em;
+}
+
+.ql-snow .ql-editor :is(h1, h2, h3) {
+  margin: 1.35em 0 0.4em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.ql-snow .ql-editor > :first-child {
+  margin-top: 0;
+}
+
+.ql-snow .ql-editor h1 {
+  font-size: 1.6em;
+}
+
+.ql-snow .ql-editor h2 {
+  font-size: 1.35em;
+}
+
+.ql-snow .ql-editor h3 {
+  font-size: 1.15em;
+}
+
+.ql-snow .ql-editor blockquote {
+  margin: 1.1em 0;
+  padding-left: 1.1em;
+  border-left: 3px solid var(--gold) !important;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.2em;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.ql-snow .ql-editor :is(ol, ul) {
+  margin: 0.7em 0;
+  padding-left: 0.4em;
 }
 
 /* ── Compose editor constraints ── */

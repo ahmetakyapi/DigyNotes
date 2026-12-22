@@ -1,6 +1,6 @@
 "use client";
 
-/* LAYOUT: Editorial user dossier (max-w-5xl, inside AppShell).
+/* LAYOUT: Editorial user dossier (max-w-6xl, inside AppShell).
    ROW 1: pill back link "Admin Paneli" · mono eyebrow "(16) — Yönetim / Kullanıcı".
    ROW 2: serif-italic initial disc, big grotesk name with accent dot, mono meta line
           (@username · e-posta · üyelik), bio, then a hairline.
@@ -115,11 +115,11 @@ function fmtDate(iso: string) {
 }
 
 /* ─── sub-components ─── */
-function StatCell({ value, label, index }: { value: number; label: string; index: string }) {
+function StatCell({ value, label }: { value: number; label: string }) {
   return (
     <div className="bg-[var(--bg-card)] px-5 py-5 transition-colors duration-300 ease-out-expo hover:bg-[var(--bg-raised)]">
       <p className="dn-eyebrow">{label}</p>
-      <p className="dn-display mt-3 text-[44px] italic tabular-nums leading-none tracking-[-0.02em] text-[var(--text-primary)]">
+      <p className="dn-display mt-3 text-[44px] leading-none tracking-[-0.02em] text-[var(--text-primary)] italic tabular-nums">
         {value}
       </p>
     </div>
@@ -149,20 +149,11 @@ function InfoRow({
   );
 }
 
-function SectionTitle({
-  index,
-  title,
-  aside,
-}: {
-  index: string;
-  title: string;
-  aside?: React.ReactNode;
-}) {
+function SectionTitle({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[12.5px] font-medium text-[var(--gold)]">({index})</p>
-        <h3 className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
           {title}
         </h3>
       </div>
@@ -187,7 +178,7 @@ const DarkTooltip = ({
       {payload.map((p) => (
         <div key={p.name} className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.color }} />
-          <span className="dn-display text-base italic leading-none text-[var(--text-primary)]">
+          <span className="dn-display text-base leading-none text-[var(--text-primary)] italic">
             {p.value}
           </span>
         </div>
@@ -303,7 +294,7 @@ export default function UserDetailPage({
   const chartTotal = chartData.reduce((s, h) => s + h.count, 0);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+    <main className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
       {/* ── back + eyebrow ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -318,7 +309,7 @@ export default function UserDetailPage({
 
       {/* ── editorial header ── */}
       <header className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end">
-        <span className="dn-display flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[44px] italic leading-none text-[var(--gold)]">
+        <span className="dn-display flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[44px] leading-none text-[var(--gold)] italic">
           {user.name.charAt(0).toLocaleUpperCase("tr-TR")}
         </span>
         <div className="min-w-0 flex-1">
@@ -338,19 +329,19 @@ export default function UserDetailPage({
               {user.isPublic ? "Açık Profil" : "Gizli Profil"}
             </span>
           </div>
-          <h1 className="mt-3 break-words text-[clamp(2.2rem,6vw,4rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-[var(--text-primary)]">
+          <h1 className="mt-3 text-[clamp(2.2rem,6vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.035em] break-words text-[var(--text-primary)]">
             {user.name}
           </h1>
           <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-[var(--text-muted)]">
             {user.username && (
               <>
-                <span className="normal-case tracking-normal text-[var(--text-secondary)]">
+                <span className="tracking-normal text-[var(--text-secondary)] normal-case">
                   @{user.username}
                 </span>
                 <span className="text-[var(--text-faint)]">·</span>
               </>
             )}
-            <span className="normal-case tracking-normal">{user.email}</span>
+            <span className="tracking-normal normal-case">{user.email}</span>
             <span className="text-[var(--text-faint)]">·</span>
             <span>Üye · {fmtDate(user.createdAt)}</span>
           </p>
@@ -368,10 +359,10 @@ export default function UserDetailPage({
 
         {/* ── stat strip ── */}
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
-          <StatCell index="01" value={user.postCount} label="Not" />
-          <StatCell index="02" value={user.followerCount} label="Takipçi" />
-          <StatCell index="03" value={user.followingCount} label="Takip" />
-          <StatCell index="04" value={user.activityCount} label="Aksiyon" />
+          <StatCell value={user.postCount} label="Not" />
+          <StatCell value={user.followerCount} label="Takipçi" />
+          <StatCell value={user.followingCount} label="Takip" />
+          <StatCell value={user.activityCount} label="Aksiyon" />
         </div>
 
         {/* ── two-column grid ── */}
@@ -384,11 +375,10 @@ export default function UserDetailPage({
               aria-busy={loading}
             >
               <SectionTitle
-                index="A"
                 title={`${RANGE_LABELS[range]} Aktivitesi`}
                 aside={
                   <p className="flex items-baseline gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-                    <span className="dn-display text-2xl normal-case italic tracking-normal text-[var(--text-primary)]">
+                    <span className="dn-display text-2xl tracking-normal text-[var(--text-primary)] normal-case italic">
                       {chartTotal}
                     </span>
                     Aksiyon
@@ -447,7 +437,6 @@ export default function UserDetailPage({
             {/* activity log */}
             <section className={CARD}>
               <SectionTitle
-                index="B"
                 title="Aktivite Geçmişi"
                 aside={
                   <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
@@ -522,7 +511,7 @@ export default function UserDetailPage({
           <div className="space-y-5">
             {/* dates card */}
             <section className={CARD}>
-              <SectionTitle index="C" title="Zaman Bilgileri" />
+              <SectionTitle title="Zaman Bilgileri" />
               <div>
                 <InfoRow label="Üye Oldu" value={fmtDate(user.createdAt)} />
                 <InfoRow
@@ -562,7 +551,7 @@ export default function UserDetailPage({
             {/* action breakdown */}
             {actionBreakdown.length > 0 && (
               <section className={CARD}>
-                <SectionTitle index="D" title="Eylem Dağılımı" />
+                <SectionTitle title="Eylem Dağılımı" />
                 <div className="space-y-3">
                   {actionBreakdown.map((a) => {
                     const meta = ACTION_META[a.action] ?? {
@@ -577,7 +566,7 @@ export default function UserDetailPage({
                           <span className="truncate text-[12.5px] text-[var(--text-secondary)]">
                             {meta.label}
                           </span>
-                          <span className="dn-display text-lg italic leading-none text-[var(--text-primary)]">
+                          <span className="dn-display text-lg leading-none text-[var(--text-primary)] italic">
                             {a.count}
                           </span>
                         </div>
@@ -596,7 +585,7 @@ export default function UserDetailPage({
 
             {/* quick actions */}
             <section className={CARD}>
-              <SectionTitle index="E" title="Hızlı İşlemler" />
+              <SectionTitle title="Hızlı İşlemler" />
               <div className="flex w-full items-center justify-between gap-3 rounded-[18px] border border-[var(--border)] px-4 py-3">
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-[var(--text-primary)]">

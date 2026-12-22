@@ -1,6 +1,5 @@
 "use client";
-import { ViewTransition, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import Link from "next/link";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   CaretLeftIcon,
@@ -8,15 +7,8 @@ import {
   MagnifyingGlassIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
+import { NoteTile } from "@/components/NoteTile";
 import UserCard from "@/components/UserCard";
-import StarRating from "@/components/StarRating";
-import { ResilientImage } from "@/components/ResilientImage";
-import { StatusBadge } from "@/components/StatusBadge";
-import { getCategoryLabel } from "@/lib/categories";
-import { formatRating } from "@/lib/number-format";
-import { formatDisplayTitle } from "@/lib/display-text";
-import { getPostImageSrc } from "@/lib/post-image";
-import { noteCoverTransitionName } from "@/lib/view-transitions";
 import type { Post } from "@/types";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -181,7 +173,9 @@ export default function DiscoverPageClient({
         ) : (
           <>
             {/* LAYOUT: 1/2/3-column grid of user cards, staggered entrance per page. */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div
+              className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${paginatedUsers.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
+            >
               {paginatedUsers.map((user, i) => (
                 <motion.div
                   key={user.id}
@@ -214,13 +208,13 @@ export default function DiscoverPageClient({
                     aria-label={`${page}. sayfa`}
                     aria-current={page === currentPage ? "page" : undefined}
                     onClick={() => setCurrentPage(page)}
-                    className={`dn-mono flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full px-3 text-[11px] transition-colors duration-200 active:scale-95 ${
+                    className={`flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full px-3 text-[13px] font-semibold tabular-nums transition-colors duration-200 active:scale-95 ${
                       page === currentPage
                         ? "bg-accent text-[var(--text-on-accent)]"
                         : "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--text-faint)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {String(page).padStart(2, "0")}
+                    {page}
                   </button>
                 ))}
                 <button
@@ -235,22 +229,17 @@ export default function DiscoverPageClient({
               </div>
             )}
 
-            <div className="mt-4 text-center text-[12px] font-medium text-[var(--text-muted)]">
-              <span className="text-[var(--text-secondary)]">
-                {/* Without a search the server total is exact (same figure as the header);
-                    a search is capped, so a full page may hide more. */}
-                {!query.trim() && initialTotal != null ? (
-                  initialTotal
-                ) : (
-                  <>
-                    {users.length}
-                    {users.length >= USER_RESULT_CAP ? "+" : ""}
-                  </>
-                )}
-              </span>{" "}
-              profil
-              {query.trim() && <span className="text-[var(--text-faint)]"> · arama: {query}</span>}
-            </div>
+            {/* Only for a search: without one the header already gives the exact total.
+                Results are capped, so a full page may hide more. */}
+            {query.trim() && (
+              <p
+                role="status"
+                className="mt-4 text-center text-[12.5px] font-medium text-[var(--text-muted)]"
+              >
+                “{query.trim()}” için {users.length}
+                {users.length >= USER_RESULT_CAP ? "+" : ""} profil
+              </p>
+            )}
           </>
         )}
 
@@ -268,64 +257,15 @@ export default function DiscoverPageClient({
         {showTrending && (
           <section>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {trendingPosts.map((post, i) => {
-                const displayTitle = formatDisplayTitle(post.title);
-                return (
-                  /* Scroll-linked rise (CSS view timeline): columns land one after another. */
-                  <div
-                    key={post.id}
-                    className={`dn-reveal h-full ${i % 3 === 1 ? "dn-reveal-late" : ""} ${i % 3 === 2 ? "dn-reveal-later" : ""}`}
-                  >
-                    <Link
-                      href={`/posts/${post.id}`}
-                      className="group relative block h-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] transition-[transform,border-color,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-[var(--text-faint)] hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--gold)]/50 focus-visible:outline-none"
-                    >
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
-                      />
-                      <ViewTransition name={noteCoverTransitionName(post.id)} share="dn-cover">
-                        <div className="relative h-40 overflow-hidden bg-[var(--bg-raised)] sm:h-48">
-                          <ResilientImage
-                            src={getPostImageSrc(post.image, post.category)}
-                            alt={displayTitle}
-                            fill
-                            className="object-cover transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
-                            style={{ objectPosition: post.imagePosition ?? "center" }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[rgb(var(--ink-rgb)/0.85)] via-transparent to-transparent" />
-                          <div className="absolute top-3 left-3 flex items-center gap-2">
-                            <span className="rounded-full border border-[rgb(var(--media-accent-rgb)/0.25)] bg-ink/70 px-2.5 py-1 text-[12px] font-medium text-[var(--media-accent)]">
-                              {getCategoryLabel(post.category)}
-                            </span>
-                            {post.status && <StatusBadge status={post.status} />}
-                          </div>
-                        </div>
-                      </ViewTransition>
-                      <div className="p-4">
-                        <h3 className="mb-2 line-clamp-1 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--gold)]">
-                          {displayTitle}
-                        </h3>
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2">
-                            <StarRating rating={post.rating} size={11} />
-                            {post.rating > 0 && (
-                              <span className="dn-mono text-[12px] text-[var(--text-muted)]">
-                                {formatRating(post.rating)}/5
-                              </span>
-                            )}
-                          </div>
-                          {post.user?.username && (
-                            <span className="truncate text-[12px] font-medium text-[var(--text-muted)]">
-                              @{post.user.username}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
+              {trendingPosts.map((post, i) => (
+                /* Scroll-linked rise (CSS view timeline): columns land one after another. */
+                <div
+                  key={post.id}
+                  className={`dn-reveal h-full ${["", "dn-reveal-late", "dn-reveal-later"][i % 3]}`}
+                >
+                  <NoteTile post={post} />
+                </div>
+              ))}
             </div>
           </section>
         )}

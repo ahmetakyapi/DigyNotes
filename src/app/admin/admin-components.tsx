@@ -47,12 +47,10 @@ export function KpiStrip({ children }: { readonly children: React.ReactNode }) {
 export function KpiCard({
   value,
   label,
-  index,
   sub,
 }: {
   readonly value: number;
   readonly label: string;
-  readonly index?: string;
   readonly sub?: string;
 }) {
   return (
@@ -61,7 +59,7 @@ export function KpiCard({
         {label}
       </p>
       <div className="mt-3 flex items-baseline gap-1">
-        <span className="dn-display text-[44px] italic tabular-nums leading-none tracking-[-0.02em] text-[var(--text-primary)]">
+        <span className="dn-display text-[44px] leading-none tracking-[-0.02em] text-[var(--text-primary)] italic tabular-nums">
           {fmtNumber(value)}
         </span>
         {sub && <span className="text-sm text-[var(--text-muted)]">{sub}</span>}
@@ -72,12 +70,10 @@ export function KpiCard({
 
 export function Card({
   title,
-  index,
   children,
   action,
 }: {
   readonly title: string;
-  readonly index?: string;
   readonly children: React.ReactNode;
   readonly action?: React.ReactNode;
 }) {
@@ -85,8 +81,7 @@ export function Card({
     <div className="rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)] sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          {index && <p className="text-[12.5px] font-medium text-[var(--gold)]">({index})</p>}
-          <h3 className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             {title}
           </h3>
         </div>
@@ -119,7 +114,7 @@ export function WorkspaceGuide({
         {cards.map((card, i) => (
           <div
             key={card.label}
-            className={`px-4 py-4 ${i > 0 ? "border-t border-[var(--border)] sm:border-l sm:border-t-0" : ""}`}
+            className={`px-4 py-4 ${i > 0 ? "border-t border-[var(--border)] sm:border-t-0 sm:border-l" : ""}`}
           >
             <p className="text-[12.5px] font-medium text-[var(--text-muted)]">{card.label}</p>
             <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{card.text}</p>
@@ -187,7 +182,7 @@ export const DarkTooltip = ({
         <div key={p.name} className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.color }} />
           <span className="text-[var(--text-secondary)]">{p.name}</span>
-          <span className="dn-display ml-auto text-base italic tabular-nums leading-none text-[var(--text-primary)]">
+          <span className="dn-display ml-auto text-base leading-none text-[var(--text-primary)] italic tabular-nums">
             {p.value}
           </span>
         </div>

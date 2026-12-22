@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
+import { buildRatingDistribution } from "@/lib/rating-distribution";
 import { getIstanbulDateKey, getIstanbulDateParts } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -90,13 +91,6 @@ export async function GET() {
     const categoryMap = new Map<string, number>();
     const statusMap = new Map<string, number>();
     const tagMap = new Map<string, number>();
-    const ratingMap = new Map<string, number>([
-      ["1", 0],
-      ["2", 0],
-      ["3", 0],
-      ["4", 0],
-      ["5", 0],
-    ]);
 
     posts.forEach((post) => {
       categoryMap.set(post.category, (categoryMap.get(post.category) ?? 0) + 1);
@@ -105,11 +99,6 @@ export async function GET() {
       post.tags.forEach((entry) => {
         tagMap.set(entry.tag.name, (tagMap.get(entry.tag.name) ?? 0) + 1);
       });
-
-      if (post.rating > 0) {
-        const bucket = String(Math.min(5, Math.max(1, Math.round(post.rating))));
-        ratingMap.set(bucket, (ratingMap.get(bucket) ?? 0) + 1);
-      }
     });
 
     return NextResponse.json({
@@ -134,10 +123,7 @@ export async function GET() {
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count)
         .slice(0, 8),
-      ratingDistribution: Array.from(ratingMap.entries()).map(([label, count]) => ({
-        label: `${label}★`,
-        count,
-      })),
+      ratingDistribution: buildRatingDistribution(posts.map((post) => post.rating)),
     });
   } catch (error) {
     return handleApiError(error, "İstatistikler alınamadı.");

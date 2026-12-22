@@ -23,6 +23,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { getFavouriteRating, type RatingBucket } from "@/lib/rating-distribution";
 import { getCategoryLabel } from "@/lib/categories";
 import { Reveal } from "./Reveal";
 
@@ -39,7 +40,7 @@ export interface StatsData {
   categories: { name: string; count: number }[];
   statuses: { name: string; count: number }[];
   topTags: { name: string; count: number }[];
-  ratingDistribution: { label: string; count: number }[];
+  ratingDistribution: RatingBucket[];
 }
 
 /* Lavender leads, apricot follows, then the ink itself and its ramp. Neighbouring
@@ -50,7 +51,7 @@ const CHART_COLORS = [
   "var(--accent-2)",
   "var(--text-primary)",
   "var(--text-muted)",
-  "var(--gold-dark)",
+  "rgb(var(--accent-2-rgb) / 0.5)",
   "var(--text-faint)",
 ];
 
@@ -82,7 +83,7 @@ function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <section className="h-full rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-6 transition-colors duration-300 ease-out-expo hover:border-accent/30 sm:p-7">
+    <section className="flex h-full flex-col rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-6 transition-colors duration-300 ease-out-expo hover:border-accent/30 sm:p-7">
       <div className="mb-6 flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
           {title}
@@ -95,6 +96,7 @@ function ChartCard({
 }
 
 export default function StatsCharts({ data }: { data: StatsData }) {
+  const favourite = getFavouriteRating(data.ratingDistribution);
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       {/* Monthly Production */}
@@ -171,7 +173,7 @@ export default function StatsCharts({ data }: { data: StatsData }) {
               </div>
             </div>
             <div className="flex-1 space-y-3 pl-4">
-              {data.categories.slice(0, 5).map((item, index) => {
+              {data.categories.slice(0, CHART_COLORS.length).map((item, index) => {
                 const pct =
                   data.kpis.totalPosts > 0
                     ? Math.round((item.count / data.kpis.totalPosts) * 100)
@@ -201,23 +203,41 @@ export default function StatsCharts({ data }: { data: StatsData }) {
 
       {/* Rating Distribution */}
       <Reveal order={4}>
-        <ChartCard title="Verdiğin Puanlar">
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data.ratingDistribution}
-                margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
-              >
-                <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="label" tick={TICK_STYLE} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={TICK_STYLE} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  cursor={{ fill: "rgb(var(--gold-rgb)/0.06)" }}
-                />
-                <Bar dataKey="count" name="Not" radius={[10, 10, 0, 0]} fill="var(--gold)" />
-              </BarChart>
-            </ResponsiveContainer>
+        <ChartCard
+          title="Verdiğin Puanlar"
+          aside={
+            favourite && (
+              <span className={monoLabel}>
+                En çok{" "}
+                <span className="font-semibold text-[var(--text-primary)]">{favourite.label}</span>{" "}
+                verdin
+              </span>
+            )
+          }
+        >
+          <div className="relative min-h-72 flex-1">
+            <div className="absolute inset-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={data.ratingDistribution}
+                  margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
+                >
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="label" tick={TICK_STYLE} axisLine={false} tickLine={false} />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={TICK_STYLE}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    cursor={{ fill: "rgb(var(--gold-rgb)/0.06)" }}
+                  />
+                  <Bar dataKey="count" name="Not" radius={[10, 10, 0, 0]} fill="var(--gold)" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </ChartCard>
       </Reveal>

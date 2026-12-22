@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatDisplaySentence, formatDisplayTitle } from "../src/lib/display-text.ts";
+import { formatDisplayName, formatDisplaySentence, formatDisplayTitle } from "../src/lib/display-text.ts";
 
 test("formatDisplayTitle trims and title-cases Turkish strings", () => {
   assert.equal(formatDisplayTitle("  İSTANBUL hatırası "), "İstanbul Hatırası");
@@ -42,4 +42,25 @@ test("display helpers capitalise accented Latin letters at the first letter", ()
     formatDisplaySentence("élite bir dizi. ölmeden önce izle."),
     "Élite bir dizi. Ölmeden önce izle."
   );
+});
+
+test("formatDisplayName keeps a name as typed and only cases lowercase input", () => {
+  assert.equal(formatDisplayName("Bong Joon-ho"), "Bong Joon-ho");
+  assert.equal(formatDisplayName("Baran bo Odar"), "Baran bo Odar");
+  assert.equal(formatDisplayName(" denis  villeneuve "), "Denis Villeneuve");
+  assert.equal(formatDisplayName("HBO"), "HBO");
+  assert.equal(formatDisplayName(null), "");
+});
+
+test("a leading number is not followed by an invented capital", () => {
+  assert.equal(
+    formatDisplaySentence("28 numaralı oda. sonra çıktık."),
+    "28 numaralı oda. Sonra çıktık."
+  );
+  assert.equal(formatDisplayTitle("Bong Joon-ho"), "Bong Joon-ho");
+});
+
+test("a compound that starts in lowercase still gets its capital", () => {
+  assert.equal(formatDisplayTitle("spider-Man: no way home"), "Spider-Man: No Way Home");
+  assert.equal(formatDisplayTitle("x-Men"), "X-Men");
 });

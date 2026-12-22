@@ -22,17 +22,11 @@ const inputBase =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-2.5 text-[16px] sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-200 ease-out-expo focus:outline-hidden focus:border-[var(--text-primary)] focus:bg-[var(--bg-card)]";
 const labelClass = "mb-2 block text-[12.5px] text-[var(--text-muted)] font-medium";
 const cardClass = "rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6";
-const helperTextClass = "mt-2 text-[11px] leading-5 text-[var(--text-muted)]";
+const helperTextClass = "mt-2 text-[12.5px] leading-5 text-[var(--text-muted)]";
 
-/* LAYOUT: mono step index "01 — Label" with a short hairline, used atop every composer card */
-function StepLabel({ index, label }: { readonly index: string; readonly label: string }) {
-  return (
-    <p className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
-      <span className="text-[var(--gold)]">{index}</span>
-      <span className="h-px w-4 bg-[var(--border)]" />
-      {label}
-    </p>
-  );
+/* The quiet name of a composer card, for the cards whose heading is a sentence. */
+function StepLabel({ label }: { readonly label: string }) {
+  return <p className="text-[12.5px] font-medium text-[var(--text-muted)]">{label}</p>;
 }
 
 function flashClass(flashed: boolean) {
@@ -105,7 +99,7 @@ export function CategorySearchSection({
   return (
     <section className={`${cardClass} overflow-hidden`}>
       <div className="flex flex-col gap-4">
-        <StepLabel index="01" label="Kategori ve Arama" />
+        <StepLabel label="Kategori ve Arama" />
         {/* ── Compact guidance bar (collapsed by default) ── */}
         <div>
           <button
@@ -170,7 +164,9 @@ export function CategorySearchSection({
                   lockedTab={lockedSearchTab}
                   onSelect={onMediaSelect}
                 />
-                <p className="mt-3 text-[11px] leading-5 text-[var(--text-muted)]">{searchHint}</p>
+                <p className="mt-3 text-[12.5px] leading-5 text-[var(--text-muted)]">
+                  {searchHint}
+                </p>
               </>
             ) : (
               <>
@@ -258,7 +254,7 @@ export function FieldsSection({
   return (
     <div className={cardClass}>
       <div className="flex flex-col gap-2">
-        <StepLabel index="02" label="Bilgiler" />
+        <StepLabel label="Bilgiler" />
         <h3 className="text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
           {supportsAutofill ? "Başlığı ve Durumu Kontrol Et" : "Durumu ve Diğer Bilgileri Gir"}
         </h3>
@@ -378,7 +374,7 @@ function LocationBlock({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className={labelClass}>Konum</p>
-          <p className="-mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
+          <p className="-mt-1 text-[12.5px] leading-5 text-[var(--text-muted)]">
             {guidance.locationHint}
           </p>
         </div>
@@ -452,14 +448,14 @@ export function ContentSection({
     <div className={cardClass}>
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <StepLabel index="03" label="İçerik" />
+          <StepLabel label="İçerik" />
           <label
             htmlFor="np-content"
             className="text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]"
           >
             Kendi Sözlerinle Yaz
           </label>
-          <p className="text-[11px] leading-5 text-[var(--text-muted)]">
+          <p className="text-[12.5px] leading-5 text-[var(--text-muted)]">
             {activeTemplate ? activeTemplate.description : guidance.contentHint}
           </p>
         </div>
@@ -467,7 +463,7 @@ export function ContentSection({
           <button
             type="button"
             onClick={templateApplied ? onRemoveTemplate : onApplyTemplate}
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ease-out-expo focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-200 ease-out-expo focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95 ${
               templateApplied
                 ? "border-accent/35 bg-accent/10 text-[var(--gold)] hover:border-danger/40 hover:text-[var(--danger)]"
                 : "border-[var(--border)] bg-[var(--bg-raised)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--text-primary)]"

@@ -47,7 +47,7 @@ const StatsCharts = dynamic(() => import("./StatsCharts"), {
 /* ── Constants ── */
 const monoLabel = "text-[12.5px] text-[var(--text-muted)] font-medium";
 
-function StatsHeader({ data }: { data?: StatsData }) {
+function StatsHeader() {
   return (
     <PageHeader
       index="14"
@@ -58,14 +58,6 @@ function StatsHeader({ data }: { data?: StatsData }) {
         </>
       }
       description="Ne kadar not aldığını, en çok neyi izleyip okuduğunu ve puanlarını gör."
-      stats={
-        data
-          ? [
-              { value: data.kpis.totalPosts, label: "Not" },
-              { value: data.kpis.postsThisYear, label: "Bu Yıl" },
-            ]
-          : undefined
-      }
       actions={
         <Link
           href="/stats/year-in-review"
@@ -183,7 +175,7 @@ export default function PersonalStatsPage() {
   /* ── Main Content ── */
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <StatsHeader data={data} />
+      <StatsHeader />
 
       {/* LAYOUT: editorial pull-quote — accent left rule, statement + supporting line, 3 hairline insights */}
       <Reveal order={0} className="mb-12">

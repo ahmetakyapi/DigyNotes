@@ -100,7 +100,7 @@ export function WelcomeHeader({ posts, summary }: WelcomeHeaderProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto max-w-5xl px-3 pt-5 pb-2 sm:px-6 sm:pt-7"
+      className="mx-auto max-w-6xl px-3 pt-5 pb-2 sm:px-6 sm:pt-7"
     >
       {/* LAYOUT: two-line greeting with a rotating verb, dateline under it (left) · big serif
           stats (right, md+). The dateline sits below the heading: no kicker above it. */}

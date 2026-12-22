@@ -23,8 +23,8 @@ export default function UserCard({ user }: UserCardProps) {
   const hasProfile = Boolean(user.username);
   const content = (
     <>
-      <div className="flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-raised)]">
+      <div className="flex items-start gap-4 pb-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-raised)]">
           <AvatarImage
             src={user.avatarUrl}
             alt={user.name}
@@ -42,7 +42,7 @@ export default function UserCard({ user }: UserCardProps) {
             <p className="mt-1 text-sm text-[var(--text-muted)]">@{user.username}</p>
           )}
           {user.bio && (
-            <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">
               {user.bio}
             </p>
           )}
@@ -50,7 +50,7 @@ export default function UserCard({ user }: UserCardProps) {
       </div>
 
       {/* LAYOUT: one meta row — note count pill · last note (relative) · arrow. */}
-      <div className="mt-4 flex items-center gap-3 border-t border-[var(--border)] pt-4">
+      <div className="mt-auto flex items-center gap-3 border-t border-[var(--border)] pt-4">
         <span className="inline-flex shrink-0 rounded-full border border-[var(--border)] bg-[var(--bg-base)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
           <span className="mr-1 text-[var(--gold)]">{user.postCount}</span>
           Not
@@ -80,7 +80,7 @@ export default function UserCard({ user }: UserCardProps) {
     return (
       <Link
         href={href}
-        className="group block rounded-[26px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5 transition duration-200 hover:-translate-y-1 hover:border-accent/24 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+        className="group flex h-full flex-col rounded-[24px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5 transition duration-200 hover:-translate-y-1 hover:border-accent/24 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
       >
         {content}
       </Link>
@@ -88,7 +88,7 @@ export default function UserCard({ user }: UserCardProps) {
   }
 
   return (
-    <article className="rounded-[26px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5">
+    <article className="flex h-full flex-col rounded-[24px] border border-[var(--border)] bg-[image:var(--card-surface)] p-5">
       {content}
     </article>
   );

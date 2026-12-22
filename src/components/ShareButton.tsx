@@ -39,8 +39,8 @@ export default function ShareButton({
     setOpen(true);
   };
 
-  const iconSize = label ? 12 : size === "sm" ? 14 : 16;
-  const btnClass = size === "sm" ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl sm:h-10 sm:w-10";
+  const iconSize = label ? 13 : size === "sm" ? 14 : 16;
+  const btnClass = size === "sm" ? "h-9 w-9 rounded-full" : "h-10 w-10 rounded-full";
 
   return (
     <>
@@ -51,7 +51,7 @@ export default function ShareButton({
           title="Paylaş"
           aria-label={label}
           aria-haspopup="dialog"
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs backdrop-blur-md transition duration-200 active:scale-95 ${className}`}
+          className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-xs backdrop-blur-md transition duration-200 active:scale-95 sm:px-3.5 sm:py-2 ${className}`}
           style={style}
         >
           <ShareNetworkIcon size={iconSize} weight="regular" />

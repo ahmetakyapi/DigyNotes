@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
+import { buildRatingDistribution } from "@/lib/rating-distribution";
 import { getIstanbulDateParts, getIstanbulYearStart } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -173,21 +174,6 @@ export async function GET(request: NextRequest) {
     }
     maxStreak = Math.max(maxStreak, currentStreak);
 
-    // Puan dağılımı
-    const ratingDist = new Map<string, number>([
-      ["1", 0],
-      ["2", 0],
-      ["3", 0],
-      ["4", 0],
-      ["5", 0],
-    ]);
-    posts.forEach((p) => {
-      if (p.rating > 0) {
-        const bucket = String(Math.min(5, Math.max(1, Math.round(p.rating))));
-        ratingDist.set(bucket, (ratingDist.get(bucket) ?? 0) + 1);
-      }
-    });
-
     return NextResponse.json({
       year,
       isEmpty: false,
@@ -200,10 +186,7 @@ export async function GET(request: NextRequest) {
       monthlySeries,
       topTags,
       topRated,
-      ratingDistribution: Array.from(ratingDist.entries()).map(([label, count]) => ({
-        label: `${label}★`,
-        count,
-      })),
+      ratingDistribution: buildRatingDistribution(posts.map((post) => post.rating)),
       firstPost: {
         id: firstPost.id,
         title: firstPost.title,
