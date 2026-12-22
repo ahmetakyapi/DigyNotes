@@ -252,7 +252,15 @@ export async function DELETE(
       data: {
         userId,
         action: "post.delete",
-        metadata: { postId: params.id, title: postToDelete.title, category: postToDelete.category },
+        metadata: {
+          postId: params.id,
+          title: postToDelete.title,
+          category: postToDelete.category,
+          ...(postToDelete.userId !== userId && {
+            ownerId: postToDelete.userId,
+            adminAction: true,
+          }),
+        },
       },
     });
 

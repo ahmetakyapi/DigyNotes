@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import Link from "next/link";
-import { ArrowBendUpLeftIcon, HeartIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowBendUpLeftIcon, HeartIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { AvatarImage } from "@/components/AvatarImage";
 import type { ThreadNode } from "@/lib/comment-thread";
 import { formatFullDateTime, formatRelativeTime } from "@/lib/relative-time";
@@ -200,16 +200,18 @@ export function CommentItem({
                     <button
                       type="button"
                       onClick={() => ctx.onToggleReply(comment)}
-                      className="h-10 cursor-pointer sm:h-8 rounded-full px-3 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+                      className="gap-2 inline-flex items-center justify-center h-10 cursor-pointer sm:h-8 rounded-full px-3 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
                     >
+                      <XIcon size={13} weight="bold" aria-hidden />
                       İptal
                     </button>
                     <button
                       type="button"
                       onClick={() => ctx.onSubmitReply(comment.id)}
                       disabled={ctx.isSubmittingReply || !ctx.replyText.trim()}
-                      className="h-10 cursor-pointer sm:h-8 rounded-full bg-accent px-4 text-[12px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="gap-2 inline-flex items-center justify-center h-10 cursor-pointer sm:h-8 rounded-full bg-accent px-4 text-[12px] font-semibold text-[var(--text-on-accent)] transition-colors duration-200 hover:bg-accent-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                     >
+                      <ArrowBendUpLeftIcon size={14} weight="bold" aria-hidden />
                       {ctx.isSubmittingReply ? "Gönderiliyor..." : "Yanıtla"}
                     </button>
                   </div>

@@ -14,9 +14,13 @@ export default function AppToaster() {
           color: "var(--text-primary)",
           border: "1px solid var(--border)",
           fontSize: "14px",
-          borderRadius: "10px",
+          fontWeight: 500,
+          borderRadius: "18px",
+          padding: "12px 16px",
+          boxShadow: "var(--shadow-card)",
         },
         success: { iconTheme: { primary: "var(--gold)", secondary: "var(--text-on-accent)" } },
+        error: { iconTheme: { primary: "var(--danger)", secondary: "var(--bg-base)" } },
       }}
     />
   );

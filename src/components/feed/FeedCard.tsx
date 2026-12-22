@@ -75,7 +75,7 @@ export const FeedCard = memo(function FeedCard({
                 {author.name}
               </AuthorLink>
               {post.isOwn && (
-                <span className="rounded-full border border-accent-2/30 bg-accent-2/10 px-2 py-0.5 text-[11px] font-medium text-accent-2">
+                <span className="rounded-full border border-accent-2/30 px-2 py-0.5 text-[11.5px] font-medium text-accent-2">
                   Senin Notun
                 </span>
               )}
@@ -164,7 +164,7 @@ export const FeedCard = memo(function FeedCard({
         <button
           type="button"
           onClick={() => onToggleLike(post)}
-          aria-label={likeLabel}
+          aria-label={`${likeLabel}, ${post.likeCount}`}
           aria-pressed={post.likedByMe}
           title={likeLabel}
           className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden active:scale-95 ${

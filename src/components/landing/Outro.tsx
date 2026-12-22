@@ -37,33 +37,34 @@ export function Steps() {
       className="mx-auto max-w-[1600px] scroll-mt-20 px-5 py-16 sm:px-10 md:py-24"
     >
       <div>
-        <h2 className="text-[clamp(2.6rem,6vw,6rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)]">
+        <h2 className="text-[clamp(2.6rem,6vw,6rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-[var(--text-primary)]">
           <MaskLine>
-            Üç Adımda{" "}
-            <span className="dn-display font-normal italic tracking-[-0.02em]">Hazırsın</span>
+            Üç Adımda <span className="dn-em">Hazırsın</span>
           </MaskLine>
         </h2>
       </div>
 
       <ol className="mt-10 border-t border-[var(--border)]">
         {STEPS.map((s, i) => (
-          <FadeUp key={s.n} delay={i * 0.08}>
-            <li className="group relative grid cursor-default items-center gap-4 overflow-hidden border-b border-[var(--border)] py-6 md:grid-cols-[minmax(160px,1fr)_1.4fr_1.6fr_auto] md:gap-10 md:py-9">
-              <span className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--bg-card)] transition-transform duration-700 ease-out-expo group-hover:scale-y-100" />
-              <span className="dn-display relative text-[clamp(4rem,8vw,7.5rem)] italic leading-[0.8] text-transparent transition-colors duration-500 [-webkit-text-stroke:1px_var(--text-muted)] group-hover:text-[var(--gold)] group-hover:[-webkit-text-stroke:1px_var(--gold)]">
-                {s.n}
-              </span>
-              <h3 className="relative text-2xl font-bold tracking-[-0.035em] text-[var(--text-primary)] transition-transform duration-700 ease-out-expo group-hover:translate-x-2 sm:text-3xl">
-                {s.t}
-              </h3>
-              <p className="relative max-w-[460px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                {s.d}
-              </p>
-              <span className="relative hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition duration-500 ease-out-expo group-hover:rotate-45 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[var(--text-on-accent)] md:flex">
-                <ArrowUpRightIcon size={18} />
-              </span>
-            </li>
-          </FadeUp>
+          <li key={s.n}>
+            <FadeUp delay={i * 0.08}>
+              <div className="group relative grid cursor-default items-center gap-4 overflow-hidden border-b border-[var(--border)] py-6 md:grid-cols-[minmax(160px,1fr)_1.4fr_1.6fr_auto] md:gap-10 md:py-9">
+                <span className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--bg-card)] transition-transform duration-700 ease-out-expo group-hover:scale-y-100" />
+                <span className="dn-display relative text-[clamp(4rem,8vw,7.5rem)] leading-[0.8] text-transparent italic transition-colors duration-500 [-webkit-text-stroke:1px_var(--text-muted)] group-hover:text-[var(--gold)] group-hover:[-webkit-text-stroke:1px_var(--gold)]">
+                  {s.n}
+                </span>
+                <h3 className="relative text-2xl font-bold tracking-[-0.035em] text-[var(--text-primary)] transition-transform duration-700 ease-out-expo group-hover:translate-x-2 sm:text-3xl">
+                  {s.t}
+                </h3>
+                <p className="relative max-w-[460px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  {s.d}
+                </p>
+                <span className="relative hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition duration-500 ease-out-expo group-hover:rotate-45 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[var(--text-on-accent)] md:flex">
+                  <ArrowUpRightIcon size={18} />
+                </span>
+              </div>
+            </FadeUp>
+          </li>
         ))}
       </ol>
     </section>
@@ -72,12 +73,11 @@ export function Steps() {
 
 export function FinalCta() {
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-8 sm:px-10 md:pb-24 md:pt-10">
+    <section className="relative overflow-hidden px-5 pt-8 pb-16 sm:px-10 md:pt-10 md:pb-24">
       <div className="mx-auto flex max-w-[1600px] flex-col items-start gap-12 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-[clamp(3.4rem,12vw,13rem)] font-extrabold leading-[0.86] tracking-[-0.04em] text-[var(--text-primary)]">
+        <h2 className="text-[clamp(3.4rem,12vw,13rem)] leading-[0.86] font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">
           <MaskLine>
-            Unutmadan{" "}
-            <span className="dn-display font-normal italic tracking-[-0.03em]">Not Al</span>
+            Unutmadan <span className="dn-em">Not Al</span>
           </MaskLine>
         </h2>
         <motion.div
@@ -146,7 +146,7 @@ export function LandingFooter() {
   return (
     <footer className="relative overflow-hidden border-t border-[var(--border)] pt-12">
       <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-10 md:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-        <p className="dn-display max-w-[340px] text-3xl italic leading-tight text-[var(--text-secondary)]">
+        <p className="dn-display max-w-[340px] text-3xl leading-tight text-[var(--text-secondary)] italic">
           İzlediklerin, Okudukların, Gezdiklerin —{" "}
           <span className="text-[var(--text-primary)]">Hepsi Bir Yerde</span>
         </p>
@@ -167,7 +167,7 @@ export function LandingFooter() {
                       {external && (
                         <ArrowUpRightIcon
                           size={12}
-                          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         />
                       )}
                     </a>
@@ -192,9 +192,9 @@ export function LandingFooter() {
         <span>Kişisel Kullanım İçin</span>
       </div>
 
-      <div aria-hidden className="relative mt-8 select-none overflow-hidden px-3 pb-[2.5vw]">
-        <p className="whitespace-nowrap text-center text-[18.5vw] font-extrabold leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)]">
-          Digy<span className="dn-display font-normal italic tracking-[-0.04em]">Notes</span>
+      <div aria-hidden className="relative mt-8 overflow-hidden px-3 pb-[2.5vw] select-none">
+        <p className="text-center text-[18.5vw] leading-[1.05] font-extrabold tracking-[-0.04em] whitespace-nowrap text-[var(--text-primary)]">
+          Digy<span className="dn-em text-inherit">Notes</span>
         </p>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { HouseIcon, NotebookIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Metadata } from "next";
 import { WifiSlashIcon } from "@phosphor-icons/react/ssr";
@@ -38,7 +39,7 @@ export default function OfflinePage() {
       </div>
 
       <h1 className="relative mt-10 max-w-[680px] text-[clamp(2rem,5vw,3.4rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-[var(--text-primary)]">
-        İnternet <span className="dn-display font-normal italic tracking-[-0.02em]">Bağlantın</span>{" "}
+        İnternet <span className="dn-em">Bağlantın</span>{" "}
         Yok
       </h1>
       <p className="relative mt-4 max-w-[460px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
@@ -77,14 +78,16 @@ export default function OfflinePage() {
         />
         <Link
           href="/notes"
-          className="inline-flex h-12 cursor-pointer items-center rounded-full border border-[var(--border)] px-6 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
+          className="gap-2 inline-flex h-12 cursor-pointer items-center rounded-full border border-[var(--border)] px-6 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
         >
+          <NotebookIcon size={15} weight="bold" aria-hidden />
           Notlara Dön
         </Link>
         <Link
           href="/"
-          className="inline-flex h-12 cursor-pointer items-center rounded-full px-4 text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] active:scale-95"
+          className="gap-2 inline-flex h-12 cursor-pointer items-center rounded-full px-4 text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] active:scale-95"
         >
+          <HouseIcon size={15} weight="bold" aria-hidden />
           Ana Sayfa
         </Link>
       </div>

@@ -50,7 +50,7 @@ function phaseFor(elapsed: number): Phase {
 }
 
 const em = (t: string) => (
-  <span className="dn-display font-normal italic tracking-[-0.02em] text-[#b9a8ff]">{t}</span>
+  <span className="dn-em text-[#b9a8ff]">{t}</span>
 );
 
 const LINES: ReactNode[][] = [

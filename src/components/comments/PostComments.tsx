@@ -6,9 +6,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useReducedMotion } from "motion/react";
 import toast from "react-hot-toast";
-import { ChatCircleIcon, CircleNotchIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import {
+  ArrowClockwiseIcon,
+  ChatCircleIcon,
+  CircleNotchIcon,
+  PaperPlaneRightIcon,
+  SignInIcon,
+} from "@phosphor-icons/react";
 import { AvatarImage } from "@/components/AvatarImage";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Em } from "@/components/ui/PageHeader";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
 import { buildCommentTree, collectCommentBranchIds, mergeComments } from "@/lib/comment-thread";
 import { CommentItem, type CommentThreadContext } from "./CommentItem";
@@ -386,8 +393,9 @@ export function PostComments({
           <p className="text-sm text-[var(--text-dim)]">Yorum yapmak için giriş yap</p>
           <Link
             href="/login"
-            className="rounded-full bg-accent/10 px-4 py-1.5 text-xs font-medium text-accent ring-1 ring-accent/20 transition-colors hover:bg-accent/20"
+            className="gap-2 inline-flex items-center justify-center rounded-full bg-accent/10 px-4 py-1.5 text-xs font-medium text-accent ring-1 ring-accent/20 transition-colors hover:bg-accent/20"
           >
+            <SignInIcon size={15} weight="bold" aria-hidden />
             Giriş Yap
           </Link>
         </div>
@@ -414,8 +422,9 @@ export function PostComments({
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="h-8 cursor-pointer rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="gap-2 inline-flex items-center justify-center h-8 cursor-pointer rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/40"
           >
+            <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
             Tekrar Dene
           </button>
         </div>
@@ -460,14 +469,23 @@ export function PostComments({
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDelete()}
         title={
-          deleteTarget && deleteTarget.user.id !== currentUserId ? "Yorumu Kaldır" : "Yorumu Sil"
+          <>
+            Yorumu{" "}
+            <Em>{deleteTarget && deleteTarget.user.id !== currentUserId ? "Kaldır" : "Sil"}</Em>
+          </>
         }
         message={
           deleteHasReplies
             ? "Bu yorum ve altındaki yanıtlar kalıcı olarak silinecek. Bu işlem geri alınamaz."
             : "Bu yorum kalıcı olarak silinecek. Bu işlem geri alınamaz."
         }
-      />
+      >
+        {deleteTarget && (
+          <blockquote className="line-clamp-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+            {deleteTarget.content}
+          </blockquote>
+        )}
+      </ConfirmModal>
     </section>
   );
 }

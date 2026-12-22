@@ -117,6 +117,7 @@ export default function RecommendedPageClient() {
         <section>
           {/* LAYOUT: Responsive 1/2/3-column grid of recommendation cards, staggered entrance. */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <h2 className="sr-only">Önerilen Notlar</h2>
             {posts.map((post, i) => (
               <div
                 key={post.id}

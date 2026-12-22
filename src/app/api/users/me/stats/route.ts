@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-server";
 import { buildRatingDistribution } from "@/lib/rating-distribution";
+import { getStatsMonths, isInStatsPeriod, parseStatsPeriod } from "@/lib/stats-period";
 import { getIstanbulDateKey, getIstanbulDateParts } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ function getMonthKey(date: Date) {
   return `${year}-${String(month + 1).padStart(2, "0")}`;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
   const userId = (session?.user as { id?: string })?.id;
 
@@ -25,7 +26,7 @@ export async function GET() {
 
   try {
     // Published notes only: trashed notes and drafts used to count towards every number.
-    const posts = await prisma.post.findMany({
+    const allPosts = await prisma.post.findMany({
       where: { userId, isDeleted: false, isDraft: false },
       select: {
         id: true,
@@ -44,6 +45,15 @@ export async function GET() {
       orderBy: { createdAt: "asc" },
     });
 
+    const nowParts = getIstanbulDateParts(new Date());
+    const currentYear = nowParts.year;
+    const period = parseStatsPeriod(request.nextUrl.searchParams.get("period"), currentYear);
+    const posts = allPosts.filter((post) => isInStatsPeriod(post.createdAt, period, nowParts));
+    // Years with notes, newest first: the choices the page offers.
+    const years = Array.from(
+      new Set(allPosts.map((post) => getIstanbulDateParts(post.createdAt).year))
+    ).sort((a, b) => b - a);
+
     const totalPosts = posts.length;
     const ratedPosts = posts.filter((post) => post.rating > 0);
     const avgRating =
@@ -53,19 +63,17 @@ export async function GET() {
           ) / 10
         : 0;
 
-    const nowParts = getIstanbulDateParts(new Date());
-    const currentYear = nowParts.year;
-    const postsThisYear = posts.filter(
+    const postsThisYear = allPosts.filter(
       (post) => getIstanbulDateParts(post.createdAt).year === currentYear
     ).length;
     const uniqueTags = new Set(posts.flatMap((post) => post.tags.map((entry) => entry.tag.name)))
       .size;
 
-    const monthBuckets = Array.from({ length: 12 }, (_, index) => {
-      // UTC midnight standing for an Istanbul calendar month, so keys and labels read it in UTC.
-      const date = new Date(Date.UTC(nowParts.year, nowParts.month - (11 - index), 1));
+    const monthBuckets = getStatsMonths(period, nowParts).map(({ key, year, month }) => {
+      // UTC midnight standing for an Istanbul calendar month, so the labels read it in UTC.
+      const date = new Date(Date.UTC(year, month, 1));
       return {
-        key: `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
+        key,
         month: date.toLocaleDateString("tr-TR", { month: "short", timeZone: "UTC" }),
         // Sentences use the full name ("En çok not aldığın ay Ekim"), axes the short one.
         monthLong: date.toLocaleDateString("tr-TR", { month: "long", timeZone: "UTC" }),
@@ -83,7 +91,7 @@ export async function GET() {
     const today = getIstanbulDateKey(new Date());
     const calendarStart = getIstanbulDateKey(new Date(Date.now() - 371 * 86_400_000));
     const dayMap = new Map<string, number>();
-    posts.forEach((post) => {
+    allPosts.forEach((post) => {
       const key = getIstanbulDateKey(post.createdAt);
       if (key >= calendarStart) dayMap.set(key, (dayMap.get(key) ?? 0) + 1);
     });
@@ -102,6 +110,9 @@ export async function GET() {
     });
 
     return NextResponse.json({
+      period,
+      years,
+      allTimeTotal: allPosts.length,
       kpis: {
         totalPosts,
         avgRating,

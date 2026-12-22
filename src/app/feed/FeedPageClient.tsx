@@ -3,15 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import toast from "react-hot-toast";
-import {
-  ArrowDownIcon,
-  ArrowRightIcon,
-  CompassIcon,
-  FireIcon,
-  SparkleIcon,
-  UsersThreeIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowRightIcon, ClockIcon, CompassIcon, FireIcon, SparkleIcon, UsersThreeIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
 import { FEED_DEFAULT_LIMIT, parseFeedTab, type FeedPost, type FeedTab } from "@/lib/feed";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
@@ -326,6 +318,7 @@ export default function FeedPageClient() {
           pages grows while scrolling (ERR-DATA-013). */}
       <PageHeader index="07" title={header.title} description={header.description} />
 
+      <h2 className="sr-only">Notlar</h2>
       <FeedTabs
         active={activeTab}
         onChange={changeTab}
@@ -472,7 +465,7 @@ function EmptyTab({ tab, onSwitch }: Readonly<{ tab: FeedTab; onSwitch: (tab: Fe
           </>
         }
         description="Topluluğun notları beğenildikçe, yorumlandıkça ve kaydedildikçe burada sıralanır."
-        primary={{ label: "Yeni Notlara Bak", onClick: () => onSwitch("latest") }}
+        primary={{ label: "Yeni Notlara Bak", icon: <ClockIcon size={16} weight="bold" aria-hidden />, onClick: () => onSwitch("latest") }}
         secondary={{ label: "Keşfet", href: "/discover" }}
       />
     );
@@ -503,7 +496,7 @@ function EmptyTab({ tab, onSwitch }: Readonly<{ tab: FeedTab; onSwitch: (tab: Fe
         </>
       }
       description="Takip ettiğin kişilerin yeni notları burada görünür. Popüler notlara göz at, beğendiğin yazarları takip et; akışın dolmaya başlasın."
-      primary={{ label: "Popüler Notlara Bak", onClick: () => onSwitch("popular") }}
+      primary={{ label: "Popüler Notlara Bak", icon: <FireIcon size={16} weight="bold" aria-hidden />, onClick: () => onSwitch("popular") }}
       secondary={{ label: "Keşfet", href: "/discover" }}
     />
   );

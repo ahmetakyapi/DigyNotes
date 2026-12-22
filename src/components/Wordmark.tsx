@@ -17,12 +17,12 @@ export function Wordmark({ className = "", size = "md" }: WordmarkProps) {
   return (
     <span
       className={`inline-flex select-none items-baseline leading-none text-[var(--text-primary)] ${SIZE[size]} ${className}`}
-      aria-label="DigyNotes"
     >
+      <span className="sr-only">DigyNotes</span>
       <span aria-hidden className="font-sans font-extrabold tracking-[-0.035em]">
         Digy
       </span>
-      <span aria-hidden className="dn-display ml-[0.03em] text-[1.08em] italic tracking-[-0.015em]">
+      <span aria-hidden className="dn-display ml-[0.03em] !font-semibold text-[1.08em] italic tracking-[-0.015em]">
         Notes
       </span>
     </span>

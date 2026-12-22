@@ -907,3 +907,24 @@ NEXTAUTH_SECRET=<openssl rand -base64 32 ile üret>
 **Fix**: Hidden fields keep their value (the request body already filters by category); status and external rating are remembered per category (`categoryMemoryRef`).
 **Prevention**: A category switch only hides; what is stored is decided on save.
 **Files**: `src/app/new-post/page.tsx`, `src/app/posts/[id]/edit/page.tsx`
+
+---
+
+## ERR-UI-015: `createContext is not a function` while collecting page data
+
+**First seen**: 2026-12-22
+**Symptom**: `next build` compiles, then fails with "Failed to collect configuration for /_not-found".
+**Root cause**: `@phosphor-icons/react` creates a React context at import; a server component (no `"use client"`) can't do that.
+**Fix**: Import from `@phosphor-icons/react/ssr` in server files and in shared files without a directive (`CategoryIcon`).
+**Prevention**: `npm run typecheck` and lint don't see it, only the build does; run `npm run check`.
+**Files**: `src/app/not-found.tsx`, `src/app/offline/page.tsx`, `src/app/maintenance/page.tsx`
+
+---
+
+## ERR-UI-016: A colour utility next to a custom class has no effect
+
+**First seen**: 2026-12-22
+**Symptom**: `dn-em text-[#b9a8ff]` stayed violet on the dark film scenes in the light theme.
+**Root cause**: `.dn-em` was in `@layer utilities` like Tailwind's own classes, so the later rule won, not the utility.
+**Fix**: Classes meant to be overridden go in `@layer components`.
+**Files**: `src/app/globals.css`

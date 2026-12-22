@@ -198,10 +198,24 @@
 
 /* ─────────────── Helpers (after the utilities, as in v3) ─────────────── */
 
+@layer components {
+  /* The accent word of a headline: as heavy as the grotesk around it and in the accent
+     colour. At weight 400 it read lighter than its neighbours, so the word meant to
+     stand out was the one that disappeared. In the components layer, so a colour or
+     size utility next to it wins (the always-dark film scenes need that). */
+  .dn-em {
+    font-family: var(--font-display), Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--gold);
+  }
+}
+
 @layer utilities {
   .dn-display {
     font-family: var(--font-display), Georgia, serif;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: -0.01em;
   }
 

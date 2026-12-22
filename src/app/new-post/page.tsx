@@ -6,9 +6,14 @@ import "react-quill-new/dist/quill.snow.css";
 import { getStatusOptions } from "@/components/StatusBadge";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  FloppyDiskBackIcon,
+} from "@phosphor-icons/react";
 import { MediaSearch } from "@/components/MediaSearch";
 import { ChoicePills } from "@/components/composer/ChoicePills";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { CoverCard } from "@/components/composer/CoverCard";
 import { NoteFields } from "@/components/composer/NoteFields";
 import { TagsCard } from "@/components/composer/TagsCard";
@@ -535,6 +540,7 @@ export default function NewPostPage() {
                 options={FIXED_CATEGORIES.map((cat) => ({
                   value: cat,
                   label: getCategoryLabel(cat),
+                  icon: <CategoryIcon category={cat} />,
                 }))}
                 onChange={handleCategoryChange}
               />
@@ -648,8 +654,9 @@ export default function NewPostPage() {
                 if (saveDraft()) toast.success("Taslak kaydedildi");
                 else toast("Taslağa kaydedilecek bir şey yok henüz.");
               }}
-              className="min-h-10 cursor-pointer rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
+              className="gap-2 inline-flex items-center justify-center min-h-10 cursor-pointer rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
             >
+              <FloppyDiskBackIcon size={16} weight="bold" aria-hidden />
               Taslak Kaydet
             </button>
             <button
@@ -675,7 +682,10 @@ export default function NewPostPage() {
                   Kaydediliyor...
                 </>
               ) : (
-                "Notu Kaydet"
+                <>
+                  <CheckIcon size={16} weight="bold" aria-hidden />
+                  Notu Kaydet
+                </>
               )}
             </button>
           </div>

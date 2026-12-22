@@ -1,11 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 interface ChoicePillsProps {
   /** Also the radio group's name, so it must be unique on the page. */
   readonly id: string;
   readonly label: string;
   readonly value: string;
-  readonly options: readonly { value: string; label: string }[];
+  readonly options: readonly { value: string; label: string; icon?: ReactNode }[];
   readonly onChange: (value: string) => void;
 }
 
@@ -30,7 +32,8 @@ export function ChoicePills({ id, label, value, options, onChange }: ChoicePills
               onChange={() => onChange(option.value)}
               className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
             />
-            <span className="flex h-10 items-center rounded-full border border-[var(--border)] bg-[var(--bg-raised)] px-4 text-[13.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo peer-checked:border-accent peer-checked:bg-accent peer-checked:text-[var(--text-on-accent)] peer-hover:border-[var(--text-muted)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-card)]">
+            <span className="flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-raised)] px-4 text-[13.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo peer-checked:border-accent peer-checked:bg-accent peer-checked:text-[var(--text-on-accent)] peer-hover:border-[var(--text-muted)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-card)]">
+              {option.icon}
               {option.label}
             </span>
           </label>

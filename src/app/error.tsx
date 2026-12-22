@@ -5,7 +5,7 @@
   error keeps the header and tab bar, and it resets on its own after a route change.
   Centered icon tile · heading · one line of copy · retry pill.
 */
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, WarningCircleIcon } from "@phosphor-icons/react";
 
 export default function AppError({
   reset,
@@ -27,8 +27,9 @@ export default function AppError({
       <button
         type="button"
         onClick={reset}
-        className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
+        className="gap-2 inline-flex items-center justify-center cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
       >
+        <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
         Tekrar Dene
       </button>
     </div>

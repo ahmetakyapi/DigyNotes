@@ -154,7 +154,6 @@ export default function AppShell({ children }: { readonly children: React.ReactN
             {/* Logo */}
             <Link
               href="/notes"
-              aria-label="DigyNotes ana sayfa"
               className="group flex shrink-0 items-center gap-3 pl-3.5 transition-opacity duration-200 hover:opacity-80 sm:pl-0"
             >
               <Wordmark size="md" />
@@ -349,7 +348,12 @@ export default function AppShell({ children }: { readonly children: React.ReactN
       </header>
 
       {/* ─── MAIN ─── */}
-      <main id="main-content" className={hideMobileBottomTabs ? "pb-0" : "pb-24 sm:pb-0"}>
+      {/* Not <main>: every page brings its own, two nested ones confuse screen readers. */}
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className={hideMobileBottomTabs ? "pb-0 outline-hidden" : "pb-24 outline-hidden sm:pb-0"}
+      >
         <motion.div
           key={pathname}
           initial={reduceMotion || hydrating ? false : { opacity: 0 }}
@@ -358,7 +362,7 @@ export default function AppShell({ children }: { readonly children: React.ReactN
         >
           {children}
         </motion.div>
-      </main>
+      </div>
 
       {/* ─── MOBILE BOTTOM TAB BAR ─── */}
       {!hideMobileBottomTabs && (

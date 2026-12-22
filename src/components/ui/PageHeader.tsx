@@ -99,7 +99,7 @@ export function PageHeader({
 
 /** Serif-italic accent word for headline titles. */
 export function Em({ children }: { children: ReactNode }) {
-  return <span className="dn-display font-normal italic tracking-[-0.02em]">{children}</span>;
+  return <span className="dn-em">{children}</span>;
 }
 
 /** Accent full stop that ends DigyNotes headlines. */

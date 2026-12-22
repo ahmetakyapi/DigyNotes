@@ -206,7 +206,6 @@ src/
 │   ├── PostsList.tsx
 │   ├── SortFilterBar.tsx
 │   ├── SearchBar.tsx
-│   ├── AddCategoryModal.tsx
 │   └── ConfirmModal.tsx
 ├── lib/
 │   ├── prisma.ts                   # PrismaClient singleton (PrismaPg adapter)

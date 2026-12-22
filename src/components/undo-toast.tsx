@@ -1,7 +1,7 @@
 "use client";
 
 import toast from "react-hot-toast";
-import { ClockCounterClockwiseIcon, XIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, ClockCounterClockwiseIcon, XIcon } from "@phosphor-icons/react";
 
 /** A toast with a "Geri Al" button, e.g. after a template replaced or left the editor. */
 export function showUndoToast(message: string, onUndo: () => void, id = "composer-undo") {
@@ -10,10 +10,16 @@ export function showUndoToast(message: string, onUndo: () => void, id = "compose
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] py-3 pr-2 pl-4 transition duration-200 ${
+        className={`pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-center gap-3 rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] py-3 pr-2 pl-3 shadow-[var(--shadow-card)] transition duration-200 ${
           t.visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
         }`}
       >
+        <span
+          aria-hidden
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-accent/15 text-[var(--gold)]"
+        >
+          <CheckCircleIcon size={21} weight="duotone" />
+        </span>
         <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-[var(--text-primary)]">
           {message}
         </p>

@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { XIcon } from "@phosphor-icons/react";
+import { ListBulletsIcon, PencilSimpleLineIcon, XIcon } from "@phosphor-icons/react";
+import { Em } from "@/components/ui/PageHeader";
 import { countWords, estimateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import type { NoteEditorProps } from "./NoteEditor";
 import { composerCard, composerHeading, composerHint } from "./composer-styles";
@@ -48,11 +49,25 @@ export function WritingCard({
   const showStats = words > 0 && !template?.untouched;
 
   return (
-    <div className={composerCard}>
+    <div
+      className={`${composerCard} relative overflow-hidden border-accent/35 bg-[linear-gradient(180deg,rgb(var(--gold-rgb)/0.1),transparent_190px)]`}
+    >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className={composerHeading}>Kendi Sözlerinle Yaz</h2>
-          <p className="mt-1 max-w-xl text-[13px] leading-5 text-[var(--text-muted)]">{hint}</p>
+        <div className="flex items-start gap-3.5">
+          <span
+            aria-hidden
+            className="flex h-12 w-12 shrink-0 -rotate-6 items-center justify-center rounded-2xl bg-accent text-[var(--text-on-accent)]"
+          >
+            <PencilSimpleLineIcon size={24} weight="duotone" />
+          </span>
+          <div className="min-w-0">
+            <h2
+              className={`${composerHeading} text-[26px] leading-[1.1] font-extrabold sm:text-[30px] sm:leading-[1.1]`}
+            >
+              Kendi Sözlerinle <Em>Yaz</Em>
+            </h2>
+            <p className="mt-1.5 max-w-xl text-[13px] leading-5 text-[var(--text-muted)]">{hint}</p>
+          </div>
         </div>
         {template && (
           <button
@@ -60,7 +75,11 @@ export function WritingCard({
             onClick={template.applied ? template.onRemove : template.onApply}
             className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border border-[var(--border)] px-3.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95"
           >
-            {template.applied && <XIcon size={11} weight="bold" aria-hidden />}
+            {template.applied ? (
+              <XIcon size={12} weight="bold" aria-hidden />
+            ) : (
+              <ListBulletsIcon size={14} weight="bold" aria-hidden />
+            )}
             {template.applied ? "Şablonu Kaldır" : "Şablonu Kullan"}
           </button>
         )}

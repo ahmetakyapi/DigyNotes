@@ -8,7 +8,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import {
+  EnvelopeSimpleIcon,
+  PaperPlaneTiltIcon,
+} from "@phosphor-icons/react";
 import { AuthShell } from "@/components/AuthShell";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
@@ -126,8 +129,8 @@ export default function ForgotPasswordPage() {
                 Tekrar Gönder <span className="dn-mono text-[13px]">({cooldown} sn)</span>
               </span>
             ) : (
-              "Tekrar Gönder"
-            )}
+              <span className="flex items-center justify-center gap-2"><PaperPlaneTiltIcon size={18} weight="bold" aria-hidden />Tekrar Gönder</span>
+)}
           </button>
 
           <button
@@ -190,8 +193,8 @@ export default function ForgotPasswordPage() {
                 Gönderiliyor...
               </span>
             ) : (
-              "Bağlantı Gönder"
-            )}
+              <span className="flex items-center justify-center gap-2"><PaperPlaneTiltIcon size={18} weight="bold" aria-hidden />Bağlantı Gönder</span>
+)}
           </button>
         </form>
 

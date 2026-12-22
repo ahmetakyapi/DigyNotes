@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeftIcon, HashIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, HashIcon, NotebookIcon } from "@phosphor-icons/react";
 import { Post } from "@/types";
 import { NoteTile, NoteTileSkeleton } from "@/components/NoteTile";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
@@ -82,8 +82,9 @@ export default function TagPageClient({
             </Link>
             <Link
               href="/notes"
-              className="hidden h-9 items-center rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] sm:inline-flex"
+              className="hidden h-9 items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-faint)] hover:text-[var(--text-primary)] sm:inline-flex"
             >
+              <NotebookIcon size={15} weight="bold" aria-hidden />
               Notlar
             </Link>
           </>

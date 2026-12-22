@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import PlaceSearch, { type PlaceResult } from "@/components/PlaceSearch";
 import StarRating from "@/components/StarRating";
 import { getStatusOptions } from "@/components/StatusBadge";
@@ -112,8 +112,9 @@ export function NoteFields({
                 <button
                   type="button"
                   onClick={() => onRatingChange(0)}
-                  className="-my-1 cursor-pointer rounded-full px-2.5 py-2 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:text-[var(--danger)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
+                  className="-my-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-2.5 py-2 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:text-[var(--danger)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
                 >
+                  <ArrowCounterClockwiseIcon size={13} weight="bold" aria-hidden />
                   Sıfırla
                 </button>
               </>

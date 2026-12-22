@@ -8,6 +8,8 @@ import toast from "react-hot-toast";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeftIcon,
+  CaretDownIcon,
+  CheckIcon,
   LinkSimpleIcon,
   MagnifyingGlassIcon,
   MinusIcon,
@@ -30,6 +32,7 @@ import { ResilientImage } from "@/components/ResilientImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { DialogCovers } from "@/components/ui/Dialog";
 import { formatNoteDate } from "@/lib/note-date";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -303,7 +306,7 @@ export default function CollectionDetailPage({
                   {collection.owner.username ? (
                     <Link
                       href={`/profile/${collection.owner.username}`}
-                      className="text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--gold)]"
+                      className="text-[var(--text-primary)] underline decoration-[var(--text-faint)] underline-offset-4 transition-colors duration-200 hover:text-[var(--gold)]"
                     >
                       {collection.owner.name}
                     </Link>
@@ -325,6 +328,7 @@ export default function CollectionDetailPage({
               type="button"
               onClick={() => void copyCollectionLink()}
               disabled={isCopyingLink}
+              aria-label="Bağlantıyı Kopyala"
               className={ghostPill}
             >
               <LinkSimpleIcon size={12} weight="bold" />
@@ -332,7 +336,7 @@ export default function CollectionDetailPage({
                 {isCopyingLink ? "Kopyalanıyor..." : "Bağlantıyı Kopyala"}
               </span>
             </button>
-            <Link href="/collections" className={ghostPill}>
+            <Link href="/collections" aria-label="Tüm Koleksiyonlar" className={ghostPill}>
               <ArrowLeftIcon size={12} weight="bold" />
               <span className="hidden sm:inline">Tüm Koleksiyonlar</span>
             </Link>
@@ -390,8 +394,9 @@ export default function CollectionDetailPage({
               type="button"
               onClick={saveCollection}
               disabled={isSaving || !hasUnsavedChanges || title.trim() === ""}
-              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
+              <CheckIcon size={15} weight="bold" aria-hidden />
               {isSaving
                 ? "Kaydediliyor..."
                 : hasUnsavedChanges
@@ -529,6 +534,7 @@ export default function CollectionDetailPage({
                     }
                     className={ghostPill}
                   >
+                    <CaretDownIcon size={15} weight="bold" aria-hidden />
                     Daha Fazla Göster
                   </button>
                 </div>
@@ -655,8 +661,26 @@ export default function CollectionDetailPage({
         onClose={() => setConfirmingDelete(false)}
         onConfirm={deleteCollection}
         isLoading={isDeleting}
-        title="Koleksiyonu Sil"
-        message={`“${collection.title}” silinecek. İçindeki notların yerinde kalır.`}
+        title={
+          <>
+            Koleksiyonu <Em>Sil</Em>
+          </>
+        }
+        visual={
+          collection.posts.length > 0 ? (
+            <DialogCovers
+              sources={collection.posts
+                .slice(0, 3)
+                .map((post) => getPostImageSrc(post.image, post.category))}
+            />
+          ) : undefined
+        }
+        message={
+          <>
+            <strong className="font-semibold text-[var(--text-primary)]">{collection.title}</strong>{" "}
+            silinecek. İçindeki notların yerinde kalır.
+          </>
+        }
       />
     </main>
   );

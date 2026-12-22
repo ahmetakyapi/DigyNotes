@@ -7,8 +7,10 @@ import toast from "react-hot-toast";
 import { motion, useReducedMotion } from "motion/react";
 import {
   BookmarkSimpleIcon,
+  CheckIcon,
   MagnifyingGlassIcon,
   MinusCircleIcon,
+  PlusIcon,
   StarIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
@@ -380,8 +382,13 @@ export default function WatchlistPage() {
               type="button"
               onClick={() => addToWatchlist(selectedResult)}
               disabled={pendingExternalId !== null || isSelectedResultSaved}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-xs font-semibold text-[var(--text-on-accent)] transition duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--gold)] px-5 text-xs font-semibold text-[var(--text-on-accent)] transition duration-300 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
+              {isSelectedResultSaved ? (
+                <CheckIcon size={14} weight="bold" aria-hidden />
+              ) : (
+                <PlusIcon size={14} weight="bold" aria-hidden />
+              )}
               {isSelectedResultSaved
                 ? "Listede"
                 : pendingExternalId !== null

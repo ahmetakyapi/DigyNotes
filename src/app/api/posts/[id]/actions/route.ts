@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { handleApiError, requireAuth, safeParseBody } from "@/lib/api-server";
+import { findTakenDownPostIds } from "@/lib/takedown";
 import {
   applyRateLimitHeaders,
   consumeRateLimit,
@@ -57,6 +58,13 @@ export async function POST(
 
     if (post.userId !== userId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (action === "restore" && (await findTakenDownPostIds([post.id], userId)).size > 0) {
+      return NextResponse.json(
+        { error: "Bu not yönetici tarafından kaldırıldı, geri getirilemez." },
+        { status: 403 }
+      );
     }
 
     const dataMap: Record<PostAction, Record<string, unknown>> = {

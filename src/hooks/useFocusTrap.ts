@@ -3,6 +3,25 @@ import { useEffect, useRef } from "react";
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Tab stops in order. In a radio group with a choice the browser only stops at the checked one. */
+function getTabStops(container: HTMLElement): HTMLElement[] {
+  const checked = new Set(
+    Array.from(
+      container.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked'),
+      (radio) => radio.name
+    )
+  );
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !(
+        element instanceof HTMLInputElement &&
+        element.type === "radio" &&
+        !element.checked &&
+        checked.has(element.name)
+      )
+  );
+}
+
 /**
  * Modal/dialog gibi overlay bileşenlerinde Tab döngüsünü sınırlar.
  * Açıldığında ilk focusable elemana odaklanır, kapandığında trigger'a döner.
@@ -21,7 +40,7 @@ export function useFocusTrap(isOpen: boolean) {
     if (!container) return;
 
     // İlk focusable elemana odaklan
-    const focusableElements = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+    const focusableElements = getTabStops(container);
     const firstFocusable = focusableElements[0];
     const lastFocusable = focusableElements[focusableElements.length - 1];
 
@@ -34,7 +53,7 @@ export function useFocusTrap(isOpen: boolean) {
       if (e.key !== "Tab") return;
 
       // Güncel focusable listesini her Tab'da yeniden al (dinamik içerik için)
-      const currentFocusable = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      const currentFocusable = getTabStops(container);
       const first = currentFocusable[0];
       const last = currentFocusable[currentFocusable.length - 1];
 

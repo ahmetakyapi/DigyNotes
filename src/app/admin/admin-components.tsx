@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { CaretLeftIcon, CaretRightIcon, TrashIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { CaretLeftIcon, CaretRightIcon, WarningIcon } from "@phosphor-icons/react";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import type { AdminFeedback } from "./admin-types";
 
 /* ─────────────────────────── helpers ───────────────────────── */
@@ -81,9 +82,9 @@ export function Card({
     <div className="rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-colors duration-300 ease-out-expo hover:border-[var(--text-faint)] sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             {title}
-          </h3>
+          </h2>
         </div>
         {action}
       </div>
@@ -262,7 +263,8 @@ export function Pagination({
   );
 }
 
-export function ConfirmModal({
+/** The shared ConfirmModal for admin deletes, mounted only while a target is picked. */
+export function ConfirmDelete({
   title,
   message,
   detail,
@@ -270,24 +272,15 @@ export function ConfirmModal({
   onConfirm,
   confirmLabel = "Evet, Sil",
 }: {
-  readonly title: string;
+  readonly title: React.ReactNode;
   readonly message: React.ReactNode;
   readonly detail: string;
   readonly onCancel: () => void;
   readonly onConfirm: () => void | Promise<unknown>;
   readonly confirmLabel?: string;
 }) {
-  const titleId = useId();
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busyRef.current) onCancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onCancel]);
 
   // One request per confirm: a double click must not send a second DELETE.
   const handleConfirm = async () => {
@@ -303,47 +296,24 @@ export function ConfirmModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
+    <ConfirmModal
+      isOpen
+      onClose={onCancel}
+      onConfirm={() => void handleConfirm()}
+      isLoading={busy}
+      title={title}
+      message={message}
+      confirmLabel={confirmLabel}
     >
-      <div className="w-full max-w-sm rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-6">
-        <div className="mb-5 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-danger/30 text-danger">
-            <TrashIcon size={16} weight="bold" />
-          </span>
-          <p className="text-[12.5px] font-medium text-danger">Kalıcı İşlem</p>
-        </div>
-        <h3
-          id={titleId}
-          className="mb-1.5 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]"
-        >
-          {title}
-        </h3>
-        <p className="mb-1 text-sm text-[var(--text-secondary)]">{message}</p>
-        <p className="mb-6 text-xs text-[var(--text-muted)]">{detail}</p>
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={busy}
-            autoFocus
-            className="cursor-pointer rounded-full border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            İptal
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={busy}
-            className="cursor-pointer rounded-full bg-danger px-4 py-2 text-sm font-semibold text-[var(--bg-base)] transition duration-200 hover:bg-danger/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+      <p className="flex items-start gap-2.5 rounded-2xl border border-danger/25 bg-danger/8 px-4 py-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+        <WarningIcon
+          size={17}
+          weight="duotone"
+          aria-hidden
+          className="mt-0.5 shrink-0 text-[var(--danger)]"
+        />
+        {detail}
+      </p>
+    </ConfirmModal>
   );
 }

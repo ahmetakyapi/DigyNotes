@@ -26,5 +26,9 @@ export default async function CategoryPage({
   params: Promise<{ id: string }>;
 }) {
   const params = await paramsPromise;
-  return <CategoryPageClient params={params} />;
+  return (
+    <main>
+      <CategoryPageClient params={params} />
+    </main>
+  );
 }

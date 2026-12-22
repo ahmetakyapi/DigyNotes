@@ -42,14 +42,12 @@ export function YearComparison({ year, data }: { year: number; data: Comparison 
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
       <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         {facts.map((fact) => (
-          <div key={fact.label} className="flex items-end justify-between gap-4 py-4">
-            <div>
-              <dt className="text-[13px] font-medium text-[var(--text-muted)]">{fact.label}</dt>
-              <dd className="dn-display mt-1.5 text-5xl leading-none tracking-[-0.02em] text-[var(--text-primary)] italic tabular-nums">
-                {fact.now}
-              </dd>
-            </div>
-            <dd className="pb-1 text-right text-[13px] leading-5 text-[var(--text-muted)] tabular-nums">
+          <div key={fact.label} className="grid grid-cols-[1fr_auto] items-end gap-x-4 py-4">
+            <dt className="text-[13px] font-medium text-[var(--text-muted)]">{fact.label}</dt>
+            <dd className="dn-display mt-1.5 text-5xl leading-none tracking-[-0.02em] text-[var(--text-primary)] italic tabular-nums">
+              {fact.now}
+            </dd>
+            <dd className="col-start-2 row-span-2 row-start-1 pb-1 text-right text-[13px] leading-5 text-[var(--text-muted)] tabular-nums">
               {previousYear}: {fact.before}
               {fact.change && (
                 <span className="block font-semibold text-[var(--text-primary)]">

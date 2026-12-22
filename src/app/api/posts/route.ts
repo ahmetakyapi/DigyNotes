@@ -25,6 +25,7 @@ import {
 import { consumeRateLimit, createRateLimitErrorResponse } from "@/lib/rate-limit";
 import { normalizeTagName, stripHtml } from "@/lib/text";
 import { cleanTagName, TAG_LIMIT } from "@/lib/tag-input";
+import { findTakenDownPostIds } from "@/lib/takedown";
 import { getIstanbulMonthStart } from "@/lib/number-format";
 
 export const dynamic = "force-dynamic";
@@ -84,11 +85,15 @@ export async function GET(request: NextRequest) {
 
     const where: Prisma.PostWhereInput = {};
     where.userId = userId;
-    where.isDeleted = false;
+    // The owner's own trash ("Silinen Notlar" in settings); drafts are part of it.
+    const deletedOnly = searchParams.get("deleted") === "1";
+    where.isDeleted = deletedOnly;
 
     const draftsOnly = searchParams.get("drafts") === "1";
     const archivedOnly = searchParams.get("archived") === "1";
-    if (draftsOnly) {
+    if (deletedOnly) {
+      // no draft/archive filter
+    } else if (draftsOnly) {
       where.isDraft = true;
     } else if (archivedOnly) {
       where.isArchived = true;
@@ -123,7 +128,8 @@ export async function GET(request: NextRequest) {
        the first page carries every pinned match, the date-ordered cursor stream skips them.
        The pinned read has no `take`: the stream never returns a pinned note, so a cap
        would hide every pinned note past it from /notes for good. */
-    const pinnedFirst = !draftsOnly && !archivedOnly && searchParams.get("pinned") === "first";
+    const pinnedFirst =
+      !draftsOnly && !archivedOnly && !deletedOnly && searchParams.get("pinned") === "first";
     const streamWhere: Prisma.PostWhereInput = pinnedFirst
       ? { AND: [where, { isPinned: false }] }
       : where;
@@ -186,8 +192,18 @@ export async function GET(request: NextRequest) {
       nextCursor = posts[posts.length - 1] ? encodePostsCursor(posts[posts.length - 1]) : null;
     }
 
+    // Notes an admin took down stay out of the owner's trash (after the cursor is set, so a
+    // page can be short); the restore action refuses them too.
+    const takenDown = deletedOnly
+      ? await findTakenDownPostIds(
+          posts.map((post) => post.id),
+          userId
+        )
+      : null;
+    const visible = takenDown ? posts.filter((post) => !takenDown.has(post.id)) : posts;
+
     return NextResponse.json({
-      items: [...pinned, ...posts].map(transformPostTags),
+      items: [...pinned, ...visible].map(transformPostTags),
       nextCursor,
       ...(summary ? { summary } : {}),
     });

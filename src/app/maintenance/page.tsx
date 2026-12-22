@@ -1,3 +1,4 @@
+import { HouseIcon } from "@phosphor-icons/react/ssr";
 import { Metadata } from "next";
 import { getSiteSetting } from "@/lib/site-settings";
 import { NO_INDEX } from "@/lib/metadata";
@@ -40,7 +41,7 @@ export default async function MaintenancePage() {
 
       <h1 className="relative mt-8 max-w-[680px] text-[clamp(2rem,5vw,3.4rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-[var(--text-primary)]">
         Kısa Bir{" "}
-        <span className="dn-display font-normal italic tracking-[-0.02em]">Bakımdayız</span>
+        <span className="dn-em">Bakımdayız</span>
       </h1>
       <p className="relative mt-4 max-w-[480px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
         {message}
@@ -78,8 +79,9 @@ export default async function MaintenancePage() {
         />
         <Link
           href="/"
-          className="inline-flex h-12 cursor-pointer items-center rounded-full border border-[var(--border)] px-6 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
+          className="gap-2 inline-flex h-12 cursor-pointer items-center rounded-full border border-[var(--border)] px-6 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
         >
+          <HouseIcon size={15} weight="bold" aria-hidden />
           Ana Sayfaya Dön
         </Link>
       </div>

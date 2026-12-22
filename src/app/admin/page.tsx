@@ -21,17 +21,20 @@ import {
 } from "recharts";
 import toast from "react-hot-toast";
 import {
-  SquaresFourIcon,
-  UsersIcon,
   FileTextIcon,
-  PulseIcon,
   GearSixIcon,
-  UserPlusIcon,
-  WrenchIcon,
-  StarIcon,
   MagnifyingGlassIcon,
   PencilSimpleIcon,
+  ProhibitIcon,
+  PulseIcon,
+  ShieldCheckIcon,
+  SquaresFourIcon,
+  StarIcon,
   TrashIcon,
+  UserPlusIcon,
+  UsersIcon,
+  WrenchIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -60,7 +63,7 @@ import {
   Spinner,
   RangePills,
   Pagination,
-  ConfirmModal,
+  ConfirmDelete,
 } from "./admin-components";
 
 /* ═══════════════════════════════════════════════
@@ -1059,31 +1062,35 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => runBulkAction("ban")}
                   disabled={bulkLoading}
-                  className="cursor-pointer rounded-full border border-accent-2/30 px-3.5 py-1.5 text-[12px] font-semibold text-accent-2 transition-colors duration-200 hover:bg-accent-2/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-accent-2/30 px-3.5 py-1.5 text-[12px] font-semibold text-accent-2 transition-colors duration-200 hover:bg-accent-2/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <ProhibitIcon size={14} weight="bold" aria-hidden />
                   Banla
                 </button>
                 <button
                   type="button"
                   onClick={() => runBulkAction("unban")}
                   disabled={bulkLoading}
-                  className="cursor-pointer rounded-full border border-accent/30 px-3.5 py-1.5 text-[12px] font-semibold text-accent transition-colors duration-200 hover:bg-accent/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-accent/30 px-3.5 py-1.5 text-[12px] font-semibold text-accent transition-colors duration-200 hover:bg-accent/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <ShieldCheckIcon size={14} weight="bold" aria-hidden />
                   Ban Kaldır
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmBulkDelete(true)}
                   disabled={bulkLoading || bulkDeleteCount === 0}
-                  className="cursor-pointer rounded-full border border-danger/30 px-3.5 py-1.5 text-[12px] font-semibold text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-danger/30 px-3.5 py-1.5 text-[12px] font-semibold text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <TrashIcon size={14} weight="bold" aria-hidden />
                   Sil
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedUsers(new Set())}
-                  className="cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)]"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)]"
                 >
+                  <XIcon size={13} weight="bold" aria-hidden />
                   İptal
                 </button>
               </div>
@@ -1124,6 +1131,7 @@ export default function AdminPage() {
                     >
                       <input
                         type="checkbox"
+                        aria-label={`${u.name} kullanıcısını seç`}
                         className="mt-2.5 accent-accent"
                         checked={selectedUsers.has(u.id)}
                         onChange={() => toggleSelectUser(u.id)}
@@ -1207,8 +1215,9 @@ export default function AdminPage() {
                             e.stopPropagation();
                             setConfirmDelete(u);
                           }}
-                          className="min-h-10 cursor-pointer rounded-full border border-danger/25 px-4 py-1 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95 sm:min-h-0 sm:px-3"
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-danger/25 px-4 py-1 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95 sm:min-h-0 sm:px-3"
                         >
+                          <TrashIcon size={14} weight="bold" aria-hidden />
                           Sil
                         </button>
                       </div>
@@ -1359,8 +1368,9 @@ export default function AdminPage() {
                               e.stopPropagation();
                               setConfirmDelete(u);
                             }}
-                            className="cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-danger/10 hover:text-danger active:scale-95"
+                            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-1 text-[11px] font-medium text-[var(--text-muted)] transition-colors duration-200 hover:bg-danger/10 hover:text-danger active:scale-95"
                           >
+                            <TrashIcon size={14} weight="bold" aria-hidden />
                             Sil
                           </button>
                         </td>
@@ -1460,15 +1470,17 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => router.push(`/posts/${p.id}/edit`)}
-                          className="min-h-10 cursor-pointer rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-[var(--gold)] active:scale-95"
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-[var(--gold)] active:scale-95"
                         >
+                          <PencilSimpleIcon size={14} weight="bold" aria-hidden />
                           Düzenle
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeletePost(p)}
-                          className="min-h-10 cursor-pointer rounded-full border border-danger/25 px-3.5 py-1.5 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95"
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-danger/25 px-3.5 py-1.5 text-[12px] font-medium text-danger transition-colors duration-200 hover:bg-danger/10 active:scale-95"
                         >
+                          <TrashIcon size={14} weight="bold" aria-hidden />
                           Sil
                         </button>
                       </div>
@@ -1942,8 +1954,12 @@ export default function AdminPage() {
 
       {/* ── Delete user confirm ── */}
       {confirmDelete && (
-        <ConfirmModal
-          title="Kullanıcıyı Sil"
+        <ConfirmDelete
+          title={
+            <>
+              Kullanıcıyı <Em>Sil</Em>
+            </>
+          }
           message={
             <>
               <span className="font-semibold text-[var(--text-primary)]">{confirmDelete.name}</span>{" "}
@@ -1958,8 +1974,12 @@ export default function AdminPage() {
 
       {/* ── Bulk delete confirm ── */}
       {confirmBulkDelete && bulkDeleteCount > 0 && (
-        <ConfirmModal
-          title="Kullanıcıları Sil"
+        <ConfirmDelete
+          title={
+            <>
+              Kullanıcıları <Em>Sil</Em>
+            </>
+          }
           message={
             <>
               <span className="font-semibold text-[var(--text-primary)]">
@@ -1979,8 +1999,12 @@ export default function AdminPage() {
 
       {/* ── Delete post confirm ── */}
       {confirmDeletePost && (
-        <ConfirmModal
-          title="Notu Sil"
+        <ConfirmDelete
+          title={
+            <>
+              Notu <Em>Sil</Em>
+            </>
+          }
           message={
             <>
               <span className="font-semibold text-[var(--text-primary)]">

@@ -223,6 +223,7 @@ export default function CollectionsPage() {
             disabled={isCreating || loading || title.trim() === ""}
             className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
           >
+            <PlusIcon size={15} weight="bold" aria-hidden />
             {isCreating ? "Oluşturuluyor..." : "Oluştur"}
           </button>
         </div>
@@ -293,6 +294,7 @@ export default function CollectionsPage() {
       ) : (
         /* LAYOUT: 1 / 2 / 3 column grid of cinematic covers with staggered entrance. */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <h2 className="sr-only">Koleksiyonların</h2>
           {filteredCollections.map((collection, i) => (
             <motion.div
               key={collection.id}

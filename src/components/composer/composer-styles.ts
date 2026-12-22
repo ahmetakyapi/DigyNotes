@@ -6,8 +6,7 @@ export const composerLabel = "mb-2 block text-[13px] font-medium text-[var(--tex
 export const composerCard =
   "rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6";
 export const composerHint = "mt-2 text-[12.5px] leading-5 text-[var(--text-muted)]";
-export const composerHeading =
-  "text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] [text-wrap:balance]";
+export const composerHeading = "tracking-[-0.03em] text-[var(--text-primary)] [text-wrap:balance]";
 
 const flash = "border-accent/50 ring-2 ring-accent/40";
 const invalidRing = "border-danger/70 ring-1 ring-danger/30";

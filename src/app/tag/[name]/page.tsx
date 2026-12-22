@@ -81,7 +81,9 @@ export default async function TagPage({
           { name: `#${tagName}`, url: toAbsoluteUrl(tagPath(tagName)) },
         ])}
       />
-      <TagPageClient params={params} initialPosts={posts ?? undefined} initialTotal={total} />
+      <main>
+        <TagPageClient params={params} initialPosts={posts ?? undefined} initialTotal={total} />
+      </main>
     </>
   );
 }

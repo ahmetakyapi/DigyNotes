@@ -1,4 +1,5 @@
 "use client";
+import { DeletedNotes } from "./DeletedNotes";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -12,6 +13,7 @@ import {
   ArrowUpRightIcon,
   CaretRightIcon,
   CheckIcon,
+  LockKeyIcon,
   WarningCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -617,8 +619,9 @@ export default function ProfileSettingsPage() {
                 newPassword !== confirmPassword ||
                 newPassword.length < 8
               }
-              className="cursor-pointer rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
+              <LockKeyIcon size={15} weight="bold" aria-hidden />
               {changingPassword ? "Değiştiriliyor..." : "Şifreyi Değiştir"}
             </button>
           </form>
@@ -654,8 +657,12 @@ export default function ProfileSettingsPage() {
         </SettingsSection>
 
         {/* ── (05) Verilerini İndir ── */}
+        <SettingsSection index="05" label="Silinen Notlar" note="Sildiğin notlar burada bekler.">
+          <DeletedNotes />
+        </SettingsSection>
+
         <SettingsSection
-          index="05"
+          index="06"
           label="Verilerini İndir"
           note="Notların, koleksiyonların ve istek listen tek dosyada."
         >
@@ -732,8 +739,9 @@ export default function ProfileSettingsPage() {
             <button
               type="button"
               onClick={() => router.back()}
-              className="cursor-pointer rounded-full px-4 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm text-[var(--text-muted)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95"
             >
+              <XIcon size={14} weight="bold" aria-hidden />
               İptal
             </button>
             <button
@@ -746,8 +754,9 @@ export default function ProfileSettingsPage() {
                 usernameStatus === "invalid" ||
                 usernameStatus === "checking"
               }
-              className="cursor-pointer rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-200 ease-out-expo hover:bg-accent-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
             >
+              <CheckIcon size={15} weight="bold" aria-hidden />
               {saving ? "Kaydediliyor..." : "Kaydet"}
             </button>
           </div>

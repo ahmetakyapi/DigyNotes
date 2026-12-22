@@ -17,6 +17,8 @@ import {
   ArrowLeftIcon,
   FolderOpenIcon,
   MagnifyingGlassIcon,
+  MapTrifoldIcon,
+  SquaresFourIcon,
   WarningCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -217,24 +219,26 @@ export default function CategoryPageClient({ params }: { params: { id: string } 
             <button
               type="button"
               onClick={() => setViewMode("cards")}
-              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 ${
+              className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 ${
                 viewMode === "cards"
                   ? "bg-[var(--gold)] text-[var(--text-on-accent)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
+              <SquaresFourIcon size={15} weight="bold" aria-hidden />
               Kartlar
             </button>
             <button
               type="button"
               onClick={() => setViewMode("map")}
               disabled={mappedPosts.length === 0}
-              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
                 viewMode === "map"
                   ? "bg-[var(--gold)] text-[var(--text-on-accent)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
+              <MapTrifoldIcon size={15} weight="bold" aria-hidden />
               Harita
             </button>
           </div>

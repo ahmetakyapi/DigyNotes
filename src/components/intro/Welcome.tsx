@@ -165,7 +165,7 @@ export function WelcomeReveal() {
             {name && (
               <>
                 <br />
-                <span className="dn-display font-normal italic tracking-[-0.02em]">{name}</span>
+                <span className="dn-em text-[#b9a8ff]">{name}</span>
               </>
             )}
           </p>

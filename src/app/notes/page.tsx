@@ -40,11 +40,13 @@ export default async function NotesPage({
     : "notlar";
 
   return (
-    <NotesPageClient
-      initialCategory={firstParam(searchParams?.category)}
-      initialQuery={firstParam(searchParams?.q)}
-      initialTab={initialTab}
-      initialTags={initialTags}
-    />
+    <main>
+      <NotesPageClient
+        initialCategory={firstParam(searchParams?.category)}
+        initialQuery={firstParam(searchParams?.q)}
+        initialTab={initialTab}
+        initialTags={initialTags}
+      />
+    </main>
   );
 }

@@ -16,11 +16,12 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  ArrowClockwiseIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   CalendarBlankIcon,
-  FlagIcon,
   FlagCheckeredIcon,
+  FlagIcon,
   HashIcon,
   StarIcon,
 } from "@phosphor-icons/react";
@@ -188,8 +189,9 @@ export default function YearInReviewPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
           >
+            <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
             Tekrar Dene
           </button>
         </div>
@@ -241,7 +243,15 @@ export default function YearInReviewPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       {/* ═══ Hero ═══ */}
-      <YearHero year={year} onYearChange={setYear} max={currentYear}>
+      <YearHero
+        year={year}
+        onYearChange={setYear}
+        max={currentYear}
+        covers={data.topRated.map((post) => ({
+          id: post.id,
+          src: getPostImageSrc(post.image, post.category),
+        }))}
+      >
         <p className="max-w-xl text-[15px] leading-relaxed text-[var(--text-secondary)]">
           {favoriteCategory
             ? `${year} yılında en çok ${getCategoryLabel(favoriteCategory.name).toLocaleLowerCase("tr-TR")} notu almışsın.`
@@ -469,7 +479,7 @@ export default function YearInReviewPage() {
                 >
                   <HashIcon size={12} weight="bold" />
                   {tag.name}
-                  <span className="dn-mono ml-0.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
+                  <span className="dn-mono ml-0.5 text-[12.5px] text-[var(--text-secondary)] tabular-nums">
                     ({tag.count})
                   </span>
                 </Link>
@@ -571,11 +581,14 @@ function YearHero({
   year,
   onYearChange,
   max,
+  covers = [],
   children,
 }: {
   year: number;
   onYearChange: (y: number) => void;
   max: number;
+  /** Covers of the year's best rated notes, fanned beside the numerals. */
+  covers?: readonly { id: string; src: string }[];
   children: ReactNode;
 }) {
   const reduce = useReducedMotion();
@@ -595,20 +608,55 @@ function YearHero({
         </Link>
       </div>
 
-      {/* The size sits on the h1 too, so its em padding scales with the numerals: at
-          leading 0.8 the italic digits rise ~0.11em above the line box, and the old
-          0.1em of a 16px h1 (1.6px) cut their tops off. */}
-      <h1 className="mt-6 overflow-hidden pt-[0.15em] pb-[0.02em] text-[clamp(7rem,22vw,18rem)] leading-[0.8]">
-        <motion.span
-          key={year}
-          className="dn-display block text-[clamp(7rem,22vw,18rem)] leading-[0.8] tracking-[-0.035em] text-[var(--text-primary)] italic"
-          initial={reduce ? false : { y: "100%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          transition={{ duration: 1.1, ease: EASE }}
+      {/* The year set like the wordmark: century in the heavy grotesk, the year itself in
+          the serif accent. The thin italic of before looked faint at this size. */}
+      <div className="mt-6 flex items-end justify-between gap-6">
+        <h1
+          aria-label={String(year)}
+          className="overflow-hidden pt-[0.08em] pr-[0.08em] pb-[0.06em] text-[clamp(7.25rem,24vw,19rem)] leading-[0.82]"
         >
-          {year}
-        </motion.span>
-      </h1>
+          <motion.span
+            key={year}
+            aria-hidden
+            className="block whitespace-nowrap"
+            initial={reduce ? false : { y: "100%", opacity: 0 }}
+            animate={{ y: "0%", opacity: 1 }}
+            transition={{ duration: 1.1, ease: EASE }}
+          >
+            <span className="font-extrabold tracking-[-0.075em] text-[var(--text-primary)]">
+              {String(year).slice(0, 2)}
+            </span>
+            <span className="dn-em ml-[0.05em] !tracking-[-0.05em]">{String(year).slice(2)}</span>
+          </motion.span>
+        </h1>
+        {covers.length > 0 && (
+          <motion.div
+            aria-hidden
+            className="mr-4 hidden shrink-0 pb-6 lg:flex"
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.3 }}
+          >
+            {covers.slice(0, 3).map((cover, index) => (
+              <span
+                key={cover.id}
+                className={`relative block h-[212px] w-[146px] overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-raised)] shadow-[var(--shadow-card)] ${
+                  ["-rotate-6", "-ml-14 rotate-2", "-ml-14 translate-y-3 rotate-[9deg]"][index]
+                }`}
+              >
+                <ResilientImage
+                  src={cover.src}
+                  alt=""
+                  fill
+                  variant="tall"
+                  sizes="146px"
+                  className="object-cover"
+                />
+              </span>
+            ))}
+          </motion.div>
+        )}
+      </div>
 
       <motion.div
         className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between"

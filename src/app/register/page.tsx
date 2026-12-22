@@ -1,4 +1,5 @@
 "use client";
+import { UserPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -284,7 +285,10 @@ export default function RegisterPage() {
                 Hesap oluşturuluyor...
               </span>
             ) : (
-              "Hesap Oluştur"
+              <span className="flex items-center justify-center gap-2">
+                <UserPlusIcon size={18} weight="bold" aria-hidden />
+                Hesap Oluştur
+              </span>
             )}
           </button>
         </form>

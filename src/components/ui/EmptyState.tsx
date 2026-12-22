@@ -9,11 +9,30 @@
 */
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowRightIcon,
+  CompassIcon,
+  NotebookIcon,
+  PlusIcon,
+  SignInIcon,
+} from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-type Action = { label: string; href?: string; onClick?: () => void };
+/* The icon follows from where the button leads, so no caller has to pick one. */
+function ActionIcon({ href }: { href?: string }) {
+  const props = { size: 16, weight: "bold", "aria-hidden": true } as const;
+  if (!href) return <ArrowCounterClockwiseIcon {...props} />;
+  if (href.startsWith("/new-post")) return <PlusIcon {...props} />;
+  if (href.startsWith("/discover")) return <CompassIcon {...props} />;
+  if (href.startsWith("/notes")) return <NotebookIcon {...props} />;
+  if (href.startsWith("/login")) return <SignInIcon {...props} />;
+  return <ArrowRightIcon {...props} />;
+}
+
+type Action = { label: string; href?: string; onClick?: () => void; icon?: ReactNode };
 
 function ActionButton({ action, primary }: { action: Action; primary: boolean }) {
   const cls = primary
@@ -22,11 +41,13 @@ function ActionButton({ action, primary }: { action: Action; primary: boolean })
   if (action.href)
     return (
       <Link href={action.href} className={cls}>
+        {action.icon ?? <ActionIcon href={action.href} />}
         {action.label}
       </Link>
     );
   return (
     <button type="button" onClick={action.onClick} className={cls}>
+      {action.icon ?? <ActionIcon href={action.href} />}
       {action.label}
     </button>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretDownIcon } from "@phosphor-icons/react";
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -436,8 +437,9 @@ export function PostsList({
               <button
                 onClick={() => currentLoadMore?.()}
                 disabled={!currentHasMore || currentIsLoadingMore}
-                className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
               >
+                <CaretDownIcon size={15} weight="bold" aria-hidden />
                 {(() => {
                   if (currentIsLoadingMore) return "Daha fazla yükleniyor...";
                   if (currentHasMore) return "Daha Fazla Yükle";

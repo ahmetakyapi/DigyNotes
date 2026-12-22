@@ -19,6 +19,11 @@ export default function NoteEditor({ id, value, onChange }: NoteEditorProps) {
     root?.setAttribute("role", "textbox");
     root?.setAttribute("aria-multiline", "true");
     root?.setAttribute("aria-label", "Not içeriği");
+    // Quill's heading picker is an unnamed span with role="button".
+    root
+      ?.closest(".quill")
+      ?.querySelector(".ql-header .ql-picker-label")
+      ?.setAttribute("aria-label", "Yazı stili");
   }, []);
 
   return <ReactQuill ref={quillRef} id={id} theme="snow" value={value} onChange={onChange} />;

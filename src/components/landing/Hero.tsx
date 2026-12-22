@@ -318,7 +318,7 @@ export function Hero() {
                 </motion.span>
                 <motion.span className="block" style={line(l2x)}>
                   <MaskLine delay={0.27} className="pl-[14vw]">
-                    <span className="dn-display font-normal italic tracking-[-0.03em]">
+                    <span className="dn-em">
                       Her Şey,
                     </span>
                   </MaskLine>
@@ -340,7 +340,7 @@ export function Hero() {
                 </motion.span>
                 <motion.span className="block" style={line(l3x)}>
                   <MaskLine delay={0.35}>
-                    <span className="dn-display font-normal italic tracking-[-0.03em]">
+                    <span className="dn-em">
                       Her Şey,
                     </span>
                   </MaskLine>
@@ -464,7 +464,7 @@ export function Hero() {
             >
               <p className="text-center text-[clamp(3.4rem,11vw,11rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-[#f2efe8]">
                 Hepsini{" "}
-                <span className="dn-display font-normal italic tracking-[-0.03em] text-[#b9a8ff]">
+                <span className="dn-em text-[#b9a8ff]">
                   Not Al
                 </span>
               </p>

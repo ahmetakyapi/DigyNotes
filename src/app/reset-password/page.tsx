@@ -5,6 +5,7 @@
   new password (show/hide + strength meter) → confirm → primary pill button, or an
   "invalid link" state with a button to request a new link.
 */
+import { LockKeyIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -74,8 +75,9 @@ function InvalidLink() {
         </p>
         <Link
           href="/forgot-password"
-          className="dn-btn-primary-auth flex h-[52px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
+          className="dn-btn-primary-auth flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
         >
+          <PaperPlaneTiltIcon size={15} weight="bold" aria-hidden />
           Yeni Bağlantı İste
         </Link>
       </div>
@@ -260,7 +262,10 @@ function ResetPasswordForm() {
               Kaydediliyor...
             </span>
           ) : (
-            "Şifremi Güncelle"
+            <span className="flex items-center justify-center gap-2">
+              <LockKeyIcon size={18} weight="bold" aria-hidden />
+              Şifremi Güncelle
+            </span>
           )}
         </button>
       </form>

@@ -14,7 +14,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { ArrowLeftIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowUpRightIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
 import { formatRelativeTime } from "@/lib/relative-time";
@@ -500,8 +500,9 @@ export default function UserDetailPage({
                     load(next);
                   }}
                   disabled={loadingMore || loading}
-                  className="mt-4 w-full cursor-pointer rounded-full border border-[var(--border)] py-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="gap-2 inline-flex items-center justify-center mt-4 w-full cursor-pointer rounded-full border border-[var(--border)] py-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                 >
+                  <CaretDownIcon size={15} weight="bold" aria-hidden />
                   {loadingMore ? "Yükleniyor…" : "Daha Fazla Göster"}
                 </button>
               )}

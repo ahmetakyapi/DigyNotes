@@ -60,21 +60,21 @@ export function UserDropdownMenu({
   onClose,
 }: UserDropdownMenuProps) {
   return (
-    <div className="absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-header)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.4),0_20px_50px_-8px_rgba(0,0,0,0.6)]">
+    <div className="absolute right-0 top-[calc(100%+6px)] z-50 max-h-[calc(100dvh-5rem)] w-[272px] overflow-y-auto rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-deep)]">
       {/* User info */}
-      <div className="flex items-center gap-3 border-b border-[var(--border-header)] px-3.5 py-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/20 bg-accent/10">
+      <div className="flex items-center gap-3 bg-[radial-gradient(120%_140%_at_0%_0%,rgb(var(--gold-rgb)/0.26),transparent_75%)] px-4 pt-4 pb-3.5">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/30 bg-[var(--bg-card)]">
           <AvatarImage
             src={userAvatarUrl}
             alt={session.user?.name ?? "Avatar"}
             name={session.user?.name ?? ""}
-            size={32}
+            size={48}
             className="h-full w-full object-cover"
-            textClassName="text-xs font-bold text-accent"
+            textClassName="text-lg font-bold text-accent"
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold leading-tight text-[var(--text-primary)]">
+          <p className="truncate text-[15.5px] font-bold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
             {session.user?.name}
           </p>
           <p className="mt-0.5 truncate text-[12px] leading-tight text-[var(--text-muted)]">
@@ -84,17 +84,17 @@ export function UserDropdownMenu({
       </div>
 
       {/* Nav items */}
-      <div className="py-1">
+      <div className="p-2">
         {userUsername && (
           <DropdownLink
             href={`/profile/${userUsername}`}
             onClose={onClose}
-            icon={<UserIcon size={14} />}
+            icon={<UserIcon size={17} weight="duotone" />}
           >
             Profilim
           </DropdownLink>
         )}
-        <DropdownLink href="/profile/settings" onClose={onClose} icon={<GearIcon size={14} />}>
+        <DropdownLink href="/profile/settings" onClose={onClose} icon={<GearIcon size={17} weight="duotone" />}>
           Ayarlar
         </DropdownLink>
       </div>
@@ -104,10 +104,10 @@ export function UserDropdownMenu({
         <Link
           href="/notifications"
           onClick={onClose}
-          className="flex flex-1 items-center justify-center gap-2 py-2.5 text-[13px] text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+          className="flex flex-1 items-center justify-center gap-2 py-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
         >
           <span className="relative">
-            <BellIcon size={15} weight={notificationCount > 0 ? "fill" : "regular"} />
+            <BellIcon size={17} weight={notificationCount > 0 ? "fill" : "duotone"} />
             {notificationCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 flex min-w-[14px] items-center justify-center rounded-full bg-accent px-0.5 text-[10.5px] font-bold leading-[14px] text-[var(--text-on-accent)]">
                 {notificationCount > 9 ? "9+" : notificationCount}
@@ -122,35 +122,35 @@ export function UserDropdownMenu({
             toggleTheme();
             onClose();
           }}
-          className="flex flex-1 items-center justify-center gap-2 py-2.5 text-[13px] text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+          className="flex flex-1 items-center justify-center gap-2 py-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
         >
-          {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+          {theme === "dark" ? <SunIcon size={17} weight="duotone" /> : <MoonIcon size={17} weight="duotone" />}
           {theme === "dark" ? "Açık Tema" : "Koyu Tema"}
         </button>
       </div>
 
       {/* Nav items continued */}
-      <div className="py-1">
+      <div className="p-2">
         <DropdownLink
           href={ORGANIZATION_SURFACES.bookmarks.href}
           onClose={onClose}
-          icon={<BookmarkSimpleIcon size={14} />}
+          icon={<BookmarkSimpleIcon size={17} weight="duotone" />}
         >
           {ORGANIZATION_SURFACES.bookmarks.label}
         </DropdownLink>
-        <DropdownLink href="/collections" onClose={onClose} icon={<BookOpenIcon size={14} />}>
+        <DropdownLink href="/collections" onClose={onClose} icon={<BookOpenIcon size={17} weight="duotone" />}>
           Koleksiyonlar
         </DropdownLink>
-        <DropdownLink href="/watchlist" onClose={onClose} icon={<ListChecksIcon size={14} />}>
+        <DropdownLink href="/watchlist" onClose={onClose} icon={<ListChecksIcon size={17} weight="duotone" />}>
           İstek Listesi
         </DropdownLink>
-        <DropdownLink href="/stats" onClose={onClose} icon={<ChartBarIcon size={14} />}>
+        <DropdownLink href="/stats" onClose={onClose} icon={<ChartBarIcon size={17} weight="duotone" />}>
           İstatistikler
         </DropdownLink>
         <DropdownLink
           href="/stats/year-in-review"
           onClose={onClose}
-          icon={<CalendarIcon size={14} />}
+          icon={<CalendarIcon size={17} weight="duotone" />}
         >
           Yılın Özeti
         </DropdownLink>
@@ -159,13 +159,13 @@ export function UserDropdownMenu({
       {isAdmin && (
         <>
           <div className="border-t border-[var(--border-header)]" />
-          <div className="py-1">
+          <div className="p-2">
             <Link
               href="/admin"
               onClick={onClose}
-              className="mx-1 flex items-center gap-2.5 rounded-lg border border-accent/25 bg-accent/8 px-3 py-2 text-[13px] font-semibold text-[var(--gold)] transition-colors duration-100 hover:border-accent/40 hover:bg-accent/14 hover:text-[var(--gold-light)]"
+              className="flex items-center gap-3 rounded-2xl border border-accent/25 bg-accent/8 px-3 py-2 text-[13px] font-semibold text-[var(--gold)] transition-colors duration-100 hover:border-accent/40 hover:bg-accent/14 hover:text-[var(--gold-light)]"
             >
-              <ShieldStarIcon size={14} />
+              <ShieldStarIcon size={18} weight="duotone" />
               Admin Paneli
               <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--gold)] opacity-85 shadow-[0_0_0_3px_rgb(var(--gold-rgb)/0.14)]" />
             </Link>
@@ -175,7 +175,7 @@ export function UserDropdownMenu({
 
       <div className="border-t border-[var(--border-header)]" />
 
-      <div className="py-1">
+      <div className="p-2">
         <button
           onClick={() => {
             localStorage.removeItem("dn_username");
@@ -186,9 +186,9 @@ export function UserDropdownMenu({
             clearRuntimeCaches();
             signOut({ callbackUrl: "/" });
           }}
-          className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left text-[13px] font-medium text-[var(--danger)] transition-colors duration-100 hover:bg-danger/10 hover:text-[var(--danger-light)]"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[13px] font-medium text-[var(--danger)] transition-colors duration-100 hover:bg-danger/10 hover:text-[var(--danger-light)]"
         >
-          <SignOutIcon size={14} />
+          <SignOutIcon size={18} weight="duotone" />
           Çıkış Yap
         </button>
       </div>
@@ -212,9 +212,14 @@ function DropdownLink({
     <Link
       href={href}
       onClick={onClose}
-      className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[var(--text-secondary)] transition-colors duration-100 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+      className="group flex items-center gap-3 rounded-2xl p-1.5 text-[13.5px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
     >
-      {icon}
+      <span
+        aria-hidden
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--bg-raised)] text-[var(--text-secondary)] transition-colors duration-150 group-hover:bg-accent group-hover:text-[var(--text-on-accent)]"
+      >
+        {icon}
+      </span>
       {children}
     </Link>
   );

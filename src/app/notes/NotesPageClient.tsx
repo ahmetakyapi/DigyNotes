@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { PlusIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Post } from "@/types";
 import { PostsList, SavedEmptyState } from "@/components/posts-list";
 import type { NotesSummary } from "@/components/posts-list";
@@ -439,8 +439,7 @@ export default function NotesPageClient({
     return (
       <div className="mx-auto max-w-6xl px-3 pt-10 pb-16 sm:px-6 sm:pt-14">
         <h2 className="mt-4 max-w-[720px] text-[clamp(2.6rem,7vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">
-          Henüz Hiç <span className="dn-display font-normal tracking-[-0.02em] italic">Notun</span>{" "}
-          Yok
+          Henüz Hiç <span className="dn-em">Notun</span> Yok
         </h2>
         <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
           Bir kategori seç ve ilk notunu ekle. Adını yazman yeter, gerisini biz doldururuz.
@@ -482,8 +481,9 @@ export default function NotesPageClient({
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
             href="/new-post"
-            className="inline-flex h-12 cursor-pointer items-center rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+            className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-6 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
           >
+            <PlusIcon size={15} weight="bold" aria-hidden />
             İlk Notu Ekle
           </Link>
           <Link

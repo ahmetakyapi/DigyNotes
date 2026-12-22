@@ -15,6 +15,8 @@ import { Post } from "@/types";
 import StarRating from "@/components/StarRating";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Em } from "@/components/ui/PageHeader";
+import { DialogCovers } from "@/components/ui/Dialog";
 import TagBadge from "@/components/TagBadge";
 import CommunityStatsCard from "@/components/CommunityStatsCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
@@ -584,7 +586,7 @@ export default function PostDetailClient({
                 {/* Sol grup: Sabitle + Arşivle */}
                 <div className="flex items-center gap-2">
                   <button
-                    aria-label={pinned ? "Sabitlemeyi kaldır" : "Sabitle"}
+                    aria-label={pinned ? "Sabitlendi, sabitlemeyi kaldır" : "Sabitle"}
                     onClick={() => {
                       const nextPinned = !pinned;
                       void runPostAction(
@@ -780,7 +782,7 @@ export default function PostDetailClient({
                   type="button"
                   onClick={toggleLike}
                   disabled={isLiking || !likesLoaded}
-                  aria-label={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
+                  aria-label={`${likeData.liked ? "Beğeniyi kaldır" : "Beğen"}, ${likeData.count}`}
                   title={likeData.liked ? "Beğeniyi kaldır" : "Beğen"}
                   className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-200 active:scale-95 disabled:opacity-50 ${
                     likeData.liked
@@ -1109,11 +1111,19 @@ export default function PostDetailClient({
         onClose={() => setIsModalOpen(false)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
-        title="Notu Sil"
+        title={
+          <>
+            Notu <Em>Sil</Em>
+          </>
+        }
+        visual={<DialogCovers sources={[getPostImageSrc(post.image, post.category)]} />}
         message={
-          isOwnPost
-            ? "Bu not listelerinden ve profilinden kalkar. Vazgeçersen, silince çıkan Geri Al düğmesine bas."
-            : "Not herkes için kaldırılır."
+          <>
+            <strong className="font-semibold text-[var(--text-primary)]">{post.title}</strong>{" "}
+            {isOwnPost
+              ? "listelerinden ve profilinden kalkar. Fikrin değişirse Ayarlar’daki Silinen Notlar’dan geri getirebilirsin."
+              : "herkes için kaldırılır."}
+          </>
         }
       />
     </main>

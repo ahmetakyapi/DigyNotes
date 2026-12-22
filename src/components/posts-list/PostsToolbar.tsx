@@ -2,9 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import {
   BookmarkSimpleIcon,
   BooksIcon,
+  CaretDownIcon,
+  CompassIcon,
   ListBulletsIcon,
   MagnifyingGlassIcon,
   SquaresFourIcon,
@@ -186,7 +189,7 @@ export function CategoryPills({
   readonly onCategoryChange: (cat: string) => void;
 }) {
   const pillClass = (active: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+    `inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
       active
         ? "border-accent/35 bg-accent/10 text-[var(--gold)]"
         : "border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -210,6 +213,7 @@ export function CategoryPills({
           aria-pressed={activeCategory === key}
           className={pillClass(activeCategory === key)}
         >
+          <CategoryIcon category={key} size={16} />
           {getCategoryLabel(key)}
         </button>
       ))}
@@ -282,8 +286,9 @@ export function SavedEmptyState() {
       </p>
       <Link
         href="/discover"
-        className="mt-5 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
+        className="mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
       >
+        <CompassIcon size={15} weight="bold" aria-hidden />
         Keşfet&apos;e Göz At
       </Link>
     </div>
@@ -330,8 +335,9 @@ export function PostsEmptyState({
         <button
           onClick={onLoadMore}
           disabled={isLoadingMore}
-          className="mt-3 rounded-lg border border-[var(--border)] px-4 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--gold)] disabled:opacity-50"
+          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:border-accent/35 hover:text-[var(--gold)] disabled:opacity-50"
         >
+          <CaretDownIcon size={14} weight="bold" aria-hidden />
           {isLoadingMore ? "Yükleniyor..." : "Daha Fazla Yükle"}
         </button>
       )}

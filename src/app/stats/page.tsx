@@ -12,8 +12,16 @@
 */
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-import { ArrowRightIcon, ChartBarIcon, CalendarBlankIcon } from "@phosphor-icons/react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  ArrowClockwiseIcon,
+  ArrowRightIcon,
+  CalendarBlankIcon,
+  ChartBarIcon,
+  ClockCounterClockwiseIcon,
+  InfinityIcon,
+} from "@phosphor-icons/react";
 import { getCategoryLabel } from "@/lib/categories";
 import {
   getActiveMonthCount,
@@ -77,22 +85,124 @@ function StatsHeader() {
   );
 }
 
+/* LAYOUT: one row of period pills under the masthead; it scrolls sideways on phones. */
+function PeriodPills({
+  years,
+  period,
+  onChange,
+}: {
+  years: number[];
+  period: string;
+  onChange: (period: string) => void;
+}) {
+  const options = [
+    {
+      value: "all",
+      label: "Tüm Zamanlar",
+      icon: <InfinityIcon size={16} weight="bold" aria-hidden />,
+    },
+    {
+      value: "12m",
+      label: "Son 12 Ay",
+      icon: <ClockCounterClockwiseIcon size={16} weight="bold" aria-hidden />,
+    },
+    ...years.map((year) => ({ value: String(year), label: String(year), icon: null })),
+  ];
+  // An older year can sit past the edge of the row on a phone: bring it into view.
+  const activeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const pill = activeRef.current;
+    const row = pill?.parentElement;
+    if (pill && row) row.scrollLeft = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+  }, [period]);
+
+  return (
+    <div
+      role="group"
+      aria-label="Dönem"
+      className="relative -mx-4 mb-10 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          ref={period === option.value ? activeRef : undefined}
+          type="button"
+          onClick={() => onChange(option.value)}
+          aria-pressed={period === option.value}
+          className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[13.5px] font-semibold tabular-nums transition-colors duration-200 ease-out-expo active:scale-95 ${
+            period === option.value
+              ? "border-accent bg-accent text-[var(--text-on-accent)]"
+              : "border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          {option.icon}
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StatsSkeleton() {
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="mb-10 h-16 w-80 animate-pulse rounded-2xl bg-[var(--bg-card)]" />
+      <div className="mb-10 h-56 animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]" />
+      <div className="mb-10 h-[120px] animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]" />
+      <div className="grid gap-5 lg:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-80 animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]"
+          />
+        ))}
+      </div>
+    </main>
+  );
+}
+
 /* ── Main Page ── */
 export default function PersonalStatsPage() {
+  return (
+    <Suspense fallback={<StatsSkeleton />}>
+      <PersonalStats />
+    </Suspense>
+  );
+}
+
+function PersonalStats() {
+  const searchParams = useSearchParams();
+  // The API answers with the period it really used, so a made-up value lands on "all".
+  const requested = searchParams.get("period") ?? "all";
   const [data, setData] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     // Start the chart chunk now, in parallel with the data request.
     void import("./StatsCharts");
-    fetch("/api/users/me/stats")
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(`/api/users/me/stats?period=${encodeURIComponent(requested)}`, {
+      signal: controller.signal,
+    })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         setData(payload);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setData(null);
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [requested, attempt]);
+
+  // Shallow: Next keeps useSearchParams in step with the History API.
+  const changePeriod = (next: string) => {
+    window.history.pushState(null, "", next === "all" ? "/stats" : `/stats?period=${next}`);
+  };
 
   const ratedCount = data?.ratingDistribution.reduce((total, item) => total + item.count, 0) ?? 0;
   const ratedShare =
@@ -108,32 +218,8 @@ export default function PersonalStatsPage() {
   const topTag = data ? getTopItem(data.topTags) : null;
   const sparseDataLabel = data ? getSparseDataLabel(data.kpis.totalPosts, activeMonths) : null;
 
-  /* ── Loading ── */
-  if (loading) {
-    return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="mb-4 h-3 w-48 animate-pulse rounded-full bg-[var(--bg-card)]" />
-        <div className="mb-10 h-16 w-80 animate-pulse rounded-2xl bg-[var(--bg-card)]" />
-        <div className="mb-10 h-56 animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]" />
-        <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-[120px] animate-pulse rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)]"
-            />
-          ))}
-        </div>
-        <div className="grid gap-5 lg:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-80 animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--bg-card)]"
-            />
-          ))}
-        </div>
-      </main>
-    );
-  }
+  /* The first load shows the skeleton; a period change keeps the old numbers, dimmed. */
+  if (loading && !data) return <StatsSkeleton />;
 
   /* ── Error ── */
   if (!data) {
@@ -143,13 +229,21 @@ export default function PersonalStatsPage() {
           <p className="text-sm text-[var(--text-muted)]">
             İstatistikler yüklenemedi. Biraz sonra tekrar dene.
           </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((value) => value + 1)}
+            className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-[var(--text-on-accent)] transition-colors hover:bg-[var(--gold-light)]"
+          >
+            <ArrowClockwiseIcon size={16} weight="bold" aria-hidden />
+            Tekrar Dene
+          </button>
         </div>
       </main>
     );
   }
 
   /* ── Empty ── */
-  if (data.kpis.totalPosts === 0) {
+  if (data.allTimeTotal === 0) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <StatsHeader />
@@ -167,10 +261,38 @@ export default function PersonalStatsPage() {
     );
   }
 
+  const isPastYear =
+    typeof data.period === "number" && String(data.period) !== data.dailySeries?.today.slice(0, 4);
+  const activePeriod = loading ? requested : String(data.period);
+  const pills = <PeriodPills years={data.years} period={activePeriod} onChange={changePeriod} />;
+
+  /* A period without notes, e.g. an old link: say so and keep the choices at hand. */
+  if (data.kpis.totalPosts === 0) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <StatsHeader />
+        {pills}
+        <EmptyState
+          icon={<ChartBarIcon size={22} weight="duotone" />}
+          title={
+            <>
+              Bu Dönemde <Em>Not</Em> Yok
+            </>
+          }
+          description="Yukarıdan başka bir dönem seçebilirsin."
+        />
+      </main>
+    );
+  }
+
   /* ── Main Content ── */
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <main
+      aria-busy={loading}
+      className={`mx-auto max-w-6xl px-4 py-10 transition-opacity duration-200 sm:px-6 ${loading ? "opacity-60" : ""}`}
+    >
       <StatsHeader />
+      {pills}
 
       {/* LAYOUT: editorial pull-quote — accent left rule, statement + supporting line, 3 hairline insights */}
       <Reveal order={0} className="mb-12">
@@ -200,9 +322,12 @@ export default function PersonalStatsPage() {
         <div className="mt-8 grid border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-[var(--border)]">
           <InsightCell
             label="Not Aldığın Aylar"
-            value={`${activeMonths}/12 ay`}
+            value={`${activeMonths}/${data.monthlySeries.length} ay`}
             detail={
-              recentMomentum?.label ?? "Birkaç ay daha not ekledikçe değişimi burada göreceksin."
+              (isPastYear ? null : recentMomentum?.label) ??
+              (isPastYear
+                ? `${data.period} yılında en az bir not aldığın aylar.`
+                : "Birkaç ay daha not ekledikçe değişimi burada göreceksin.")
             }
           />
           <InsightCell
@@ -244,7 +369,16 @@ export default function PersonalStatsPage() {
             label="Ortalama Puan"
             value={data.kpis.avgRating > 0 ? formatRating(data.kpis.avgRating) : "—"}
           />
-          <KpiCell label="Bu Yıl" value={data.kpis.postsThisYear} />
+          {data.period === "all" ? (
+            <KpiCell label="Bu Yıl" value={data.kpis.postsThisYear} />
+          ) : (
+            <KpiCell
+              label="Aylık Ortalama"
+              value={formatRating(
+                Math.round((data.kpis.totalPosts / data.monthlySeries.length) * 10) / 10
+              )}
+            />
+          )}
           <KpiCell label="Farklı Etiket" value={data.kpis.uniqueTags} />
         </div>
       </Reveal>

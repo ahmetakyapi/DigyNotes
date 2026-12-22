@@ -66,7 +66,7 @@ const ROWS = [
 
 export function Stars({ value, size = 10 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex gap-[2px]" aria-label={`${value} / 5`}>
+    <span className="inline-flex gap-[2px]" role="img" aria-label={`${value} / 5`}>
       {[1, 2, 3, 4, 5].map((n) => {
         const fill = value >= n ? 1 : value >= n - 0.5 ? 0.5 : 0;
         return (
@@ -205,7 +205,7 @@ export function Showcase() {
             <h2 className="mt-4 text-[clamp(2.6rem,5.2vw,5.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[var(--text-primary)]">
               <MaskLine>
                 Tüm Notların,{" "}
-                <span className="dn-display font-normal italic tracking-[-0.02em]">
+                <span className="dn-em">
                   Tek Bakışta
                 </span>
               </MaskLine>

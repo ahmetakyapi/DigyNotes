@@ -1,4 +1,5 @@
 "use client";
+import { SignInIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -192,7 +193,10 @@ export default function LoginPage() {
                 Giriş yapılıyor...
               </span>
             ) : (
-              "Giriş Yap"
+              <span className="flex items-center justify-center gap-2">
+                <SignInIcon size={18} weight="bold" aria-hidden />
+                Giriş Yap
+              </span>
             )}
           </button>
         </form>

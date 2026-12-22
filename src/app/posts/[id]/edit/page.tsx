@@ -13,7 +13,7 @@ import { getStatusOptions } from "@/components/StatusBadge";
 import type { PlaceResult } from "@/components/PlaceSearch";
 import { FormStatusMessage } from "@/components/FormStatusMessage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
 import toast from "react-hot-toast";
 import { getClientErrorMessage, requestJson } from "@/lib/client-api";
 import { getExternalRatingMeta } from "@/lib/external-rating";
@@ -387,15 +387,17 @@ export default function EditPostPage({
             <button
               type="button"
               onClick={() => router.back()}
-              className="inline-flex h-11 cursor-pointer items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] active:scale-95"
             >
+              <ArrowLeftIcon size={15} weight="bold" aria-hidden />
               Geri Dön
             </button>
             <button
               type="button"
               onClick={() => router.push("/notes")}
-              className="inline-flex h-11 cursor-pointer items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
             >
+              <NotebookIcon size={15} weight="bold" aria-hidden />
               Notlarıma Git
             </button>
           </div>
@@ -530,8 +532,9 @@ export default function EditPostPage({
             <button
               type="button"
               onClick={goBack}
-              className="min-h-10 cursor-pointer rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 ease-out-expo hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] active:scale-95 sm:px-3.5"
             >
+              <XIcon size={14} weight="bold" aria-hidden />
               İptal
             </button>
             <button

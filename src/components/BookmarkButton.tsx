@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { BookmarkSimpleIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, BookmarkSimpleIcon } from "@phosphor-icons/react";
 import toast from "react-hot-toast";
 import { ActionTooltip } from "@/components/ActionTooltip";
 import { getClientErrorMessage, isAuthenticationError, requestJson } from "@/lib/client-api";
@@ -88,9 +88,10 @@ export function BookmarkButton({
               <Link
                 href={ORGANIZATION_SURFACES.bookmarks.href}
                 onClick={() => toast.dismiss(t.id)}
-                className="shrink-0 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden"
               >
                 Görüntüle
+                <ArrowRightIcon size={13} weight="bold" aria-hidden />
               </Link>
             </span>
           ),

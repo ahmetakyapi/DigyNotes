@@ -7,8 +7,11 @@ import { motion, useReducedMotion } from "motion/react";
 import {
   BellIcon,
   BellRingingIcon,
+  CaretDownIcon,
   CheckCircleIcon,
   FunnelSimpleIcon,
+  ListIcon,
+  SignInIcon,
 } from "@phosphor-icons/react";
 import { AvatarImage } from "@/components/AvatarImage";
 import { PageHeader, Em } from "@/components/ui/PageHeader";
@@ -247,7 +250,11 @@ export default function NotificationsPage() {
             </>
           }
           description="Takip, yorum ve beğeni bildirimlerini görmek için giriş yapman gerekiyor."
-          primary={{ label: "Giriş Yap", onClick: () => void signIn() }}
+          primary={{
+            label: "Giriş Yap",
+            icon: <SignInIcon size={16} weight="bold" aria-hidden />,
+            onClick: () => void signIn(),
+          }}
           secondary={{ label: "Keşfet", href: "/discover" }}
         />
       </main>
@@ -401,7 +408,11 @@ export default function NotificationsPage() {
                 </>
               }
               description="Seçtiğin filtreye uyan bildirim yok."
-              primary={{ label: "Tümünü Göster", onClick: () => setActiveFilter("all") }}
+              primary={{
+                label: "Tümünü Göster",
+                icon: <ListIcon size={16} weight="bold" aria-hidden />,
+                onClick: () => setActiveFilter("all"),
+              }}
             />
           )}
 
@@ -413,6 +424,7 @@ export default function NotificationsPage() {
                 disabled={loadingMore}
                 className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-accent/40 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
               >
+                <CaretDownIcon size={15} weight="bold" aria-hidden />
                 {loadingMore ? "Yükleniyor..." : "Daha Fazla Bildirim"}
               </button>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClockCounterClockwiseIcon, XIcon } from "@phosphor-icons/react";
+import { ClockCounterClockwiseIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 
 /** Small "İsteğe bağlı" pill next to a field label (owner, 2026-10-13). */
 export function OptionalHint() {
@@ -63,8 +63,9 @@ export function RestoredDraftBanner({
         <button
           type="button"
           onClick={onDiscard}
-          className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-danger/40 hover:text-[var(--danger)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95"
+          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-danger/40 hover:text-[var(--danger)] focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-hidden active:scale-95"
         >
+          <TrashIcon size={14} weight="bold" aria-hidden />
           Taslağı Sil
         </button>
         <button

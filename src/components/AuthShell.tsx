@@ -26,7 +26,7 @@ const COPY = {
     label: "Giriş",
     title: (
       <>
-        Tekrar <span className="dn-display font-normal italic">Hoş Geldin</span>
+        Tekrar <span className="dn-em">Hoş Geldin</span>
       </>
     ),
     subtitle: "Notların kaldığın yerde seni bekliyor.",
@@ -35,7 +35,7 @@ const COPY = {
     label: "Üye Ol",
     title: (
       <>
-        Aramıza <span className="dn-display font-normal italic">Katıl</span>
+        Aramıza <span className="dn-em">Katıl</span>
       </>
     ),
     subtitle: "Yarım dakikada üye ol, notlarını tutmaya başla.",
@@ -44,7 +44,7 @@ const COPY = {
     label: "Şifremi Unuttum",
     title: (
       <>
-        Şifreni <span className="dn-display font-normal italic">Sıfırla</span>
+        Şifreni <span className="dn-em">Sıfırla</span>
       </>
     ),
     subtitle: "Hesabının e-posta adresini yaz, sana yeni şifre bağlantısı gönderelim.",
@@ -53,7 +53,7 @@ const COPY = {
     label: "Şifremi Unuttum",
     title: (
       <>
-        E-postanı <span className="dn-display font-normal italic">Kontrol</span> Et
+        E-postanı <span className="dn-em">Kontrol</span> Et
       </>
     ),
     subtitle: "Bağlantı yolda. Gelen kutunu ve gereksiz klasörünü kontrol et.",
@@ -62,7 +62,7 @@ const COPY = {
     label: "Yeni Şifre",
     title: (
       <>
-        Yeni <span className="dn-display font-normal italic">Şifre</span> Belirle
+        Yeni <span className="dn-em">Şifre</span> Belirle
       </>
     ),
     subtitle: "Hesabın için yeni bir şifre seç. En az 8 karakter olsun.",
@@ -71,7 +71,7 @@ const COPY = {
     label: "Yeni Şifre",
     title: (
       <>
-        Bağlantı <span className="dn-display font-normal italic">Geçersiz</span>
+        Bağlantı <span className="dn-em">Geçersiz</span>
       </>
     ),
     subtitle: "Bu bağlantının süresi dolmuş ya da daha önce kullanılmış.",
@@ -131,7 +131,7 @@ export function AuthShell({
         <div className="absolute inset-x-0 bottom-0 p-12">
           <p className="max-w-[560px] text-[clamp(2.6rem,4.2vw,4.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em] text-[#f2efe8]">
             Sana Kalan Her Şey,{" "}
-            <span className="dn-display font-normal italic tracking-[-0.02em]">Burada</span>
+            <span className="dn-em text-[#b9a8ff]">Burada</span>
           </p>
           <div className="mt-8 flex gap-6 text-[12.5px] font-medium text-[#77726a]">
             <span>Film</span>
@@ -144,7 +144,7 @@ export function AuthShell({
       </aside>
 
       {/* RIGHT — form */}
-      <div className="relative flex min-h-screen flex-col px-5 py-6 sm:px-10">
+      <main className="relative flex min-h-screen flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -183,7 +183,7 @@ export function AuthShell({
         <p className="text-center text-[12px] font-medium text-[var(--text-muted)]">
           © {currentYearIstanbul()} DigyNotes · Kişisel kullanım için
         </p>
-      </div>
+      </main>
     </div>
   );
 }

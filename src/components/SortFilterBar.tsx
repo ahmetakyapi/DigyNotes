@@ -1,7 +1,15 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
-import { XIcon } from "@phosphor-icons/react";
-import { useFocusTrap } from "@/hooks/useFocusTrap";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowCounterClockwiseIcon,
+  CalendarBlankIcon,
+  CheckIcon,
+  ListChecksIcon,
+  SlidersHorizontalIcon,
+  StarIcon,
+} from "@phosphor-icons/react";
+import { Dialog, dialogButton } from "@/components/ui/Dialog";
+import { Em } from "@/components/ui/PageHeader";
 
 export type { SortOption, SortFilterState } from "@/lib/sort-filter-utils";
 export {
@@ -37,7 +45,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 ];
 
 const MIN_RATING_OPTIONS = [
-  { value: 0, label: "En az puan" },
+  { value: 0, label: "Hepsi" },
   { value: 2, label: "2+" },
   { value: 3, label: "3+" },
   { value: 4, label: "4+" },
@@ -45,7 +53,7 @@ const MIN_RATING_OPTIONS = [
 ];
 
 const MAX_RATING_OPTIONS = [
-  { value: 0, label: "En çok puan" },
+  { value: 0, label: "Hepsi" },
   { value: 2.5, label: "2,5" },
   { value: 3, label: "3" },
   { value: 4, label: "4" },
@@ -63,11 +71,11 @@ export function SortFilterBar({
   onAdvancedOpenChange,
 }: SortFilterBarProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const trapRef = useFocusTrap(showAdvanced);
+  const closeAdvanced = useCallback(() => setShowAdvanced(false), []);
   const selectClass =
     "h-9 rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40 cursor-pointer sm:h-10 sm:min-w-[112px] sm:px-2.5";
   const inputClass =
-    "h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] px-3 text-[16px] sm:text-xs font-medium text-[var(--text-secondary)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40";
+    "h-11 w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 text-[16px] sm:text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-hidden transition-colors hover:border-accent/30 focus:border-accent/40";
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (value.minRating > 0) count += 1;
@@ -88,25 +96,6 @@ export function SortFilterBar({
         : [...value.statuses, status],
     });
   };
-
-  useEffect(() => {
-    if (!showAdvanced) return;
-
-    const previousOverflow = document.body.style.overflow;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setShowAdvanced(false);
-      }
-    };
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showAdvanced]);
 
   // A paged parent can load the rest of its list while the dialog is open, so the status
   // options cover every note, not only the pages loaded so far.
@@ -142,157 +131,172 @@ export function SortFilterBar({
           <button
             type="button"
             onClick={() => setShowAdvanced(true)}
-            className={`h-9 cursor-pointer rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
+            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:h-10 sm:px-3 ${
               showAdvanced || activeFilterCount > 0
                 ? "border-accent/35 bg-accent/8 text-[var(--gold)]"
                 : "border-[var(--border)] bg-[var(--surface-strong)] text-[var(--text-secondary)] hover:border-accent/30 hover:text-[var(--text-primary)]"
             }`}
           >
+            <SlidersHorizontalIcon size={15} weight="bold" aria-hidden />
             Filtreler{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </button>
         </div>
       </div>
 
-      {showAdvanced && (
-        <div
-          className="fixed inset-0 z-[90] bg-[rgba(3,6,12,0.76)] p-4 backdrop-blur-md sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="sort-filter-title"
-          onClick={() => setShowAdvanced(false)}
-        >
-          <div className="flex min-h-full items-end justify-center sm:items-center">
-            <div
-              ref={trapRef}
-              className="w-full max-w-3xl rounded-[30px] border border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.34)] sm:p-6"
-              onClick={(event) => event.stopPropagation()}
+      <Dialog
+        open={showAdvanced}
+        onClose={closeAdvanced}
+        closeLabel="Filtre panelini kapat"
+        size="md"
+        icon={<SlidersHorizontalIcon size={30} weight="duotone" />}
+        title={
+          <>
+            Notlarını <Em>Süz</Em>
+          </>
+        }
+        description="Seçtikçe liste arkada güncellenir."
+        footer={
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={resetFilters}
+              disabled={activeFilterCount === 0}
+              className={dialogButton.quiet}
             >
-              <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
-                <div className="min-w-0">
-                  <h3
-                    id="sort-filter-title"
-                    className="text-lg font-semibold text-[var(--text-primary)]"
-                  >
-                    Filtreleri Düzenle
-                  </h3>
-                  <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-                    Puan, yıl ve durum seçeneklerini buradan yönet. Değişiklikler anında listeye
-                    uygulanır.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced(false)}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-strong)] text-lg text-[var(--text-secondary)] transition-colors hover:border-accent/30 hover:text-[var(--text-primary)]"
-                  aria-label="Filtre panelini kapat"
-                >
-                  <XIcon size={16} weight="bold" aria-hidden />
-                </button>
-              </div>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <select
-                  value={value.minRating}
-                  onChange={(e) => onChange({ ...value, minRating: Number(e.target.value) })}
-                  aria-label="En az puan"
-                  className={selectClass}
-                >
-                  {MIN_RATING_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={value.maxRating}
-                  onChange={(e) => onChange({ ...value, maxRating: Number(e.target.value) })}
-                  aria-label="En çok puan"
-                  className={selectClass}
-                >
-                  {MAX_RATING_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1900}
-                  max={2099}
-                  value={value.yearFrom}
-                  onChange={(e) => onChange({ ...value, yearFrom: e.target.value })}
-                  aria-label="Başlangıç yılı"
-                  placeholder="Yıl (en az)"
-                  className={inputClass}
-                />
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1900}
-                  max={2099}
-                  value={value.yearTo}
-                  onChange={(e) => onChange({ ...value, yearTo: e.target.value })}
-                  aria-label="Bitiş yılı"
-                  placeholder="Yıl (en çok)"
-                  className={inputClass}
-                />
-              </div>
-
-              {availableStatuses.length > 0 && (
-                <div className="mt-5">
-                  <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Durumlar</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {availableStatuses.map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        onClick={() => toggleStatus(status)}
-                        className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors ${
-                          value.statuses.includes(status)
-                            ? "border-accent/35 bg-accent/10 text-[var(--gold)]"
-                            : "border-[var(--border)] text-[var(--text-muted)] hover:border-accent/25 hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {status}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-5 flex flex-col gap-3 border-t border-[var(--border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    {activeFilterCount > 0
-                      ? `${activeFilterCount} aktif filtre uygulanıyor.`
-                      : "Henüz aktif filtre yok."}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                    Yıl aralığı dizi gibi çok yıllı içeriklerde kesişim mantığıyla çalışır.
-                  </p>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-accent/30 hover:text-[var(--text-primary)]"
-                  >
-                    Sıfırla
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAdvanced(false)}
-                    className="rounded-xl bg-[var(--gold)] px-4 py-2 text-xs font-semibold text-[var(--text-on-accent)] transition-colors hover:bg-[var(--gold-light)]"
-                  >
-                    Kapat
-                  </button>
-                </div>
-              </div>
-            </div>
+              <ArrowCounterClockwiseIcon size={16} weight="bold" aria-hidden />
+              Sıfırla
+            </button>
+            <button type="button" onClick={closeAdvanced} className={dialogButton.accent}>
+              <CheckIcon size={16} weight="bold" aria-hidden />
+              {activeFilterCount > 0 ? "Sonuçları Gör" : "Tamam"}
+            </button>
           </div>
+        }
+      >
+        <div className="space-y-6">
+          <RatingChoice
+            label="En Az Puan"
+            name="filter-min-rating"
+            options={MIN_RATING_OPTIONS}
+            value={value.minRating}
+            onChange={(minRating) => onChange({ ...value, minRating })}
+          />
+          <RatingChoice
+            label="En Çok Puan"
+            name="filter-max-rating"
+            options={MAX_RATING_OPTIONS}
+            value={value.maxRating}
+            onChange={(maxRating) => onChange({ ...value, maxRating })}
+          />
+
+          <fieldset>
+            <legend className={groupLabel}>
+              <CalendarBlankIcon size={16} weight="duotone" aria-hidden /> Yapım Yılı
+            </legend>
+            <div className="flex items-center gap-3">
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1900}
+                max={2099}
+                value={value.yearFrom}
+                onChange={(e) => onChange({ ...value, yearFrom: e.target.value })}
+                aria-label="Başlangıç yılı"
+                placeholder="1990"
+                className={inputClass}
+              />
+              <span aria-hidden className="h-px w-4 shrink-0 bg-[var(--text-faint)]" />
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1900}
+                max={2099}
+                value={value.yearTo}
+                onChange={(e) => onChange({ ...value, yearTo: e.target.value })}
+                aria-label="Bitiş yılı"
+                placeholder="2026"
+                className={inputClass}
+              />
+            </div>
+          </fieldset>
+
+          {availableStatuses.length > 0 && (
+            <fieldset>
+              <legend className={groupLabel}>
+                <ListChecksIcon size={16} weight="duotone" aria-hidden /> Durum
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {availableStatuses.map((status) => {
+                  const active = value.statuses.includes(status);
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => toggleStatus(status)}
+                      aria-pressed={active}
+                      className={`${choicePill} cursor-pointer ${
+                        active
+                          ? "border-accent bg-accent text-[var(--text-on-accent)]"
+                          : "border-[var(--border)] bg-[var(--bg-raised)] text-[var(--text-secondary)] hover:border-[var(--text-muted)]"
+                      }`}
+                    >
+                      {active && <CheckIcon size={13} weight="bold" aria-hidden />}
+                      {status}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
         </div>
-      )}
+      </Dialog>
     </>
+  );
+}
+
+const groupLabel =
+  "mb-2.5 flex items-center gap-2 text-[13.5px] font-semibold text-[var(--text-primary)] [&>svg]:text-[var(--gold)]";
+const choicePill =
+  "inline-flex h-10 items-center gap-1 rounded-full border px-3 text-[13.5px] sm:gap-1.5 sm:px-4 font-medium tabular-nums transition-colors duration-200";
+
+/** Rating limits laid open as star pills; real radios underneath for the keyboard. */
+function RatingChoice({
+  label,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  readonly label: string;
+  readonly name: string;
+  readonly options: readonly { value: number; label: string }[];
+  readonly value: number;
+  readonly onChange: (value: number) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className={groupLabel}>
+        <StarIcon size={16} weight="duotone" aria-hidden /> {label}
+      </legend>
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        {options.map((option) => (
+          <label key={option.value} className="relative cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+            <span
+              className={`${choicePill} border-[var(--border)] bg-[var(--bg-raised)] text-[var(--text-secondary)] peer-checked:border-accent peer-checked:bg-accent peer-checked:text-[var(--text-on-accent)] peer-hover:border-[var(--text-muted)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40`}
+            >
+              {option.value > 0 && <StarIcon size={13} weight="fill" aria-hidden />}
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

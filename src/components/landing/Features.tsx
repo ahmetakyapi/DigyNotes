@@ -35,9 +35,7 @@ function Tile({
   );
 }
 
-const em = (s: string) => (
-  <span className="dn-display font-normal tracking-[-0.01em] italic">{s}</span>
-);
+const em = (s: string) => <span className="dn-em">{s}</span>;
 
 /* A — rating playground */
 function RatingPlayground() {
@@ -378,8 +376,7 @@ export function Features() {
     >
       <h2 className="mt-4 text-[clamp(2.6rem,6vw,6rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-[var(--text-primary)]">
         <MaskLine>
-          Küçük Ayrıntılar,{" "}
-          <span className="dn-display font-normal tracking-[-0.02em] italic">Büyük Fark</span>
+          Küçük Ayrıntılar, <span className="dn-em">Büyük Fark</span>
         </MaskLine>
       </h2>
 

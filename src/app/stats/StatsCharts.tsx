@@ -24,10 +24,16 @@ import {
   Cell,
 } from "recharts";
 import { getFavouriteRating, type RatingBucket } from "@/lib/rating-distribution";
+import type { StatsPeriod } from "@/lib/stats-period";
 import { getCategoryLabel } from "@/lib/categories";
 import { Reveal } from "./Reveal";
 
 export interface StatsData {
+  period: StatsPeriod;
+  /** Years with notes, newest first. */
+  years: number[];
+  /** Every published note, whatever the period. */
+  allTimeTotal: number;
   kpis: {
     totalPosts: number;
     avgRating: number;

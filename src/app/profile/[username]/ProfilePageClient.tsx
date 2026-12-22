@@ -1,4 +1,9 @@
 "use client";
+import {
+  ArrowClockwiseIcon,
+  CaretDownIcon,
+  SignInIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -461,8 +466,9 @@ export default function ProfilePageClient({
             {!currentUser?.id && (
               <Link
                 href="/login"
-                className="inline-flex h-11 items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
+                className="gap-2 inline-flex h-11 items-center rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--text-on-accent)] transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--gold-light)] active:scale-95"
               >
+                <SignInIcon size={15} weight="bold" aria-hidden />
                 Takip Etmek İçin Giriş Yap
               </Link>
             )}
@@ -664,8 +670,9 @@ export default function ProfilePageClient({
                 onClick={() => void loadMorePosts()}
                 disabled={loadingMorePosts}
                 aria-busy={loadingMorePosts}
-                className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
               >
+                <CaretDownIcon size={15} weight="bold" aria-hidden />
                 {loadingMorePosts
                   ? "Yükleniyor…"
                   : `Daha Fazla Not (${(user.postCount - posts.length).toLocaleString("tr-TR")})`}
@@ -734,8 +741,9 @@ export default function ProfilePageClient({
             <button
               type="button"
               onClick={retryLiked}
-              className="mt-4 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
+              className="gap-2 inline-flex items-center justify-center mt-4 cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid"
             >
+              <ArrowClockwiseIcon size={15} weight="bold" aria-hidden />
               Tekrar Dene
             </button>
           </div>
@@ -781,8 +789,9 @@ export default function ProfilePageClient({
               onClick={() => void loadMoreLiked()}
               disabled={loadingMoreLiked}
               aria-busy={loadingMoreLiked}
-              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] focus-visible:outline-solid disabled:cursor-wait disabled:opacity-60"
             >
+              <CaretDownIcon size={15} weight="bold" aria-hidden />
               {loadingMoreLiked
                 ? "Yükleniyor…"
                 : moreLikedFailed
